@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0D1619">
+  <title>Kaf Dağı Yolcuları · Level 1: Tepegöz</title>
+  <meta name="description"
+    content="9. Sınıf Türk Dili ve Edebiyatı - Sözün İnceliği Teması - Kaf Dağı Yolcuları: Giriş ve Level 1 Tepegöz Etkileşimli EBA Oyunu (YEGITEK26TDE0901__)">
+  <link rel="stylesheet" href="styles-base.css">
+  <link rel="stylesheet" href="styles-activities.css">
+  <link rel="stylesheet" href="styles-layout.css">
+</head>
+
+<body>
+  <div id="sr-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="sr-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- ORANTILI ÖLÇEKLENEN ANA OYUN GÖRÜNÜM KAPSAYICISI (1280×720 REFERANS SAHNE) -->
+  <div id="game-viewport">
+    <div id="game-stage">
+      <a href="#main-stage" id="skip-link" class="skip-link">Ana içeriğe atla</a>
+
+      <!-- ÜST ARAÇ DÜĞMELERİ -->
+      <header class="eba-header" id="eba-header" role="banner">
+        <div class="eba-header-inner">
+          <div class="eba-tools" role="toolbar" aria-label="Oyun araçları">
+            <button type="button" class="eba-tool-btn is-icon-only is-audio-btn" id="btn-audio-toggle"
+              aria-pressed="false" aria-label="Sesi kapat" title="Sesi kapat" onclick="toggleGlobalAudio()">
+              <svg id="btn-audio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"
+                focusable="false">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+            </button>
+
+            <button type="button" class="eba-tool-btn" id="btn-drawer" aria-expanded="false"
+              aria-controls="topic-drawer" aria-haspopup="dialog" title="Oyun bölümlerini aç (Alt+M)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                aria-hidden="true" focusable="false">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+              <span>Bölümler</span>
+            </button>
+
+            <button type="button" class="eba-tool-btn is-icon-only" id="btn-fullscreen" aria-pressed="false"
+              aria-label="Tam ekran yap" title="Tam ekran yap (Alt+F)">
+              <svg id="btn-fullscreen-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path
+                  d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- SAHNENİN SOL VE SAĞ KENARINDAKİ GERİ / İLERİ TUŞLARI -->
+      <button type="button" class="stage-side-nav is-prev" id="btn-prev" aria-label="Önceki sahne (Alt+Sol Ok)"
+        title="Önceki sahne (Alt+Sol Ok)" hidden>
+        <img class="stage-prev-bg" data-orig-src="images/geributon.png" alt="" aria-hidden="true" role="presentation">
+        <span class="stage-prev-label">Geri</span>
+      </button>
+
+      <button type="button" class="stage-side-nav is-next" id="btn-next" aria-label="Sonraki sahne (Alt+Sağ Ok)"
+        title="Sonraki sahne (Alt+Sağ Ok)" hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+        <span>İleri</span>
+      </button>
+
+      <!-- ANA ETKİLEŞİM SAHNESİ -->
+      <main id="main-stage" class="stage-wrapper" tabindex="-1" aria-label="Oyun çalışma alanı"></main>
+
+      <!-- SÜZÜLEN OYUN BİLDİRİMİ (YALNIZCA GÖRSEL BİLDİRİM; EKRAN OKUYUCU DUYURUSU #sr-polite / #sr-assertive ÜZERİNDEN TEKİL YAPILIR) -->
+      <div id="game-toast" class="game-toast" aria-hidden="true" hidden>
+        <span class="game-toast-icon" id="toast-icon" aria-hidden="true" role="presentation">i</span>
+        <div class="game-toast-body" id="toast-body"></div>
+        <button type="button" class="game-toast-close" tabindex="-1" aria-label="Bildirimi kapat"
+          onclick="hideGameToast()">&times;</button>
+      </div>
+
+      <!-- EBA SAĞ ALT TAMAMLANDI ROZETİ (DEVRE DIŞI / GİZLİ) -->
+      <div id="eba-completed-badge" class="eba-completed-badge" aria-hidden="true" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span>Tamamlandı</span>
+      </div>
+
+      <!-- YOLCULUK VE ZAMAN DEĞİŞİMİ SAHNE GEÇİŞ PERDESİ (GÖRÜNÜM 2 -> GÖRÜNÜM 3 — GÖRSEL GEÇİŞ) -->
+      <div id="journey-transition-overlay" class="journey-transition-overlay" aria-hidden="true" hidden
+        onclick="finishJourneyTransitionImmediately()">
+        <div class="jt-mist" aria-hidden="true"></div>
+        <div class="jt-card">
+          <div class="jt-map-scroll-wrap" aria-hidden="true" role="presentation">
+            <img class="jt-map-img" data-orig-src="images/obadankafdagina.jpg" alt="" aria-hidden="true"
+              role="presentation">
+            <svg class="jt-map-trail-svg" viewBox="0 0 100 325" preserveAspectRatio="none" fill="none"
+              aria-hidden="true" role="presentation" focusable="false">
+              <path class="jt-route-line" d="M 35 282 C 58 273, 76 263, 76.5 252.5 C 76.2 246.5, 62.5 241.5, 55.7 234"
+                stroke="#F7E1A8" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 5" fill="none" />
+            </svg>
+            <span class="jt-cave-beacon" aria-hidden="true"></span>
+            <!-- Harita üzerinde Obadan Tepegöz'ün Mağarası'na yürüyen Bengü ve Ayaz -->
+            <div class="jt-travelers">
+              <div class="jt-travelers-bob">
+                <span id="jt-mini-bengu" class="jt-mini-avatar is-lead">
+                  <img data-orig-src="images/karakter_bengu.jpg" alt="" aria-hidden="true" role="presentation">
+                </span>
+                <span id="jt-mini-ayaz" class="jt-mini-avatar">
+                  <img data-orig-src="images/karakter_ayaz.jpg" alt="" aria-hidden="true" role="presentation">
+                </span>
+                <span class="jt-bird-glint"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="jt-story-panel">
+            <div class="jt-kicker">Obadan Kaf Dağı’na · Yolculuk Başlar</div>
+            <div class="jt-heroes-row" aria-hidden="true" role="presentation">
+              <div id="jt-hero-bengu" class="jt-hero-medallion is-lead">
+                <div class="jt-hero-portrait">
+                  <img data-orig-src="images/karakter_bengu.jpg" alt="" aria-hidden="true" role="presentation">
+                </div>
+                <span class="jt-hero-name">Bengü</span>
+              </div>
+              <div id="jt-hero-ayaz" class="jt-hero-medallion">
+                <div class="jt-hero-portrait">
+                  <img data-orig-src="images/karakter_ayaz.jpg" alt="" aria-hidden="true" role="presentation">
+                </div>
+                <span class="jt-hero-name">Ayaz</span>
+              </div>
+            </div>
+            <p class="jt-caption" id="jt-caption-text">Oba geride kalır; zaman akarken dağ eteklerindeki mağaraya
+              varılır…</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OYUN BÖLÜMLERİ ŞEMATİZE YOLCULUK HARİTASI ÇEKMECESİ -->
+      <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true" role="presentation"></div>
+      <aside class="topic-drawer" id="topic-drawer" role="dialog" aria-modal="true" aria-label="Oyun Bölümleri"
+        aria-hidden="true" inert>
+        <div class="drawer-head">
+          <div class="drawer-head-title-wrap">
+            <div>
+              <h2>Yolculuk Haritası</h2>
+              <p class="drawer-head-sub">Kaf Dağı Yolcuları · Tepegöz</p>
+            </div>
+          </div>
+          <button type="button" class="modal-close-btn" id="btn-close-drawer" aria-label="Oyun bölümlerini kapat"><span
+              aria-hidden="true">&times;</span></button>
+        </div>
+        <nav aria-label="Oyun görünümleri şeması">
+          <div class="drawer-schematic" id="drawer-nav-list"></div>
+        </nav>
+      </aside>
+
+      <!-- ATEŞİ HARLA (GÖRÜNÜM 6) 1. VE 2. AŞAMA MODAL PENCERESİ -->
+      <div class="g6-stage-modal-backdrop" id="g6-stage-modal-backdrop" role="presentation" aria-hidden="true" inert>
+        <div class="g6-modal-forge-slot" id="g6-modal-forge-slot" aria-hidden="true"></div>
+        <div class="g6-stage-modal-dialog" id="g6-stage-modal-dialog" role="dialog" aria-modal="true"
+          aria-labelledby="g6-stage-modal-title">
+          <img class="g6-stage1-bg" id="g6-stage1-bg" data-orig-src="images/g6_asama1_arkaplan.jpg" alt="" aria-hidden="true" role="presentation">
+          <div class="g6-stage-modal-header">
+            <div class="g6-stage-modal-head-left">
+              <h2 class="g6-stage-modal-title" id="g6-stage-modal-title">1. Aşama · İmge Eşleştirme</h2>
+            </div>
+            <button type="button" class="modal-close-btn" id="g6-stage-modal-close" aria-label="Aşama penceresini kapat"
+              onclick="closeG6StageModal(true)"><span aria-hidden="true">&times;</span></button>
+          </div>
+          <div class="g6-stage-modal-body" id="g6-stage-modal-body"></div>
+          <div class="g6-stage-modal-footer" id="g6-stage-modal-footer"></div>
+        </div>
+      </div>
+
+      <!-- TAM HARLANMA / DERİN UYKU KUTLAMA MÜHRÜ (GÖRÜNÜM 6 - 2. AŞAMA BİTİŞİ) -->
+      <div class="g6-fullblaze-seal" id="g6-fullblaze-seal" aria-hidden="true" hidden></div>
+
+      <!-- ERİŞİLEBİLİR MODAL -->
+      <div class="modal-backdrop" id="modal-backdrop" role="presentation" aria-hidden="true" inert>
+        <div class="modal-dialog" id="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="modal-header">
+            <h2 class="modal-title" id="modal-title">Bilgi</h2>
+            <button type="button" class="modal-close-btn" id="modal-close-x" aria-label="Pencereyi kapat"><span
+                aria-hidden="true">&times;</span></button>
+          </div>
+          <div class="modal-body" id="modal-body"></div>
+          <div class="modal-footer" id="modal-footer">
+            <button type="button" class="duo-btn duo-btn-primary" id="modal-close-ok">Tamam</button>
+          </div>
+        </div>
+      </div>
+    </div><!-- /#game-stage -->
+  </div><!-- /#game-viewport -->
+
+  <!-- TELEFON DİKEY KONUM UYARI KATMANI (YALNIZCA DİKEY TELEFONLARDA AÇILIR) -->
+  <div id="orientation-lock-overlay" class="orientation-lock-overlay" role="dialog" aria-modal="true"
+    aria-labelledby="orientation-lock-title" aria-hidden="true" inert hidden>
+    <div id="orientation-lock-card" class="orientation-lock-card" tabindex="-1">
+      <div class="orientation-lock-icon-wrap" aria-hidden="true" role="presentation">
+        <svg class="orientation-phone-svg" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"
+          focusable="false">
+          <rect x="7" y="2.5" width="10" height="19" rx="2.2" />
+          <line x1="11" y1="18.2" x2="13" y2="18.2" />
+          <path d="M19.5 6.5 A6.5 6.5 0 0 1 21 12" stroke="#B67D24" stroke-width="1.8" />
+          <polyline points="20 9.8 21.1 12.2 22.8 10.2" stroke="#B67D24" stroke-width="1.8" />
+        </svg>
+      </div>
+      <h2 id="orientation-lock-title" class="orientation-lock-title">Lütfen telefonu yatay çevir</h2>
+      <p class="orientation-lock-sub">Kaf Dağı Yolcuları en iyi deneyim için yatay ekranda oynanır. Telefonu yatay
+        çevirdiğinizde oyun otomatik olarak açılacaktır.</p>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio-helpers.js"></script>
+  <script src="js/scenes-1-5.js"></script>
+  <script src="js/scenes-6-11.js"></script>
+  <script src="js/ui-init.js"></script>
+</body>
+
+</html>

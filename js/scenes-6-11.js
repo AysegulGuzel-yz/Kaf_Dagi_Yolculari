@@ -1,0 +1,2221 @@
+    /* ---------- GÖRÜNÜM 6: ATEŞİ HARLA (2 AŞAMALI MODAL PENCERELİ OCAK SAHNESİ) ---------- */
+    let activeG6ModalStage = null; // null | 1 | 2
+    let g6ModalNotice = null;      // { type: 'hint' | 'reveal' | 'success', title, text }
+
+    function renderView6(stage) {
+      const matchedCount = Object.keys(state.g6.matched).length;
+      const allMatched = matchedCount === G6_VERSES.length;
+      const heatLevel = matchedCount + (state.g6.mcqDone ? 1 : 0);
+      const forgeHtml = renderForgeMeterHtml();
+
+      stage.innerHTML = `
+        <h1 id="scene-heading" class="sr-only" tabindex="-1">Ateşi Harla · İki aşamalı görevi tamamlayınız.</h1>
+        ${forgeHtml}
+
+        <section class="g6-hero-shell" aria-label="Ateşi Harla ocak başı sahnesi ve aşama kartları">
+          <img class="g6-board-bg" src="${imgSrc('images/sahne06_ilkekran.jpg')}" data-orig-src="images/sahne06_ilkekran.jpg" alt="" aria-hidden="true" role="presentation">
+
+          <figure class="g6-hearth-showcase" data-heat="${heatLevel}" role="presentation">
+            <div class="hearth-glow-overlay" data-level="${heatLevel}" aria-hidden="true" role="presentation"></div>
+            <div class="hearth-sparks" aria-hidden="true" role="presentation">
+              <span class="hearth-spark" style="left:32%; width:5px; height:5px; --dur:4.2s; --delay:0.2s; --dx:-12px;"></span>
+              <span class="hearth-spark" style="left:44%; width:6px; height:6px; --dur:3.8s; --delay:1.1s; --dx:10px;"></span>
+              <span class="hearth-spark" style="left:52%; width:4px; height:4px; --dur:4.9s; --delay:0.6s; --dx:-8px;"></span>
+              <span class="hearth-spark" style="left:60%; width:6px; height:6px; --dur:4.1s; --delay:2.0s; --dx:14px;"></span>
+              <span class="hearth-spark" style="left:38%; width:4px; height:4px; --dur:5.2s; --delay:2.7s; --dx:-6px;"></span>
+              <span class="hearth-spark" style="left:66%; width:5px; height:5px; --dur:4.5s; --delay:1.6s; --dx:12px;"></span>
+              <span class="hearth-spark" style="left:48%; width:5px; height:5px; --dur:3.6s; --delay:3.1s; --dx:-10px;"></span>
+            </div>
+            ${state.g6.mcqDone ? `
+              <div class="g6-complete-overlay">
+                <span class="g6-complete-text">Ocak ateşi tam harlandı, Tepegöz derin uykuya daldı!</span>
+                ${renderPlaqueModalBtn('Derin Uyku sahnesine geç', 'goToView(7)', 'is-modal-primary', 'btn-g6-next')}
+              </div>
+            ` : ''}
+          </figure>
+
+          <div class="g6-stages-grid" role="group" aria-label="Ateşi Harla aşamaları">
+            <article class="g6-stage-card ${allMatched ? 'is-done' : 'is-ready'}">
+              <div class="g6-stage-card-top">
+                <h2 class="g6-stage-title">1. Aşama - İmge Eşleştirme</h2>
+              </div>
+              <div class="g6-stage-card-body">
+                <div class="g6-stage-parchment">
+                  <img class="g5-modal-text-frame-bg" src="${imgSrc('images/yazialanikare.png')}" data-orig-src="images/yazialanikare.png" alt="" aria-hidden="true" role="presentation">
+                  <p class="g6-stage-desc">Faruk Nafiz Çamlıbel’in San’at şiirinden alınan 4 dizeyi okurda uyandırdığı anlamla eşleştirin.</p>
+                </div>
+              </div>
+              <div class="g6-stage-actions">
+                ${renderPlaqueModalBtn(allMatched ? '1. Aşamayı İncele' : '1. Aşamayı Aç', 'openG6StageModal(1)', 'is-g6-stage-btn', 'btn-g6-open-1')}
+              </div>
+            </article>
+
+            <article class="g6-stage-card ${state.g6.mcqDone ? 'is-done' : (allMatched ? 'is-ready' : 'is-locked')}">
+              <div class="g6-stage-card-top">
+                <h2 class="g6-stage-title">2. Aşama - Sembol Yorumu</h2>
+              </div>
+              <div class="g6-stage-card-body">
+                <div class="g6-stage-parchment">
+                  <img class="g5-modal-text-frame-bg" src="${imgSrc('images/yazialanikare.png')}" data-orig-src="images/yazialanikare.png" alt="" aria-hidden="true" role="presentation">
+                  <p class="g6-stage-desc">Şiirdeki “sen” ve “biz” karşıtlığının neyi sembolize ettiğini yorumlayarak ateşi tam harlayın.</p>
+                </div>
+              </div>
+              <div class="g6-stage-actions">
+                ${renderPlaqueModalBtn(state.g6.mcqDone ? '2. Aşamayı İncele' : (allMatched ? '2. Aşamayı Aç' : 'Önce 1. Aşamayı Bitirin'), 'openG6StageModal(2)', 'is-g6-stage-btn', 'btn-g6-open-2', !allMatched)}
+              </div>
+            </article>
+          </div>
+          ${renderSceneReplayBtnHtml(6)}
+        </section>
+      `;
+
+      if (activeG6ModalStage) {
+        renderG6StageModalContent(activeG6ModalStage);
+        syncG6ModalForgeMeter(forgeHtml);
+      }
+
+      if (state.g6.mcqDone) {
+        setDockFeedback('Ateş Tam Harlandı', 'Mağara ocağın sıcağıyla doldu, Tepegöz derin uykuya daldı. “Derin Uyku” sahnesine geçebilirsiniz.', 'correct');
+      } else if (allMatched) {
+        setDockFeedback('Son Kor', '2. Aşama penceresini açarak sembol sorusunu yanıtlayınız.', 'neutral');
+      } else {
+        setDockFeedback('Ateşi Harla', '1. Aşama penceresini açarak dize ve anlam eşleştirmesini tamamlayınız.', 'neutral');
+      }
+      if (typeof startG4FireAndBreathAmbience === 'function') {
+        startG4FireAndBreathAmbience();
+      }
+      if (lastAutoSpokenView !== 6) {
+        lastAutoSpokenView = 6;
+        speakAs('dede', 'Ateşi odun değil, söz harlar. Faruk Nafiz’in San’at şiirini hatırlayın. Her dizenin okurun zihninde uyandırdığı anlamı bulun; her doğru söz ateşe bir kor katar.');
+      }
+    }
+
+    let g6AmberPulseTimer = null;
+
+    function triggerG6AmberGlowPulse(stepLevel = 1) {
+      if (state.a11y && state.a11y.reducedMotion) return;
+      const stageRoot = document.getElementById('game-stage');
+      if (!stageRoot) return;
+      let pulseEl = document.getElementById('g6-amber-pulse-overlay');
+      if (!pulseEl) {
+        pulseEl = document.createElement('div');
+        pulseEl.id = 'g6-amber-pulse-overlay';
+        pulseEl.className = 'g6-amber-pulse-overlay';
+        pulseEl.setAttribute('aria-hidden', 'true');
+        stageRoot.appendChild(pulseEl);
+      }
+      const strengths = [0.74, 0.85, 0.96, 1.08, 1.22];
+      const clampedIdx = Math.max(0, Math.min(strengths.length - 1, (stepLevel || 1) - 1));
+      pulseEl.style.setProperty('--amber-pulse-strength', String(strengths[clampedIdx]));
+      pulseEl.classList.remove('is-pulsing');
+      void pulseEl.offsetWidth;
+      pulseEl.classList.add('is-pulsing');
+      if (g6AmberPulseTimer) { clearTimeout(g6AmberPulseTimer); g6AmberPulseTimer = null; }
+      g6AmberPulseTimer = setTimeout(() => {
+        pulseEl.classList.remove('is-pulsing');
+        g6AmberPulseTimer = null;
+      }, 1180);
+    }
+
+    let g6FullBlazeSealTimer = null;
+
+    function syncG6ModalForgeMeter(sourceHtml = null) {
+      const slot = document.getElementById('g6-modal-forge-slot');
+      if (!slot) return;
+      if (!activeG6ModalStage || state.currentView !== 6) {
+        slot.innerHTML = '';
+        return;
+      }
+      const html = sourceHtml
+        ? sourceHtml
+            .replace(/forgeFlameOuter/g, 'forgeFlameOuterModal')
+            .replace(/forgeFlameSide/g, 'forgeFlameSideModal')
+            .replace(/forgeFlameInner/g, 'forgeFlameInnerModal')
+        : renderForgeMeterHtml('', true, 'Modal');
+      slot.innerHTML = html;
+      hydrateEmbeddedImages(slot);
+    }
+
+    function hideG6FullBlazeCelebration() {
+      if (g6FullBlazeSealTimer) {
+        clearTimeout(g6FullBlazeSealTimer);
+        g6FullBlazeSealTimer = null;
+      }
+      const seal = document.getElementById('g6-fullblaze-seal');
+      if (seal) {
+        seal.classList.remove('is-active', 'is-leaving');
+        seal.hidden = true;
+        seal.innerHTML = '';
+      }
+    }
+
+    function playG6FullBlazeFanfare() {
+      if (!state.a11y.voiceEnabled || !userActivatedAudio) return;
+      try {
+        const ctx = (typeof getSharedAudioContext === 'function') ? getSharedAudioContext() : null;
+        if (!ctx) return;
+        forgeAudioCtx = ctx;
+        const now = ctx.currentTime + 0.04;
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.88, now);
+        master.connect(ctx.destination);
+
+        // Güçlü tam harlanma ateş dalgası
+        const pBuf = (typeof createPinkNoiseBuffer === 'function')
+          ? createPinkNoiseBuffer(ctx, 1.55)
+          : (() => {
+              const l = Math.floor(ctx.sampleRate * 1.55);
+              const b = ctx.createBuffer(1, l, ctx.sampleRate);
+              const d = b.getChannelData(0);
+              for (let i = 0; i < l; i++) d[i] = (Math.random() * 2 - 1) * 0.45;
+              return b;
+            })();
+        const roar = ctx.createBufferSource();
+        roar.buffer = pBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.setValueAtTime(1.1, now);
+        bp.frequency.setValueAtTime(220, now);
+        bp.frequency.exponentialRampToValueAtTime(1180, now + 0.42);
+        bp.frequency.exponentialRampToValueAtTime(280, now + 1.48);
+        const rG = ctx.createGain();
+        rG.gain.setValueAtTime(0.0001, now);
+        rG.gain.linearRampToValueAtTime(0.38, now + 0.2);
+        rG.gain.exponentialRampToValueAtTime(0.0002, now + 1.5);
+        roar.connect(bp);
+        bp.connect(rG);
+        rG.connect(master);
+        roar.start(now);
+        roar.stop(now + 1.54);
+
+        // Zafer kopuz akoru (Re4 -> La4 -> Re5)
+        [293.66, 440.0, 587.33].forEach((freq, i) => {
+          const t = now + 0.08 + i * 0.11;
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          const sh = ctx.createOscillator();
+          sh.type = 'sine';
+          sh.frequency.setValueAtTime(freq * 2, t);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.14, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0002, t + 1.15);
+          const sg = ctx.createGain();
+          sg.gain.setValueAtTime(0.0001, t);
+          sg.gain.linearRampToValueAtTime(0.045, t + 0.02);
+          sg.gain.exponentialRampToValueAtTime(0.0002, t + 0.78);
+          osc.connect(g); sh.connect(sg);
+          g.connect(master); sg.connect(master);
+          osc.start(t); sh.start(t);
+          osc.stop(t + 1.2); sh.stop(t + 0.82);
+        });
+
+        setTimeout(() => { try { master.disconnect(); } catch (e) {} }, 1750);
+      } catch (e) {}
+    }
+
+    function triggerG6FullBlazeCelebration() {
+      hideG6FullBlazeCelebration();
+      playG6FullBlazeFanfare();
+
+      const slotMeter = document.querySelector('#g6-modal-forge-slot .forge-meter');
+      if (slotMeter && !state.a11y.reducedMotion) {
+        slotMeter.classList.remove('is-fullblaze-climax');
+        void slotMeter.offsetWidth;
+        slotMeter.classList.add('is-fullblaze-climax');
+      }
+
+      if (state.a11y.reducedMotion) return;
+      const seal = document.getElementById('g6-fullblaze-seal');
+      if (!seal) return;
+      seal.innerHTML = `
+        <div class="g6-fullblaze-card" aria-hidden="true">
+          <span class="g6-fullblaze-ring" aria-hidden="true"></span>
+          <div class="g6-fullblaze-icons" aria-hidden="true">
+            <svg class="g6-fullblaze-flame" viewBox="0 0 44 48" fill="none" aria-hidden="true" focusable="false">
+              <path d="M22 2 C27 11 35 16 36 27 C37 36 31 45 22 45 C13 45 7 36 8 27 C9 17 16 11 22 2 Z" fill="url(#sealFlameO)"/>
+              <path d="M22 13 C26 20 30 25 29.5 33 C29 40 26 44 22 44 C18 44 15 40 14.5 33 C14 25 18 20 22 13 Z" fill="url(#sealFlameI)"/>
+              <path d="M22 24 C24.5 28.5 26 32 25.5 37 C25 41 23.5 43 22 43 C20.5 43 19 41 18.5 37 C18 32 19.5 28.5 22 24 Z" fill="#FFFDF0"/>
+              <defs>
+                <linearGradient id="sealFlameO" x1="22" y1="2" x2="22" y2="45" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFE885"/>
+                  <stop offset="48%" stop-color="#FB7918"/>
+                  <stop offset="100%" stop-color="#B81D0C"/>
+                </linearGradient>
+                <linearGradient id="sealFlameI" x1="22" y1="13" x2="22" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFDE8"/>
+                  <stop offset="100%" stop-color="#F59E0B"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <svg class="g6-fullblaze-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M18.5 14.2A7 7 0 0 1 9.8 5.5a7 7 0 1 0 8.7 8.7Z" fill="currentColor"/>
+              <path d="M15.2 4.8 L18.8 4.8 L15.2 8.4 L18.8 8.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M19.4 8.8 L22.0 8.8 L19.4 11.4 L22.0 11.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="g6-fullblaze-title">Ocak Tam Harlandı!</p>
+          <p class="g6-fullblaze-sub">Tepegöz derin uykuya daldı · Çıkış yolu açıldı</p>
+          <span class="g6-fullblaze-sparks" aria-hidden="true">
+            <span class="forge-burst-spark" style="--sx:-110px; --sy:-68px; --sdel:0ms;"></span>
+            <span class="forge-burst-spark" style="--sx:118px; --sy:-62px; --sdel:40ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-78px; --sy:-92px; --sdel:70ms;"></span>
+            <span class="forge-burst-spark" style="--sx:84px; --sy:-88px; --sdel:25ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-132px; --sy:14px; --sdel:90ms;"></span>
+            <span class="forge-burst-spark" style="--sx:136px; --sy:18px; --sdel:60ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-54px; --sy:78px; --sdel:110ms;"></span>
+            <span class="forge-burst-spark" style="--sx:62px; --sy:74px; --sdel:85ms;"></span>
+            <span class="forge-burst-spark" style="--sx:0px; --sy:-104px; --sdel:15ms;"></span>
+          </span>
+        </div>
+      `;
+      seal.hidden = false;
+      seal.classList.remove('is-leaving');
+      void seal.offsetWidth;
+      seal.classList.add('is-active');
+
+      g6FullBlazeSealTimer = setTimeout(() => {
+        hideG6FullBlazeCelebration();
+      }, 2900);
+    }
+
+    function openG6StageModal(stageNum) {
+      if (state.currentView !== 6) return;
+      const allMatched = Object.keys(state.g6.matched).length === G6_VERSES.length;
+      if (stageNum === 2 && !allMatched) {
+        announce('Önce 1. Aşama olan İmge Eşleştirme görevini tamamlamanız gerekiyor.', true);
+        return;
+      }
+      activeG6ModalStage = stageNum;
+      g6ModalNotice = null;
+      userActivatedAudio = true;
+      stopSpeech();
+      if (typeof duckIntroKopuzBgm === 'function') duckIntroKopuzBgm(false);
+      if (typeof startG4FireAndBreathAmbience === 'function') startG4FireAndBreathAmbience();
+      const bd = document.getElementById('g6-stage-modal-backdrop');
+      const dlg = document.getElementById('g6-stage-modal-dialog');
+      if (!bd || !dlg) return;
+
+      dlg.classList.toggle('is-stage-1', stageNum === 1);
+      dlg.classList.toggle('is-stage-2', stageNum === 2);
+      hydrateEmbeddedImages(dlg);
+      renderG6StageModalContent(stageNum);
+      syncG6ModalForgeMeter();
+
+      bd.classList.add('is-open');
+      bd.setAttribute('aria-hidden', 'false');
+      bd.inert = false;
+      setBackgroundInert(true);
+
+      announce(stageNum === 1
+        ? '1. Aşama: İmge Eşleştirme penceresi açıldı. Anlam kartlarından birini seçip ilgili dize yuvasına yerleştiriniz.'
+        : '2. Aşama: Sembol Yorumu penceresi açıldı. Soruyu okuyup uygun seçeneği işaretleyiniz.', false);
+
+      focusSafe(
+        stageNum === 1
+          ? (allMatched ? '#btn-g6-modal-to-2' : '#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])')
+          : (state.g6.mcqDone ? '#btn-g6-modal-next-scene' : '#g6-stage-modal-body .mcq-option:not(:disabled)'),
+        '#g6-stage-modal-close'
+      );
+    }
+
+    function closeG6StageModal(restoreFocus = false) {
+      const prevStage = activeG6ModalStage;
+      activeG6ModalStage = null;
+      g6ModalNotice = null;
+      const bd = document.getElementById('g6-stage-modal-backdrop');
+      hideG6FullBlazeCelebration();
+      const slot = document.getElementById('g6-modal-forge-slot');
+      if (slot) slot.innerHTML = '';
+      if (!bd) return;
+      const wasOpen = bd.classList.contains('is-open');
+      bd.classList.remove('is-open');
+      bd.setAttribute('aria-hidden', 'true');
+      bd.inert = true;
+      if (wasOpen) {
+        setBackgroundInert(false);
+      }
+      if (restoreFocus && state.currentView === 6) {
+        const allMatched = Object.keys(state.g6.matched).length === G6_VERSES.length;
+        const targetSel = state.g6.mcqDone
+          ? '#btn-g6-next'
+          : (prevStage === 2 || allMatched ? '#btn-g6-open-2' : '#btn-g6-open-1');
+        focusSafe(targetSel, '#scene-heading');
+      }
+    }
+
+    function renderG6StageModalContent(stageNum) {
+      const titleEl = document.getElementById('g6-stage-modal-title');
+      const bodyEl = document.getElementById('g6-stage-modal-body');
+      const footEl = document.getElementById('g6-stage-modal-footer');
+      const dlgEl = document.getElementById('g6-stage-modal-dialog');
+      if (!titleEl || !bodyEl || !footEl || !dlgEl) return;
+
+      dlgEl.classList.toggle('is-stage-1', stageNum === 1);
+      dlgEl.classList.toggle('is-stage-2', stageNum === 2);
+      hydrateEmbeddedImages(dlgEl);
+      const matchedCount = Object.keys(state.g6.matched).length;
+      const allMatched = matchedCount === G6_VERSES.length;
+      const usedSet = new Set(Object.values(state.g6.matched));
+
+      if (stageNum === 1) {
+        titleEl.innerHTML = `
+          <img class="g6-stage1-title-bg" src="${imgSrc('images/g6_asama1_baslik.png')}" data-orig-src="images/g6_asama1_baslik.png" alt="" aria-hidden="true" role="presentation">
+          <span class="g6-stage1-title-text">1. Aşama · İmge Eşleştirme<br>(Faruk Nafiz Çamlıbel, San’at)</span>
+        `;
+
+        const renderVerseCard = (v, vIdx) => {
+          const filledText = state.g6.matched[v.id];
+          const isFilled = Boolean(filledText);
+          return `
+            <article class="ember-verse-card ${isFilled ? 'is-matched' : ''} ${state.g6.selectedTile && !isFilled ? 'is-awaiting' : ''}"
+              data-verse-id="${v.id}"
+              ondragover="if(!this.classList.contains('is-matched')){ event.preventDefault(); this.classList.add('is-dragover'); }"
+              ondragleave="this.classList.remove('is-dragover');"
+              ondrop="this.classList.remove('is-dragover'); if(!this.classList.contains('is-matched')) handleG6Drop(event, '${v.id}');">
+              <img class="g6-stage1-card-bg" src="${imgSrc('images/g6_asama1_kart.png')}" data-orig-src="images/g6_asama1_kart.png" alt="" aria-hidden="true" role="presentation">
+              <div class="ember-verse-head">
+                <span class="verse-text">${escapeHtml(v.verse)}</span>
+              </div>
+              ${isFilled ? `
+                <div class="drop-slot is-filled" role="note" aria-label="Eşleştirildi — ${escapeHtml(v.verse)}: ${escapeHtml(filledText)}">
+                  ${escapeHtml(filledText)}
+                </div>
+              ` : `
+                <button type="button" class="drop-slot ${state.g6.selectedTile ? 'is-ready' : ''}"
+                  data-verse-id="${v.id}"
+                  aria-label="Anlam yuvası: ${escapeHtml(v.verse)}. ${state.g6.selectedTile ? 'Seçili anlam kartını buraya yerleştirmek için tıklayın veya Enter tuşuna basın.' : 'Önce aşağıdaki anlam kartlarından birini seçiniz.'}"
+                  onclick="dropG6Into('${v.id}')"
+                  ondragover="event.preventDefault(); this.classList.add('is-dragover');"
+                  ondragleave="this.classList.remove('is-dragover');"
+                  ondrop="event.stopPropagation(); handleG6Drop(event, '${v.id}')">
+                  Anlam kartını seçip buraya tıklayın veya bırakın
+                </button>
+              `}
+            </article>
+          `;
+        };
+
+        bodyEl.innerHTML = `
+          <div class="g6-modal-verses-grid" role="group" aria-label="San’at şiirinden dizeler">
+            ${G6_VERSES.map((v, idx) => renderVerseCard(v, idx)).join('')}
+          </div>
+
+          ${g6ModalNotice ? `
+            <div class="inline-hint-box ${g6ModalNotice.type === 'reveal' ? 'is-reveal' : g6ModalNotice.type === 'success' ? 'is-success' : ''}" role="status">
+              <strong>${escapeHtml(g6ModalNotice.title)}:</strong> ${escapeHtml(g6ModalNotice.text)}
+            </div>
+          ` : ''}
+
+          ${allMatched ? `
+            <div class="g6-stage1-scroll-box" role="note">
+              <p><strong>İmgeler Çözüldü:</strong> ${escapeHtml(G6_MATCH_EXPLAIN)}</p>
+            </div>
+          ` : `
+            <div class="word-bank hearth-meaning-bank" role="group" aria-label="Anlam kartları (${G6_VERSES.length - matchedCount} dize kaldı)">
+              <div class="word-bank-label">Anlam Kartları (İki kart çeldiricidir · Kartı seçip ilgili dize yuvasına tıklayın veya sürükleyin)</div>
+              <div class="tiles-wrap cols-3">
+                ${G6_TILES.map((txt, idx) => {
+          const used = usedSet.has(txt);
+          const sel = state.g6.selectedTile === txt;
+          return `
+                    <button type="button" class="g6-tile-card ${sel ? 'is-selected' : ''} ${used ? 'is-used' : ''}"
+                      data-tile-idx="${idx}"
+                      draggable="${!used}"
+                      aria-pressed="${sel}"
+                      aria-label="${escapeHtml(txt)}${sel ? ' — Seçili. Şimdi eşleşen dize yuvasını seçiniz.' : ' — Seçmek için tıklayın veya Enter tuşuna basın.'}"
+                      ${used ? 'disabled tabindex="-1" aria-hidden="true"' : ''}
+                      ondragstart="this.classList.add('is-dragging'); handleG6DragStart(event, ${idx})"
+                      ondragend="this.classList.remove('is-dragging');"
+                      onclick="selectG6Tile(${idx})">
+                      <img class="g6-tile-card-bg" src="${imgSrc('images/suruklebirakkarti.png')}" data-orig-src="images/suruklebirakkarti.png" alt="" aria-hidden="true" role="presentation">
+                      <span class="g6-tile-card-text">${escapeHtml(txt)}</span>
+                    </button>
+                  `;
+        }).join('')}
+              </div>
+            </div>
+          `}
+        `;
+
+        footEl.innerHTML = `
+          ${renderPlaqueModalBtn('Sahneye Dön', 'closeG6StageModal(true)', 'is-modal-sm')}
+          ${allMatched
+            ? renderPlaqueModalBtn('2. Aşamaya Geç · Sembol Yorumu', 'openG6StageModal(2)', 'is-modal-wide', 'btn-g6-modal-to-2')
+            : ''}
+        `;
+      } else {
+        titleEl.innerHTML = `
+          <img class="g6-stage1-title-bg" src="${imgSrc('images/g6_asama1_baslik.png')}" data-orig-src="images/g6_asama1_baslik.png" alt="" aria-hidden="true" role="presentation">
+          <span class="g6-stage1-title-text">2. Aşama · Sembol Yorumu<br>(Faruk Nafiz Çamlıbel, San’at)</span>
+        `;
+
+        bodyEl.innerHTML = `
+          <div class="g6-stage2-question-card">
+            <img class="g6-stage1-card-bg" src="${imgSrc('images/g6_asama1_kart.png')}" data-orig-src="images/g6_asama1_kart.png" alt="" aria-hidden="true" role="presentation">
+            <h3 class="g6-stage2-question-text">${escapeHtml(G6_MCQ.question)}</h3>
+          </div>
+          <div class="mcq-list" role="group" aria-label="Seçenekler">
+            ${G6_MCQ.options.map(opt => {
+          const isWrong = state.g6.mcqWrongKeys.includes(opt.key);
+          const isCorrectHighlight = state.g6.mcqDone && opt.correct;
+          return `
+                <button type="button" class="mcq-option ${isCorrectHighlight ? 'is-correct' : ''} ${isWrong ? 'is-wrong' : ''}"
+                  ${state.g6.mcqDone || isWrong ? 'disabled' : ''}
+                  onclick="answerG6Mcq('${opt.key}')">
+                  <span class="mcq-key">${opt.key}</span>
+                  <span class="mcq-option-text">${escapeHtml(opt.text)}</span>
+                  ${isCorrectHighlight ? '<span class="mcq-status-badge" aria-hidden="true">✓</span>' : (isWrong ? '<span class="mcq-status-badge" aria-hidden="true">✕</span>' : '')}
+                </button>
+              `;
+        }).join('')}
+          </div>
+          ${g6ModalNotice ? `
+            <div class="inline-hint-box ${g6ModalNotice.type === 'reveal' ? 'is-reveal' : g6ModalNotice.type === 'success' ? 'is-success' : ''}" role="status" style="margin-top:2px;">
+              <strong>${escapeHtml(g6ModalNotice.title)}:</strong> ${escapeHtml(g6ModalNotice.text)}
+            </div>
+          ` : ''}
+          ${state.g6.mcqDone ? `
+            <div class="g6-stage1-scroll-box" role="note">
+              <p><strong>Açıklama:</strong> ${escapeHtml(G6_MCQ.explain)}</p>
+            </div>
+          ` : ''}
+        `;
+
+        footEl.innerHTML = `
+          <div class="g6-s2-foot-left">${renderPlaqueModalBtn('1. Aşamayı Gör', 'openG6StageModal(1)', 'is-modal-sm')}</div>
+          <div class="g6-s2-foot-center">${renderPlaqueModalBtn('Sahneye Dön', 'closeG6StageModal(true)', 'is-modal-sm')}</div>
+          <div class="g6-s2-foot-right">${state.g6.mcqDone
+            ? renderPlaqueModalBtn('Derin Uyku sahnesine geç', 'closeG6StageModal(false); goToView(7);', 'is-modal-primary', 'btn-g6-modal-next-scene')
+            : ''}</div>
+        `;
+      }
+    }
+
+    function speakG6Verse(idx) {
+      if (G6_VERSES[idx]) speakAs('dede', G6_VERSES[idx].verse);
+    }
+
+    function handleG6DragStart(e, idx) {
+      const txt = G6_TILES[idx];
+      if (!txt) return;
+      e.dataTransfer.setData('text/plain', txt);
+      state.g6.selectedTile = txt;
+    }
+
+    function selectG6Tile(idx) {
+      const txt = G6_TILES[idx];
+      if (!txt || Object.values(state.g6.matched).includes(txt)) return;
+      userActivatedAudio = true;
+      if (typeof playCardSelectTick === 'function') playCardSelectTick();
+      state.g6.selectedTile = state.g6.selectedTile === txt ? null : txt;
+      if (activeG6ModalStage === 1) {
+        renderG6StageModalContent(1);
+      } else {
+        renderView6(document.getElementById('main-stage'));
+      }
+      if (state.g6.selectedTile) {
+        announce(`“${txt}” anlam kartı seçildi. Şimdi eşleşen dize yuvasını seçiniz.`, false);
+        if (lastInputModality === 'keyboard') {
+          focusSafe('#g6-stage-modal-body .drop-slot:not(.is-filled)', '.drop-slot:not(.is-filled)');
+        }
+      } else {
+        announce('Anlam kartı seçimi iptal edildi.', false);
+        if (lastInputModality === 'keyboard') {
+          focusSafe(`#g6-stage-modal-body .duo-tile[data-tile-idx="${idx}"]:not(.is-used)`);
+        }
+      }
+    }
+
+    function handleG6Drop(e, verseId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('is-dragover');
+      const txt = e.dataTransfer.getData('text/plain') || state.g6.selectedTile;
+      if (txt) {
+        state.g6.selectedTile = txt;
+        dropG6Into(verseId);
+      }
+    }
+
+    function dropG6Into(verseId) {
+      const txt = state.g6.selectedTile;
+      if (!txt) {
+        announce('Önce aşağıdaki anlam kartlarından birini seçiniz.', true);
+        focusSafe('#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])');
+        return;
+      }
+      const verse = G6_VERSES.find(v => v.id === verseId);
+      if (!verse || state.g6.matched[verseId]) return;
+
+      const prevAttempts = state.g6.attempts[verseId] || 0;
+      if (verse.answer === txt) {
+        userActivatedAudio = true;
+        state.g6.matched[verseId] = txt;
+        if (state.g6.firstTryOk[verseId] === undefined) state.g6.firstTryOk[verseId] = (prevAttempts === 0);
+        state.g6.selectedTile = null;
+        const matchedNow = Object.keys(state.g6.matched).length;
+        const rem = G6_VERSES.length - matchedNow;
+        g6ModalNotice = null;
+        unlockNextIfReady();
+        renderView6(document.getElementById('main-stage'));
+        triggerG6AmberGlowPulse(matchedNow);
+        announce(`“${txt}” ögesi ${verse.verse} dizesine yerleştirildi. ${rem > 0 ? `Kalan ${rem} dize var.` : 'Tüm dizeler eşleşti! 2. Aşamaya geçebilirsiniz.'}`, false);
+        focusSafe(rem > 0 ? '#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])' : '#btn-g6-modal-to-2');
+      } else {
+        userActivatedAudio = true;
+        if (typeof playWoodBounceSound === 'function') playWoodBounceSound();
+        const nextAttempts = prevAttempts + 1;
+        state.g6.attempts[verseId] = nextAttempts;
+        state.g6.firstTryOk[verseId] = false;
+        if (nextAttempts === 1) {
+          state.g6.selectedTile = null;
+          g6ModalNotice = { type: 'hint', title: 'İpucu', text: G6_MATCH_HINT };
+          persistState();
+          renderView6(document.getElementById('main-stage'));
+          announce(`Yanlış eşleştirme. İpucu: ${G6_MATCH_HINT}`, true);
+          focusSafe('#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])');
+        } else {
+          state.g6.matched[verseId] = verse.answer;
+          state.g6.selectedTile = null;
+          const rem = G6_VERSES.length - Object.keys(state.g6.matched).length;
+          g6ModalNotice = {
+            type: 'reveal',
+            title: 'Doğru Eşleştirme Gösterildi',
+            text: `${verse.verse} → ${verse.answer}`
+          };
+          unlockNextIfReady();
+          renderView6(document.getElementById('main-stage'));
+          announce(`${verse.verse} dizesi doğru anlamıyla eşleştirildi. ${rem > 0 ? `Kalan ${rem} dize var.` : 'Tüm dizeler eşleşti, 2. aşamaya geçebilirsiniz.'}`, true);
+          focusSafe(rem > 0 ? '#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])' : '#btn-g6-modal-to-2');
+        }
+      }
+    }
+
+    function answerG6Mcq(key) {
+      if (state.g6.mcqDone) return;
+      userActivatedAudio = true;
+      const opt = G6_MCQ.options.find(o => o.key === key);
+      if (!opt) return;
+      if (opt.correct) {
+        if (state.g6.mcqFirstTryOk === null) state.g6.mcqFirstTryOk = (state.g6.mcqAttempts === 0);
+        state.g6.mcqDone = true;
+        g6ModalNotice = null;
+        unlockNextIfReady();
+        renderView6(document.getElementById('main-stage'));
+        triggerG6AmberGlowPulse(5);
+        triggerG6FullBlazeCelebration();
+        announce('Doğru cevap! Ocak ateşi tam harlandı ve Tepegöz derin uykuya daldı. Derin Uyku sahnesine geçebilirsiniz.', false);
+        focusSafe('#btn-g6-modal-next-scene', '#btn-g6-next');
+      } else {
+        if (typeof playWoodBounceSound === 'function') playWoodBounceSound();
+        state.g6.mcqAttempts += 1;
+        state.g6.mcqFirstTryOk = false;
+        state.g6.mcqWrongKeys.push(key);
+        if (state.g6.mcqAttempts === 1) {
+          g6ModalNotice = { type: 'hint', title: 'İpucu', text: G6_MCQ.hint };
+          persistState();
+          renderView6(document.getElementById('main-stage'));
+          announce(`İpucu: ${G6_MCQ.hint}`, true);
+          focusSafe('#g6-stage-modal-body .mcq-option:not(:disabled)');
+        } else {
+          state.g6.mcqDone = true;
+          g6ModalNotice = { type: 'reveal', title: 'Doğru Seçenek: B', text: 'Doğru seçenek B olarak işaretlendi.' };
+          unlockNextIfReady();
+          renderView6(document.getElementById('main-stage'));
+          triggerG6FullBlazeCelebration();
+          announce('Doğru seçenek B olarak işaretlendi. Ocak ateşi tam harlandı ve Tepegöz derin uykuya daldı. Derin Uyku sahnesine geçebilirsiniz.', true);
+          focusSafe('#btn-g6-modal-next-scene', '#btn-g6-next');
+        }
+      }
+    }
+
+    /* Görünüm 7: Ocağın sıcağında derinleşen uyku ve yumuşak mağara esintisi (şiddetsiz Web Audio sentezi) */
+    function playDeepSlumberTone() {
+      if (!state.a11y.voiceEnabled) return;
+      try {
+        const ctx = (typeof getSharedAudioContext === 'function') ? getSharedAudioContext() : null;
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.02;
+
+        // Yumuşak, derin uyku soluğu ve sıcak ocak uğultusu
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(76, now);
+        osc.frequency.exponentialRampToValueAtTime(58, now + 0.9);
+        osc.frequency.exponentialRampToValueAtTime(66, now + 1.8);
+
+        const bufLen = Math.floor(ctx.sampleRate * 1.9);
+        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1);
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(220, now);
+        lp.frequency.exponentialRampToValueAtTime(125, now + 1.85);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(0.065, now + 0.55);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.85);
+
+        osc.connect(lp);
+        noise.connect(lp);
+        lp.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        noise.start(now);
+        osc.stop(now + 1.88);
+        noise.stop(now + 1.88);
+      } catch (e) { }
+    }
+
+    /* ---------- GÖRÜNÜM 7: DERİN UYKU (ÖNCE TEPEGOZ.MP4 VİDEOSU -> YAVAŞÇA 2. GÖRSEL VE AKIŞ) ---------- */
+    let scene7VideoPlaying = false;
+    let scene7VideoAwaitingStart = false;
+    let scene7VideoHideTimer = null;
+    let scene7VideoWatchdogTimer = null;
+
+    function startScene7Cinematic(dialogue, shouldSpeak) {
+      if (view7SequenceTimer) { clearTimeout(view7SequenceTimer); view7SequenceTimer = null; }
+      if (view7SpeechTimer) { clearTimeout(view7SpeechTimer); view7SpeechTimer = null; }
+      if (scene7VideoHideTimer) { clearTimeout(scene7VideoHideTimer); scene7VideoHideTimer = null; }
+      if (scene7VideoWatchdogTimer) { clearTimeout(scene7VideoWatchdogTimer); scene7VideoWatchdogTimer = null; }
+
+      const vid = document.getElementById('scene7-video-layer');
+      const playOverlay = document.getElementById('scene7-video-play-overlay');
+      const showcase = document.querySelector('#main-stage[data-view="7"] .scene-showcase');
+      const hero = document.getElementById('scene7-hero');
+      const f2 = document.getElementById('scene7-frame-2');
+      const dust = document.getElementById('scene7-dust');
+
+      if (f2) f2.classList.remove('is-visible');
+      if (dust) dust.classList.remove('is-settling');
+      if (hero) hero.classList.remove('is-scene7-revealing');
+
+      const beginScene7NormalFlow = () => {
+        scene7VideoPlaying = false;
+        scene7VideoAwaitingStart = false;
+        if (playOverlay) playOverlay.hidden = true;
+        if (showcase) showcase.classList.remove('is-video-playing');
+        if (hero) {
+          hero.classList.remove('is-video-playing');
+          if (!state.a11y.reducedMotion) {
+            hero.classList.remove('is-scene7-revealing');
+            void hero.offsetWidth;
+            hero.classList.add('is-scene7-revealing');
+          }
+        }
+        if (f2) f2.classList.add('is-visible');
+        if (dust) dust.classList.add('is-settling');
+        if (userActivatedAudio && !state.a11y.reducedMotion) playDeepSlumberTone();
+        scheduleResponsiveSync();
+        setTimeout(scheduleResponsiveSync, 80);
+        if (typeof syncStoryFlowBgm === 'function') syncStoryFlowBgm();
+
+        if (shouldSpeak && state.currentView === 7) {
+          view7SpeechTimer = setTimeout(() => {
+            view7SpeechTimer = null;
+            if (state.currentView !== 7 || scene7VideoPlaying) return;
+            playCharacterSequence(dialogue);
+          }, state.a11y.reducedMotion ? 150 : 900);
+        }
+      };
+
+      if (vid && !state.a11y.reducedMotion) {
+        let videoEndedOnce = false;
+        let videoFbStep = 0;
+        const origVideoPath = vid.getAttribute('data-orig-src') || 'video/koyunlar.mp4';
+
+        const hidePlayOverlay = () => {
+          scene7VideoAwaitingStart = false;
+          if (playOverlay) playOverlay.hidden = true;
+        };
+
+        const showPlayOverlay = () => {
+          if (videoEndedOnce || state.currentView !== 7 || !scene7VideoPlaying) return;
+          try { vid.pause(); } catch (e) { }
+          try { if (vid.currentTime > 0) vid.currentTime = 0; } catch (e) { }
+          scene7VideoAwaitingStart = true;
+          if (playOverlay) playOverlay.hidden = false;
+        };
+
+        const finishScene7Video = () => {
+          if (videoEndedOnce || state.currentView !== 7) return;
+          videoEndedOnce = true;
+          if (scene7VideoWatchdogTimer) { clearTimeout(scene7VideoWatchdogTimer); scene7VideoWatchdogTimer = null; }
+          if (typeof clearVideoSkipButton === 'function') clearVideoSkipButton('scene7-video-skip-btn');
+          hidePlayOverlay();
+          vid.onended = null;
+          vid.onerror = null;
+          vid.classList.add('is-finished');
+          scene7VideoHideTimer = setTimeout(() => {
+            vid.hidden = true;
+            scene7VideoHideTimer = null;
+          }, 660);
+          beginScene7NormalFlow();
+        };
+
+        const startManualPlay = (ev) => {
+          if (ev) {
+            ev.stopPropagation();
+            ev.preventDefault();
+          }
+          userActivatedAudio = true;
+          if (typeof unlockCharacterAudioForIOS === 'function') unlockCharacterAudioForIOS();
+          hidePlayOverlay();
+          vid.playsInline = true;
+          try { vid.setAttribute('playsinline', ''); vid.setAttribute('webkit-playsinline', ''); } catch (e) { }
+          if (vid.readyState === 0) { try { vid.load(); } catch (e) { } }
+          try { vid.currentTime = 0; } catch (e) { }
+          if (state.a11y.voiceEnabled) {
+            vid.removeAttribute('muted');
+            vid.defaultMuted = false;
+            vid.muted = false;
+            vid.volume = 1;
+          } else {
+            vid.muted = true;
+          }
+          try {
+            const p = vid.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                vid.muted = true;
+                vid.setAttribute('muted', '');
+                try { vid.play().catch(() => finishScene7Video()); } catch (e2) { finishScene7Video(); }
+              });
+            }
+          } catch (e) {
+            finishScene7Video();
+          }
+        };
+
+        if (playOverlay) {
+          playOverlay.onclick = startManualPlay;
+        }
+
+        const attemptPlay = (retryOnCanPlay) => {
+          if (videoEndedOnce || state.currentView !== 7) return;
+          if (state.a11y.voiceEnabled) {
+            vid.removeAttribute('muted');
+            vid.defaultMuted = false;
+            vid.muted = false;
+            vid.volume = 1;
+          } else {
+            vid.defaultMuted = true;
+            vid.muted = true;
+          }
+          try {
+            const playPromise = vid.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch((err) => {
+                if (videoEndedOnce || state.currentView !== 7) return;
+                const errName = err && err.name ? err.name : '';
+                if (errName !== 'NotAllowedError' && retryOnCanPlay) {
+                  vid.addEventListener('canplay', () => attemptPlay(false), { once: true });
+                  return;
+                }
+                showPlayOverlay();
+              });
+            }
+          } catch (e) {
+            showPlayOverlay();
+          }
+        };
+
+        const handleVideoError = () => {
+          if (videoEndedOnce || state.currentView !== 7) return;
+          if (videoFbStep === 0 && EMBEDDED_VIDEOS[origVideoPath]) {
+            videoFbStep = 1;
+            vid.src = EMBEDDED_VIDEOS[origVideoPath];
+            try { vid.load(); } catch (e) { }
+            vid.addEventListener('loadeddata', () => attemptPlay(false), { once: true });
+            return;
+          }
+          if (videoFbStep <= 1) {
+            videoFbStep = 2;
+            vid.src = origVideoPath;
+            try { vid.load(); } catch (e) { }
+            vid.addEventListener('loadeddata', () => attemptPlay(false), { once: true });
+            return;
+          }
+          finishScene7Video();
+        };
+
+        scene7VideoPlaying = true;
+        if (typeof stopIntroKopuzBgm === 'function') stopIntroKopuzBgm(true);
+        vid.hidden = false;
+        vid.classList.remove('is-finished');
+        hidePlayOverlay();
+        if (showcase) showcase.classList.add('is-video-playing');
+        if (hero) hero.classList.add('is-video-playing');
+        scheduleResponsiveSync();
+        if (vid.currentTime > 0) {
+          try { vid.currentTime = 0; } catch (e) { }
+        }
+        vid.volume = 1;
+        vid.onended = finishScene7Video;
+        vid.onerror = handleVideoError;
+        vid.addEventListener('playing', () => {
+          hidePlayOverlay();
+          if (scene7VideoWatchdogTimer) { clearTimeout(scene7VideoWatchdogTimer); scene7VideoWatchdogTimer = null; }
+          if (typeof scheduleVideoSkipButton === 'function') scheduleVideoSkipButton('scene7-video-skip-btn', finishScene7Video, 3000);
+        }, { once: true });
+
+        if (vid.readyState >= 2) {
+          attemptPlay(false);
+        } else {
+          vid.addEventListener('loadeddata', () => {
+            if (!videoEndedOnce && vid.paused) attemptPlay(false);
+          }, { once: true });
+          attemptPlay(true);
+        }
+
+        scene7VideoWatchdogTimer = setTimeout(() => {
+          if (!videoEndedOnce && state.currentView === 7 && scene7VideoPlaying && vid.paused && vid.currentTime < 0.05) {
+            showPlayOverlay();
+          }
+        }, 1800);
+        return;
+      }
+
+      if (vid) vid.hidden = true;
+      beginScene7NormalFlow();
+    }
+
+    function renderView7(stage) {
+      const isBengu = state.character === 'bengu';
+      const dialogue = [
+        { role: 'dede', text: 'Tepegöz uyudu ama kapıyı bırakmadı; uykusunda bile geçeni eliyle yoklar. Onu uyandırmadan geçmeniz gerek.' },
+        { role: isBengu ? 'bengu' : 'ayaz', text: 'Basat nasıl çıkmıştı, Dede?' },
+        { role: 'dede', text: 'Bir koçun postuna büründü, sürünün arasına karıştı. Tepegöz kapıda her koyunu eliyle yokladı; Basat’ı fark etmedi.' }
+      ];
+      currentSceneDialogue = dialogue;
+
+      if (!state.viewedCinematic) {
+        state.viewedCinematic = true;
+        unlockNextIfReady();
+      }
+
+      stage.innerHTML = `
+        <h1 id="scene-heading" class="sr-only" tabindex="-1">Derin Uyku</h1>
+
+        <section class="scene-showcase is-video-playing" aria-label="Derin Uyku sahnesi">
+          <figure id="scene7-hero" class="scene-hero scene7-stage-hero is-video-playing" role="presentation" style="border-bottom:none;">
+            <img id="scene7-frame-2" class="intro-frame intro-frame-2" src="${imgSrc('images/sahne07_derin_uyku.jpg')}" data-orig-src="images/sahne07_derin_uyku.jpg" alt="" aria-hidden="true" role="presentation">
+            <video id="scene7-video-layer" class="intro-video-layer" src="${videoSrc('video/koyunlar.mp4')}" data-orig-src="video/koyunlar.mp4" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" preload="auto" aria-hidden="true" tabindex="-1"></video>
+            <button type="button" id="scene7-video-play-overlay" class="intro-video-play-overlay" aria-label="Derin uyku videosunu başlat" hidden>
+              <img class="intro-cover-bg" src="${imgSrc('images/sahne07_derin_uyku.jpg')}" data-orig-src="images/sahne07_derin_uyku.jpg" alt="" aria-hidden="true" role="presentation">
+              <div class="intro-cover-content" aria-hidden="true">
+                <span class="intro-cover-start-btn">
+                  <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
+                  <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
+                  <span class="intro-cover-btn-text">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>İzle</span>
+                  </span>
+                </span>
+              </div>
+            </button>
+            <button type="button" id="scene7-video-skip-btn" class="video-skip-btn" aria-label="Derin uyku videosunu geç" hidden>Geç ›</button>
+            <div id="scene7-dust" class="cave-dust-layer" aria-hidden="true">
+              <span class="cave-dust-mote" style="left:16%; width:6px; height:6px; --ddur:5.2s; --ddel:0.1s; --ddx:10px;"></span>
+              <span class="cave-dust-mote" style="left:29%; width:4px; height:4px; --ddur:5.8s; --ddel:0.4s; --ddx:-8px;"></span>
+              <span class="cave-dust-mote" style="left:46%; width:6px; height:6px; --ddur:5.0s; --ddel:0.2s; --ddx:12px;"></span>
+              <span class="cave-dust-mote" style="left:62%; width:5px; height:5px; --ddur:5.6s; --ddel:0.6s; --ddx:-10px;"></span>
+              <span class="cave-dust-mote" style="left:78%; width:4px; height:4px; --ddur:5.4s; --ddel:0.5s; --ddx:-12px;"></span>
+            </div>
+            <div class="scene-hero-scrim" aria-hidden="true" style="z-index:5;"></div>
+            ${renderSceneReplayBtnHtml(7)}
+            <div class="scene-hero-overlay" style="z-index:6; justify-content:flex-end;">
+              ${renderPlaqueModalBtn('Devam et', 'goToView(8)', 'is-modal-secondary')}
+            </div>
+          </figure>
+        </section>
+      `;
+
+      setDockFeedback('Derin Uyku', 'Tepegöz’ü uyandırmadan koç postuyla mağaradan çıkmak için “Devam et” düğmesine basabilirsiniz.', 'neutral');
+      const shouldAutoSpeak = lastAutoSpokenView !== 7;
+      lastAutoSpokenView = 7;
+      startScene7Cinematic(dialogue, shouldAutoSpeak);
+    }
+
+    let g8OpeningGate = null;
+    let g8OpeningTimer = null;
+    let g8ShakingGate = null;
+    let g8ShakeTimer = null;
+
+    function playGateOpenSound() {
+      if (!state.a11y.voiceEnabled) return;
+      try {
+        const ctx = (typeof getSharedAudioContext === 'function') ? getSharedAudioContext() : null;
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.01;
+        // Yumuşak ahşap kapı gıcırtısı + sıcak şafak tınısı
+        const creak = ctx.createOscillator();
+        const cGain = ctx.createGain();
+        creak.type = 'sawtooth';
+        creak.frequency.setValueAtTime(145, now);
+        creak.frequency.exponentialRampToValueAtTime(215, now + 0.24);
+        creak.frequency.exponentialRampToValueAtTime(168, now + 0.42);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(420, now);
+        filter.Q.setValueAtTime(4.5, now);
+        cGain.gain.setValueAtTime(0.001, now);
+        cGain.gain.linearRampToValueAtTime(0.055, now + 0.08);
+        cGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.44);
+        creak.connect(filter);
+        filter.connect(cGain);
+        cGain.connect(ctx.destination);
+        creak.start(now);
+        creak.stop(now + 0.46);
+
+        [392.0, 523.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + 0.12 + i * 0.09);
+          g.gain.setValueAtTime(0.001, now + 0.12 + i * 0.09);
+          g.gain.linearRampToValueAtTime(0.048, now + 0.15 + i * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.62 + i * 0.09);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now + 0.12 + i * 0.09);
+          osc.stop(now + 0.65 + i * 0.09);
+        });
+      } catch (e) { }
+    }
+
+    function triggerG8GateOpenEffect(gate) {
+      g8OpeningGate = gate;
+      if (g8OpeningTimer) { clearTimeout(g8OpeningTimer); g8OpeningTimer = null; }
+      playGateOpenSound();
+      g8OpeningTimer = setTimeout(() => {
+        g8OpeningGate = null;
+        g8OpeningTimer = null;
+        const el = document.getElementById('gate-' + gate);
+        if (el) el.classList.remove('is-opening');
+      }, 1380);
+    }
+
+    let g8TensionVignetteTimer = null;
+    let g8SleepMood = 'deep'; // 'deep' | 'stirring' | 'settling'
+    let g8SleepTimer1 = null;
+    let g8SleepTimer2 = null;
+    let g8SleepCalmFlash = false;
+    let g8SleepCalmTimer = null;
+
+    function getG8SleepMoodMeta(mood, isAllDone = false) {
+      if (isAllDone && mood === 'deep') {
+        return { label: 'Derin uykuda kaldı ✓', cls: 'is-deep is-escaped', bars: 3, eye: 'closed' };
+      }
+      if (mood === 'stirring') {
+        return { label: 'Kıpırdandı!', cls: 'is-stirring', bars: 1, eye: 'open' };
+      }
+      if (mood === 'settling') {
+        return { label: 'Yeniden dalıyor…', cls: 'is-settling', bars: 2, eye: 'half' };
+      }
+      return { label: 'Derin uyku', cls: 'is-deep', bars: 3, eye: 'closed' };
+    }
+
+    function renderG8SleepBadgeIconHtml(eyeState) {
+      const map = {
+        open: 'images/tepegoz_kipirdadi.jpg',
+        half: 'images/tepegoz_daliyor.jpg',
+        closed: 'images/tepegoz_uyku.jpg'
+      };
+      const path = map[eyeState] || 'images/tepegoz_uyku.jpg';
+      const zTag = eyeState === 'closed'
+        ? '<span class="s8-sleep-z-badge" aria-hidden="true">z</span>'
+        : (eyeState === 'open' ? '<span class="s8-sleep-alert-badge" aria-hidden="true">!</span>' : '');
+      return `
+        <img class="s8-sleep-portrait-img" src="${imgSrc(path)}" data-orig-src="${path}" alt="" aria-hidden="true" role="presentation">
+        ${zTag}
+      `;
+    }
+
+    function renderG8SleepBadgeInnerHtml(meta) {
+      return `
+        <span class="s8-sleep-icon-wrap" aria-hidden="true">${renderG8SleepBadgeIconHtml(meta.eye)}</span>
+        <span class="s8-sleep-text-col">
+          <span class="s8-sleep-top-row">
+            <span class="s8-sleep-dot"></span>
+            <span class="s8-sleep-title">TEPEGÖZ</span>
+          </span>
+          <span class="s8-sleep-state">${meta.label}</span>
+        </span>
+      `;
+    }
+
+    function syncG8SleepBadgeDom(withPulse = true) {
+      const el = document.getElementById('s8-sleep-badge');
+      if (!el) return;
+      const allDone = G8_CARDS.every(c => Boolean(state.g8.placed[c.id]));
+      const meta = getG8SleepMoodMeta(g8SleepMood, allDone);
+      el.className = `s8-sleep-badge ${meta.cls}${g8SleepCalmFlash ? ' is-calm-flash' : ''}`;
+      el.innerHTML = renderG8SleepBadgeInnerHtml(meta);
+      if (typeof hydrateEmbeddedImages === 'function') hydrateEmbeddedImages(el);
+      if (withPulse && !state.a11y.reducedMotion) {
+        el.classList.remove('is-transitioning');
+        void el.offsetWidth;
+        el.classList.add('is-transitioning');
+      }
+    }
+
+    function triggerG8SleepMoodCalm() {
+      if (g8SleepMood !== 'deep') return;
+      if (g8SleepCalmTimer) { clearTimeout(g8SleepCalmTimer); g8SleepCalmTimer = null; }
+      g8SleepCalmFlash = true;
+      g8SleepCalmTimer = setTimeout(() => {
+        g8SleepCalmFlash = false;
+        g8SleepCalmTimer = null;
+        const el = document.getElementById('s8-sleep-badge');
+        if (el) el.classList.remove('is-calm-flash');
+      }, 950);
+    }
+
+    function triggerG8SleepMoodStir() {
+      if (g8SleepTimer1) { clearTimeout(g8SleepTimer1); g8SleepTimer1 = null; }
+      if (g8SleepTimer2) { clearTimeout(g8SleepTimer2); g8SleepTimer2 = null; }
+      g8SleepCalmFlash = false;
+      g8SleepMood = 'stirring';
+      syncG8SleepBadgeDom(true);
+      g8SleepTimer1 = setTimeout(() => {
+        g8SleepTimer1 = null;
+        if (state.currentView !== 8) { g8SleepMood = 'deep'; return; }
+        g8SleepMood = 'settling';
+        syncG8SleepBadgeDom(true);
+        g8SleepTimer2 = setTimeout(() => {
+          g8SleepTimer2 = null;
+          g8SleepMood = 'deep';
+          syncG8SleepBadgeDom(true);
+        }, 1900);
+      }, 2400);
+    }
+
+    function playG8WrongGateTensionSound() {
+      if (!state.a11y.voiceEnabled) return;
+      try {
+        const ctx = (typeof getSharedAudioContext === 'function') ? getSharedAudioContext() : null;
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.015;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-16, now);
+        comp.knee.setValueAtTime(16, now);
+        comp.ratio.setValueAtTime(3.2, now);
+        comp.connect(ctx.destination);
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.95, now);
+        master.connect(comp);
+
+        // Mağara içi kısa yankı hattı
+        const echoDelay = ctx.createDelay(0.4);
+        echoDelay.delayTime.setValueAtTime(0.15, now);
+        const echoLP = ctx.createBiquadFilter();
+        echoLP.type = 'lowpass';
+        echoLP.frequency.setValueAtTime(640, now);
+        const echoGain = ctx.createGain();
+        echoGain.gain.setValueAtTime(0.28, now);
+        echoDelay.connect(echoLP);
+        echoLP.connect(echoGain);
+        echoGain.connect(master);
+
+        const sendToCave = (node) => {
+          node.connect(master);
+          node.connect(echoDelay);
+        };
+
+        // 1) Uykuda kıpırdanma: boğuk taş/post sürtünmesi ve alçak ağırlık kayması (0.00s -> 0.56s)
+        const noiseLen = Math.floor(ctx.sampleRate * 0.85);
+        const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        const nd = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0;
+        for (let i = 0; i < noiseLen; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.96 * b0 + w * 0.04;
+          b1 = 0.85 * b1 + w * 0.15;
+          nd[i] = (b0 * 1.4 + b1 * 0.6) * 0.55;
+        }
+
+        const stirNoise = ctx.createBufferSource();
+        stirNoise.buffer = noiseBuf;
+        const stirLP = ctx.createBiquadFilter();
+        stirLP.type = 'lowpass';
+        stirLP.frequency.setValueAtTime(185, now);
+        stirLP.frequency.linearRampToValueAtTime(270, now + 0.22);
+        stirLP.frequency.exponentialRampToValueAtTime(120, now + 0.56);
+        const stirGain = ctx.createGain();
+        stirGain.gain.setValueAtTime(0.0001, now);
+        stirGain.gain.linearRampToValueAtTime(0.24, now + 0.12);
+        stirGain.gain.exponentialRampToValueAtTime(0.0002, now + 0.58);
+        stirNoise.connect(stirLP);
+        stirLP.connect(stirGain);
+        sendToCave(stirGain);
+        stirNoise.start(now);
+        stirNoise.stop(now + 0.60);
+
+        const thump = ctx.createOscillator();
+        thump.type = 'sine';
+        thump.frequency.setValueAtTime(66, now);
+        thump.frequency.exponentialRampToValueAtTime(38, now + 0.34);
+        const thumpGain = ctx.createGain();
+        thumpGain.gain.setValueAtTime(0.0001, now);
+        thumpGain.gain.linearRampToValueAtTime(0.18, now + 0.04);
+        thumpGain.gain.exponentialRampToValueAtTime(0.0002, now + 0.38);
+        thump.connect(thumpGain);
+        thumpGain.connect(master);
+        thump.start(now);
+        thump.stop(now + 0.40);
+
+        // 2) Mağara içinden kısa, boğuk Tepegöz homurtusu (0.06s -> 0.74s)
+        const gt0 = now + 0.06;
+        const grumbleOsc = ctx.createOscillator();
+        grumbleOsc.type = 'sawtooth';
+        grumbleOsc.frequency.setValueAtTime(84, gt0);
+        grumbleOsc.frequency.linearRampToValueAtTime(98, gt0 + 0.20);
+        grumbleOsc.frequency.exponentialRampToValueAtTime(66, gt0 + 0.64);
+
+        const grumbleSub = ctx.createOscillator();
+        grumbleSub.type = 'triangle';
+        grumbleSub.frequency.setValueAtTime(44, gt0);
+        grumbleSub.frequency.linearRampToValueAtTime(50, gt0 + 0.22);
+        grumbleSub.frequency.exponentialRampToValueAtTime(36, gt0 + 0.64);
+
+        // Gırtlak titreşimi (~19 Hz hafif homurtu dokusu)
+        const gutturalGain = ctx.createGain();
+        gutturalGain.gain.setValueAtTime(0.76, gt0);
+        const gutturalLfo = ctx.createOscillator();
+        gutturalLfo.type = 'sine';
+        gutturalLfo.frequency.setValueAtTime(19, gt0);
+        const gutturalDepth = ctx.createGain();
+        gutturalDepth.gain.setValueAtTime(0.24, gt0);
+        gutturalLfo.connect(gutturalDepth);
+        gutturalDepth.connect(gutturalGain.gain);
+
+        const gFormant1 = ctx.createBiquadFilter();
+        gFormant1.type = 'bandpass';
+        gFormant1.frequency.setValueAtTime(225, gt0);
+        gFormant1.Q.setValueAtTime(2.2, gt0);
+
+        const gFormant2 = ctx.createBiquadFilter();
+        gFormant2.type = 'bandpass';
+        gFormant2.frequency.setValueAtTime(450, gt0);
+        gFormant2.Q.setValueAtTime(2.6, gt0);
+
+        const gMuffle = ctx.createBiquadFilter();
+        gMuffle.type = 'lowpass';
+        gMuffle.frequency.setValueAtTime(590, gt0);
+
+        const gEnv = ctx.createGain();
+        gEnv.gain.setValueAtTime(0.0001, gt0);
+        gEnv.gain.linearRampToValueAtTime(0.28, gt0 + 0.14);
+        gEnv.gain.linearRampToValueAtTime(0.22, gt0 + 0.42);
+        gEnv.gain.exponentialRampToValueAtTime(0.0002, gt0 + 0.68);
+
+        grumbleOsc.connect(gFormant1);
+        grumbleOsc.connect(gFormant2);
+        grumbleSub.connect(gFormant1);
+        gFormant1.connect(gMuffle);
+        gFormant2.connect(gMuffle);
+        gMuffle.connect(gutturalGain);
+        gutturalGain.connect(gEnv);
+        sendToCave(gEnv);
+
+        grumbleOsc.start(gt0);
+        grumbleSub.start(gt0);
+        gutturalLfo.start(gt0);
+        grumbleOsc.stop(gt0 + 0.72);
+        grumbleSub.stop(gt0 + 0.72);
+        gutturalLfo.stop(gt0 + 0.72);
+
+        // 3) Koyunların kısa ürkme sesi (iki telaşlı, kısa meleme + hafif sürü kıpırtısı)
+        const triggerStartledBleat = (startOffset, baseFreq, dur, vol) => {
+          const st = now + startOffset;
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(baseFreq * 1.05, st);
+          osc.frequency.linearRampToValueAtTime(baseFreq * 1.14, st + dur * 0.28);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.90, st + dur);
+
+          const vib = ctx.createOscillator();
+          const vibG = ctx.createGain();
+          vib.type = 'sine';
+          vib.frequency.setValueAtTime(15.5, st);
+          vibG.gain.setValueAtTime(16, st);
+          vib.connect(vibG);
+          vibG.connect(osc.frequency);
+
+          const f1 = ctx.createBiquadFilter();
+          f1.type = 'bandpass';
+          f1.frequency.setValueAtTime(760, st);
+          f1.Q.setValueAtTime(3.8, st);
+
+          const f2 = ctx.createBiquadFilter();
+          f2.type = 'bandpass';
+          f2.frequency.setValueAtTime(1820, st);
+          f2.Q.setValueAtTime(4.8, st);
+
+          const muffle = ctx.createBiquadFilter();
+          muffle.type = 'lowpass';
+          muffle.frequency.setValueAtTime(1320, st);
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, st);
+          env.gain.linearRampToValueAtTime(vol, st + 0.045);
+          env.gain.setValueAtTime(vol * 0.84, st + dur * 0.56);
+          env.gain.exponentialRampToValueAtTime(0.0002, st + dur);
+
+          osc.connect(f1);
+          osc.connect(f2);
+          f1.connect(muffle);
+          f2.connect(muffle);
+          muffle.connect(env);
+          sendToCave(env);
+
+          osc.start(st);
+          vib.start(st);
+          osc.stop(st + dur + 0.04);
+          vib.stop(st + dur + 0.04);
+        };
+
+        triggerStartledBleat(0.18, 332, 0.30, 0.075);
+        triggerStartledBleat(0.36, 392, 0.25, 0.055);
+
+        // Kısa sürü ürkme / yün-toynak kıpırtısı
+        const rustle = ctx.createBufferSource();
+        rustle.buffer = noiseBuf;
+        const rustleBP = ctx.createBiquadFilter();
+        rustleBP.type = 'bandpass';
+        rustleBP.frequency.setValueAtTime(980, now + 0.16);
+        rustleBP.Q.setValueAtTime(1.4, now + 0.16);
+        const rustleG = ctx.createGain();
+        rustleG.gain.setValueAtTime(0.0001, now + 0.16);
+        rustleG.gain.linearRampToValueAtTime(0.065, now + 0.24);
+        rustleG.gain.exponentialRampToValueAtTime(0.0002, now + 0.56);
+        rustle.connect(rustleBP);
+        rustleBP.connect(rustleG);
+        rustleG.connect(master);
+        rustle.start(now + 0.16);
+        rustle.stop(now + 0.60);
+      } catch (e) { }
+    }
+
+    function triggerG8TensionVignette() {
+      if (state.a11y && state.a11y.reducedMotion) return;
+      const stageRoot = document.getElementById('game-stage');
+      if (!stageRoot) return;
+      let vig = document.getElementById('g8-tension-vignette');
+      if (!vig) {
+        vig = document.createElement('div');
+        vig.id = 'g8-tension-vignette';
+        vig.className = 'g8-tension-vignette';
+        vig.setAttribute('aria-hidden', 'true');
+        stageRoot.appendChild(vig);
+      }
+      vig.classList.remove('is-active');
+      void vig.offsetWidth;
+      vig.classList.add('is-active');
+      if (g8TensionVignetteTimer) { clearTimeout(g8TensionVignetteTimer); g8TensionVignetteTimer = null; }
+      g8TensionVignetteTimer = setTimeout(() => {
+        vig.classList.remove('is-active');
+        g8TensionVignetteTimer = null;
+      }, 1040);
+    }
+
+    function triggerG8GateShakeEffect(gate) {
+      g8ShakingGate = gate;
+      if (g8ShakeTimer) { clearTimeout(g8ShakeTimer); g8ShakeTimer = null; }
+      if (typeof playWoodBounceSound === 'function') playWoodBounceSound();
+      playG8WrongGateTensionSound();
+      triggerG8TensionVignette();
+      triggerG8SleepMoodStir();
+      g8ShakeTimer = setTimeout(() => {
+        g8ShakingGate = null;
+        g8ShakeTimer = null;
+        const el = document.getElementById('gate-' + gate);
+        if (el) el.classList.remove('is-shaking');
+      }, 420);
+    }
+
+    /* ---------- GÖRÜNÜM 8: POSTLA ÇIK (EDEBÎ DİL & GÜNLÜK DİL — ENTEGRE PANO) ---------- */
+    function renderView8(stage) {
+      const remaining = G8_CARDS.filter(c => !state.g8.placed[c.id]);
+      const edebiPlaced = G8_CARDS.filter(c => state.g8.placed[c.id] === 'edebi');
+      const gunlukPlaced = G8_CARDS.filter(c => state.g8.placed[c.id] === 'gunluk');
+      const allDone = remaining.length === 0;
+
+      stage.innerHTML = `
+        <h1 id="scene-heading" class="sr-only" tabindex="-1">Cümle kartlarını “Edebî dil” ve “Günlük dil” kapılarına yerleştiriniz.</h1>
+
+        <section class="scene-showcase s8-board-showcase" aria-label="Postla Çık — Edebî Dil ve Günlük Dil etkinliği">
+          <div class="s8-board-canvas">
+            <img class="s8-board-img" src="${imgSrc('images/sahne08_magara_kapisi.jpg')}" data-orig-src="images/sahne08_magara_kapisi.jpg" alt="" aria-hidden="true" role="presentation">
+
+            <div id="s8-sleep-badge" class="s8-sleep-badge ${getG8SleepMoodMeta(g8SleepMood, allDone).cls}${g8SleepCalmFlash ? ' is-calm-flash' : ''}${g8SleepMood !== 'deep' ? ' is-transitioning' : ''}" aria-hidden="true">
+              ${renderG8SleepBadgeInnerHtml(getG8SleepMoodMeta(g8SleepMood, allDone))}
+            </div>
+
+            <div class="s8-cards-zone" role="group" aria-label="Cümle kartları (${remaining.length} kalan)">
+              ${allDone ? `
+                <div class="s8-complete-box">
+                  <div class="s8-complete-title">Sürü sessizce geçti; dışarıda şafak söküyor!</div>
+                  <div class="s8-complete-actions">
+                    ${renderPlaqueModalBtn('Açıklamayı Gör', 'openG8CompleteModal()', 'is-modal-secondary')}
+                    ${renderPlaqueModalBtn('Yolculuk Defteri’ne geç', 'goToView(9)', 'is-modal-primary', 'btn-g8-next')}
+                  </div>
+                </div>
+              ` : `
+                <div class="s8-cards-grid">
+                  ${remaining.map(c => {
+        const sel = state.g8.selectedCardId === c.id;
+        return `
+                      <button type="button" class="duo-tile s8-card-item ${sel ? 'is-selected' : ''}"
+                        data-card-id="${c.id}"
+                        draggable="true"
+                        aria-pressed="${sel}"
+                        aria-label="${escapeHtml(c.text)}${sel ? ' — Seçili. Şimdi Edebî Dil Kapısı (1) veya Günlük Dil Kapısını (2) seçiniz.' : ' — Seçmek için tıklayın veya Enter tuşuna basın.'}"
+                        ondragstart="this.classList.add('is-dragging'); stopSpeech(); if(typeof duckIntroKopuzBgm==='function') duckIntroKopuzBgm(false); event.dataTransfer.setData('text/plain','${c.id}'); state.g8.selectedCardId='${c.id}';"
+                        ondragend="this.classList.remove('is-dragging');"
+                        onclick="selectG8Card('${c.id}')">
+                        <img class="s8-card-bg" src="${imgSrc('images/sahne08_kart.png')}" data-orig-src="images/sahne08_kart.png" alt="" aria-hidden="true" role="presentation">
+                        <span class="s8-card-text">${escapeHtml(c.text)}</span>
+                      </button>
+                    `;
+      }).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="s8-gate-zone is-edebi ${state.g8.selectedCardId ? 'is-ready' : ''} ${g8OpeningGate === 'edebi' ? 'is-opening' : ''} ${g8ShakingGate === 'edebi' ? 'is-shaking' : ''}"
+              id="gate-edebi" data-gate="edebi" tabindex="0" role="button"
+              aria-keyshortcuts="1"
+              aria-label="Edebî Dil Kapısı — İmgeli, çok anlamlı, sanatsal söyleyiş. ${edebiPlaced.length} / 3 cümle yerleştirildi. ${state.g8.selectedCardId ? 'Seçili kartı bu kapıya yerleştirmek için tıklayın veya Enter tuşuna basın.' : 'Önce bir cümle kartı seçiniz.'}"
+              onclick="dropG8Into('edebi')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dropG8Into('edebi');}"
+              ondragover="event.preventDefault(); this.classList.add('is-dragover');"
+              ondragleave="this.classList.remove('is-dragover');"
+              ondrop="handleG8Drop(event, 'edebi')">
+              <div class="s8-gate-plaque-label" aria-hidden="true">
+                <span>Edebî Dil</span>
+                <span class="s8-gate-count">${edebiPlaced.length}/3</span>
+              </div>
+              <div class="s8-door-frame" aria-hidden="true" role="presentation">
+                <div class="s8-door-portal"></div>
+                <div class="s8-door-leaf is-left">
+                  <img src="${imgSrc('images/sahne08_kapi_edebi.jpg')}" data-orig-src="images/sahne08_kapi_edebi.jpg" alt="" aria-hidden="true" role="presentation">
+                </div>
+                <div class="s8-door-leaf is-right">
+                  <img src="${imgSrc('images/sahne08_kapi_edebi.jpg')}" data-orig-src="images/sahne08_kapi_edebi.jpg" alt="" aria-hidden="true" role="presentation">
+                </div>
+              </div>
+            </div>
+
+            <div class="s8-gate-zone is-gunluk ${state.g8.selectedCardId ? 'is-ready' : ''} ${g8OpeningGate === 'gunluk' ? 'is-opening' : ''} ${g8ShakingGate === 'gunluk' ? 'is-shaking' : ''}"
+              id="gate-gunluk" data-gate="gunluk" tabindex="0" role="button"
+              aria-keyshortcuts="2"
+              aria-label="Günlük Dil Kapısı — Yalın, doğrudan bilgi veren söyleyiş. ${gunlukPlaced.length} / 3 cümle yerleştirildi. ${state.g8.selectedCardId ? 'Seçili kartı bu kapıya yerleştirmek için tıklayın veya Enter tuşuna basın.' : 'Önce bir cümle kartı seçiniz.'}"
+              onclick="dropG8Into('gunluk')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dropG8Into('gunluk');}"
+              ondragover="event.preventDefault(); this.classList.add('is-dragover');"
+              ondragleave="this.classList.remove('is-dragover');"
+              ondrop="handleG8Drop(event, 'gunluk')">
+              <div class="s8-gate-plaque-label" aria-hidden="true">
+                <span>Günlük Dil</span>
+                <span class="s8-gate-count">${gunlukPlaced.length}/3</span>
+              </div>
+              <div class="s8-door-frame" aria-hidden="true" role="presentation">
+                <div class="s8-door-portal"></div>
+                <div class="s8-door-leaf is-left">
+                  <img src="${imgSrc('images/sahne08_kapi_gunluk.jpg')}" data-orig-src="images/sahne08_kapi_gunluk.jpg" alt="" aria-hidden="true" role="presentation">
+                </div>
+                <div class="s8-door-leaf is-right">
+                  <img src="${imgSrc('images/sahne08_kapi_gunluk.jpg')}" data-orig-src="images/sahne08_kapi_gunluk.jpg" alt="" aria-hidden="true" role="presentation">
+                </div>
+              </div>
+            </div>
+
+            ${renderSceneReplayBtnHtml(8)}
+          </div>
+        </section>
+      `;
+
+      hideGameToast();
+      startCaveSheepAmbience(8);
+      if (lastAutoSpokenView !== 8) {
+        lastAutoSpokenView = 8;
+        speakAs('dede', 'Tepegöz’ün eli sözden anlar: Edebî söz, ağır ve süslüdür; gündelik söz, yalın. Her sözü doğru kapıdan geçirin ki sürü ürkmesin. Sürü sessizce geçerse siz de geçersiniz.');
+      }
+    }
+
+    function selectG8Card(cardId) {
+      if (state.g8.placed[cardId]) return;
+      userActivatedAudio = true;
+      stopSpeech();
+      if (typeof duckIntroKopuzBgm === 'function') duckIntroKopuzBgm(false);
+      if (typeof playCardSelectTick === 'function') playCardSelectTick();
+      state.g8.selectedCardId = state.g8.selectedCardId === cardId ? null : cardId;
+      renderView8(document.getElementById('main-stage'));
+      if (state.g8.selectedCardId) {
+        const card = G8_CARDS.find(c => c.id === cardId);
+        announce(`“${card.text}” seçildi. Şimdi Edebî Dil Kapısı (1) veya Günlük Dil Kapısını (2) seçiniz.`, false);
+        if (lastInputModality === 'keyboard') focusSafe('#gate-edebi');
+      } else {
+        announce('Kart seçimi iptal edildi.', false);
+        if (lastInputModality === 'keyboard') focusSafe(`.duo-tile[data-card-id="${cardId}"]:not(.is-used)`);
+      }
+    }
+
+    function captureG8CardFlight(cardId, targetGate, dropPt) {
+      if (state.a11y.reducedMotion) return null;
+      const canvas = document.querySelector('.s8-board-canvas');
+      const cardEl = document.querySelector(`.s8-card-item[data-card-id="${cardId}"]`);
+      const doorEl = document.querySelector(`#gate-${targetGate} .s8-door-frame`);
+      if (!canvas || !cardEl || !doorEl) return null;
+      const cRect = canvas.getBoundingClientRect();
+      const kRect = cardEl.getBoundingClientRect();
+      const dRect = doorEl.getBoundingClientRect();
+      if (!cRect.width || !cRect.height) return null;
+      const s = currentStageScale || 1;
+      const wPct = (kRect.width / cRect.width) * 100;
+      const hPct = (kRect.height / cRect.height) * 100;
+      let startLeftPx = kRect.left;
+      let startTopPx = kRect.top;
+      let fromDrop = false;
+      if (dropPt && typeof dropPt.x === 'number' && typeof dropPt.y === 'number') {
+        startLeftPx = dropPt.x - kRect.width / 2;
+        startTopPx = dropPt.y - kRect.height / 2;
+        fromDrop = true;
+      }
+      const leftPct = ((startLeftPx - cRect.left) / cRect.width) * 100;
+      const topPct = ((startTopPx - cRect.top) / cRect.height) * 100;
+      const dx = ((dRect.left + dRect.width / 2) - (startLeftPx + kRect.width / 2)) / s;
+      const dy = ((dRect.top + dRect.height * 0.52) - (startTopPx + kRect.height / 2)) / s;
+      return {
+        leftPct,
+        topPct,
+        wPct,
+        hPct,
+        dx: Math.round(dx),
+        dy: Math.round(dy),
+        fromDrop
+      };
+    }
+
+    function animateG8CardThroughGate(cardText, flight) {
+      if (!flight) return;
+      const canvas = document.querySelector('.s8-board-canvas');
+      if (!canvas) return;
+      const el = document.createElement('div');
+      el.className = 's8-flying-card' + (flight.fromDrop ? ' is-from-drop' : '');
+      el.setAttribute('aria-hidden', 'true');
+      el.style.left = `${flight.leftPct}%`;
+      el.style.top = `${flight.topPct}%`;
+      el.style.width = `${flight.wPct}%`;
+      el.style.height = `${flight.hPct}%`;
+      el.style.setProperty('--s8-dx', `${flight.dx}px`);
+      el.style.setProperty('--s8-dy', `${flight.dy}px`);
+      el.innerHTML = `
+        <img class="s8-card-bg" src="${imgSrc('images/sahne08_kart.png')}" data-orig-src="images/sahne08_kart.png" alt="" aria-hidden="true" role="presentation">
+        <span class="s8-card-text">${escapeHtml(cardText)}</span>
+      `;
+      canvas.appendChild(el);
+      setTimeout(() => { if (el && el.parentNode) el.remove(); }, flight.fromDrop ? 840 : 1040);
+    }
+
+    function handleG8Drop(e, gate) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('is-dragover');
+      const id = e.dataTransfer.getData('text/plain') || state.g8.selectedCardId;
+      if (id) {
+        state.g8.selectedCardId = id;
+        const dropPt = (typeof e.clientX === 'number' && (e.clientX || e.clientY))
+          ? { x: e.clientX, y: e.clientY }
+          : null;
+        dropG8Into(gate, dropPt);
+      }
+    }
+
+    function openG8CompleteModal(autoPlacedGateName = '') {
+      const leadHtml = autoPlacedGateName
+        ? `<p class="g5-modal-lead">Son cümle doğru kapı olan <strong>${escapeHtml(autoPlacedGateName)}</strong> bölümüne yerleştirildi.</p>`
+        : '';
+      openModal(
+        'Mağaradan Çıkıldı · Edebî Dil ve Günlük Dil',
+        renderModalParchmentBox(`
+          ${leadHtml}
+          <p class="g5-modal-lead" style="font-weight:700;">Sürü sessizce geçti; iki kardeş şafağa çıktı!</p>
+          <p>${escapeHtml(G8_EXPLAIN)}</p>
+        `),
+        () => focusSafe('#btn-g8-next', '#btn-next'),
+        `
+          ${renderPlaqueModalBtn('Sahneyi İncele', 'closeModal()', 'is-modal-secondary')}
+          ${renderPlaqueModalBtn('Yolculuk Defteri’ne geç', 'closeModal(); goToView(9);', 'is-modal-primary', 'modal-g8-next-btn')}
+        `,
+        'is-g5-complete'
+      );
+    }
+
+    function animateG8SheepThroughGate(gate, isFinal = false) {
+      if (state.a11y && state.a11y.reducedMotion) return;
+      const gateEl = document.getElementById('gate-' + gate);
+      const frame = gateEl ? gateEl.querySelector('.s8-door-frame') : null;
+      if (!frame) return;
+
+      const sheep = document.createElement('div');
+      sheep.className = 's8-escaping-sheep';
+      sheep.setAttribute('aria-hidden', 'true');
+      sheep.innerHTML = `
+        <svg viewBox="0 0 64 44" fill="none" aria-hidden="true" focusable="false">
+          <!-- Stilize koyun/koç silueti (karanlıktan şafağa süzülen) -->
+          <path d="M18 32 L18 41 M24 33 L24 41 M40 33 L40 41 M46 32 L46 41" stroke="#1E140B" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M16 26 C11 26 9 20 13 16 C14 11 20 8 26 10 C30 7 38 7 42 11 C48 10 53 15 51 21 C53 26 49 32 43 32 L21 32 C17 32 15 29 16 26 Z" fill="#23170D" stroke="#F7DF9E" stroke-width="1.2"/>
+          <!-- Baş ve kıvrık koç boynuzu -->
+          <ellipse cx="53" cy="18" rx="6.5" ry="4.8" transform="rotate(14 53 18)" fill="#1A1109" stroke="#F7DF9E" stroke-width="1"/>
+          <path d="M49 14 C46 9 53 7 54 12 C54.5 14 52 15 51 13.5" stroke="#E8C272" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+        </svg>
+      `;
+      frame.appendChild(sheep);
+      setTimeout(() => { if (sheep && sheep.parentNode) sheep.remove(); }, 1260);
+
+      if (isFinal) {
+        const canvas = document.querySelector('.s8-board-canvas');
+        if (canvas) {
+          canvas.classList.add('is-dawn-flood');
+        }
+      }
+    }
+
+    function dropG8Into(gate, dropPt = null) {
+      userActivatedAudio = true;
+      stopSpeech();
+      if (typeof duckIntroKopuzBgm === 'function') duckIntroKopuzBgm(false);
+      const cardId = state.g8.selectedCardId;
+      if (!cardId) {
+        announce('Önce bir cümle kartı seçiniz.', true);
+        if (lastInputModality === 'keyboard') focusSafe('.duo-tile:not(.is-used):not([disabled])');
+        return;
+      }
+      const card = G8_CARDS.find(c => c.id === cardId);
+      if (!card || state.g8.placed[cardId]) return;
+
+      const prevAttempts = state.g8.attempts[cardId] || 0;
+      if (card.category === gate) {
+        const flight = captureG8CardFlight(cardId, gate, dropPt);
+        state.g8.placed[cardId] = gate;
+        if (state.g8.firstTryOk[cardId] === undefined) state.g8.firstTryOk[cardId] = (prevAttempts === 0);
+        state.g8.selectedCardId = null;
+        const rem = G8_CARDS.filter(c => !state.g8.placed[c.id]).length;
+        unlockNextIfReady();
+        triggerG8GateOpenEffect(gate);
+        triggerG8SleepMoodCalm();
+        renderView8(document.getElementById('main-stage'));
+        animateG8CardThroughGate(card.text, flight);
+        animateG8SheepThroughGate(gate, rem === 0);
+        hideGameToast();
+        const gName = gate === 'edebi' ? 'Edebî dil' : 'Günlük dil';
+        announce(`“${card.text}” ögesi ${gName} kapısına yerleştirildi. ${rem > 0 ? `Kalan ${rem} kart var.` : 'Tüm cümleler yerleştirildi, mağaradan çıkıldı.'}`, false);
+        if (rem === 0) {
+          setTimeout(() => { if (state.currentView === 8) openG8CompleteModal(); }, 1150);
+        } else if (lastInputModality === 'keyboard') {
+          focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next');
+        }
+      } else {
+        const nextAttempts = prevAttempts + 1;
+        state.g8.attempts[cardId] = nextAttempts;
+        state.g8.firstTryOk[cardId] = false;
+        if (nextAttempts === 1) {
+          state.g8.selectedCardId = null;
+          persistState();
+          triggerG8GateShakeEffect(gate);
+          renderView8(document.getElementById('main-stage'));
+          setDockFeedback('Tepegöz Duraksadı · İpucu', G8_HINT, 'warning');
+          announce(`Tepegöz’ün eli kapıda duraksadı. İpucu: ${G8_HINT}`, true);
+          if (lastInputModality === 'keyboard') focusSafe(`.duo-tile[data-card-id="${cardId}"]:not(.is-used)`);
+        } else {
+          const flight = captureG8CardFlight(cardId, card.category, null);
+          state.g8.placed[cardId] = card.category;
+          state.g8.selectedCardId = null;
+          state.g8.explanationShown = true;
+          const rem = G8_CARDS.filter(c => !state.g8.placed[c.id]).length;
+          unlockNextIfReady();
+          triggerG8GateOpenEffect(card.category);
+          renderView8(document.getElementById('main-stage'));
+          animateG8CardThroughGate(card.text, flight);
+          animateG8SheepThroughGate(card.category, rem === 0);
+          hideGameToast();
+          const trueName = card.category === 'edebi' ? 'Edebî dil' : 'Günlük dil';
+          if (rem === 0) {
+            setTimeout(() => { if (state.currentView === 8) openG8CompleteModal(trueName); }, 1150);
+          } else {
+            setTimeout(() => {
+              if (state.currentView !== 8) return;
+              openModal(
+                'Edebî Dil ve Günlük Dil',
+                renderModalParchmentBox(`<p class="g5-modal-lead">Cümle doğru kapı olan <strong>${trueName}</strong> bölümüne yerleştirildi.</p><p>${escapeHtml(G8_EXPLAIN)}</p>`),
+                () => { if (lastInputModality === 'keyboard') focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next'); }
+              );
+            }, 1050);
+          }
+          announce(`“${card.text}” ögesi ${trueName} kapısına yerleştirildi. ${rem > 0 ? `Kalan ${rem} kart var.` : 'Tüm cümleler yerleştirildi.'}`, true);
+        }
+      }
+    }
+
+    /* ---------- GÖRÜNÜM 9: YOLCULUK DEFTERİ (ÜRETİM & ÖZ DEĞERLENDİRME) ---------- */
+    const G9_CHECKLIST = [
+      'Sözcüklere yeni bir anlam yükleyerek bir imge kurdum.',
+      'Mağarayı okurun gözünde canlandıracak ayrıntılar kullandım.',
+      'Yazım ve noktalama kurallarına uydum.'
+    ];
+    const G9_SAMPLE = 'Mağara, dağın açılmış karanlık bir ağzıydı; her nefesinde içimize bir parça gece çekiyordu.';
+    let g9KopuzJustStrung = false;
+
+    function renderEmeraldSparkleStar(cx, cy, r, delaySec) {
+      const inner = +(r * 0.24).toFixed(2);
+      const d = `M ${cx} ${cy - r} L ${cx + inner} ${cy - inner} L ${cx + r} ${cy} L ${cx + inner} ${cy + inner} L ${cx} ${cy + r} L ${cx - inner} ${cy + inner} L ${cx - r} ${cy} L ${cx - inner} ${cy - inner} Z`;
+      return `<g class="kopuz-em-star" style="animation-delay:${delaySec}s;">
+        <circle cx="${cx}" cy="${cy}" r="${(r * 0.62).toFixed(1)}" class="kopuz-em-star-glow" />
+        <path d="${d}" class="kopuz-em-star-shape" />
+      </g>`;
+    }
+
+    function renderView9(stage) {
+      const wc = countWords(state.g9.text);
+      const enoughWords = wc >= 8;
+      const canFinish = isViewCompleted(9);
+
+      stage.innerHTML = `
+        <h1 id="scene-heading" class="sr-only" tabindex="-1">Tepegöz’ün mağarasını tek bir imge kullanarak bir ya da iki cümleyle anlatınız.</h1>
+
+        <section class="scene-showcase" aria-label="Yolculuk Defteri yazma sahnesi">
+          <figure class="scene-hero s9-book-hero" role="presentation" style="border-bottom:none;">
+            <img class="scene-hero-img" src="${imgSrc('images/sahne09_safak_kus.jpg')}" data-orig-src="images/sahne09_safak_kus.jpg" alt="" aria-hidden="true" role="presentation">
+
+            <svg id="s9-kopuz-string-svg" class="s9-kopuz-string-svg ${canFinish ? 'is-strung' : ''} ${g9KopuzJustStrung ? 'is-animating' : ''}" viewBox="0 0 1200 848" preserveAspectRatio="xMidYMid meet" aria-hidden="true" role="presentation" focusable="false">
+              <defs>
+                <filter id="s9-em-bloom" x="-45%" y="-45%" width="190%" height="190%">
+                  <feGaussianBlur stdDeviation="11" result="b1" />
+                  <feGaussianBlur stdDeviation="3.5" in="SourceGraphic" result="b2" />
+                  <feMerge>
+                    <feMergeNode in="b1" />
+                    <feMergeNode in="b2" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <radialGradient id="s9-em-knot" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F2FFFA" stop-opacity="1" />
+                  <stop offset="32%" stop-color="#2BFFB2" stop-opacity="0.88" />
+                  <stop offset="68%" stop-color="#10CC84" stop-opacity="0.38" />
+                  <stop offset="100%" stop-color="#0B9E68" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <!-- Geniş zümrüt yeşili parıltı halesi -->
+              <g filter="url(#s9-em-bloom)">
+                <path d="M 1112 312 C 1096 436, 1022 574, 963 734" fill="none" class="s9-kopuz-cord-glow" />
+                <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="s9-kopuz-string-glow" />
+              </g>
+              <!-- 1. telin hafif titreşim halesi (üst eşik -> alt eşik) -->
+              <path d="M 1121 348 Q 1083 557, 1055 768" fill="none" class="kopuz-tel-vibe is-a" />
+              <path d="M 1121 348 Q 1093 559, 1055 768" fill="none" class="kopuz-tel-vibe is-b" />
+              <!-- Görseldeki yeşil bağ üzerinde akışkan parıltı -->
+              <path d="M 1112 312 C 1096 436, 1022 574, 963 734" fill="none" class="s9-kopuz-cord-core" />
+              <path d="M 1112 312 C 1096 436, 1022 574, 963 734" fill="none" class="kopuz-tel-pulse" />
+              <!-- Gergin 1. tel katmanları (gölge + koyu kenar + zümrüt tel + metalik sarım + parlak yansıma) -->
+              <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="kopuz-tel-shadow" transform="translate(2.4, 1.5)" />
+              <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="kopuz-tel-edge" />
+              <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="s9-kopuz-string-core" />
+              <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="kopuz-tel-winding" />
+              <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="kopuz-tel-highlight" transform="translate(-0.6, -0.3)" />
+              <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="s9-kopuz-string-shimmer" />
+              <!-- Düğüm ve eşik parıltıları -->
+              <circle cx="1112" cy="312" r="28" fill="url(#s9-em-knot)" class="s9-kopuz-knot-halo" />
+              <circle cx="1121" cy="348" r="18" fill="url(#s9-em-knot)" class="s9-kopuz-knot-halo" style="animation-delay:0.6s;" />
+              <circle cx="1055" cy="768" r="20" fill="url(#s9-em-knot)" class="s9-kopuz-knot-halo" style="animation-delay:1.1s;" />
+              <!-- Belirgin 4 köşeli zümrüt yıldız parıltıları -->
+              ${renderEmeraldSparkleStar(1112, 312, 14, 0.0)}
+              ${renderEmeraldSparkleStar(1082, 434, 10, 0.55)}
+              ${renderEmeraldSparkleStar(1024, 566, 12, 1.1)}
+              ${renderEmeraldSparkleStar(974, 704, 11, 1.65)}
+              ${renderEmeraldSparkleStar(1088, 558, 9.5, 0.9)}
+              ${renderEmeraldSparkleStar(1055, 768, 12.5, 1.4)}
+            </svg>
+
+            <div class="s9-left-header">
+              <p class="s9-page-prompt">Tepegöz’ün mağarasını tek bir imgeyle anlatınız.</p>
+            </div>
+
+            <div class="s9-right-editor">
+              <div class="s9-editor-top-bar">
+                <span id="g9-word-count" class="s9-word-pill">Sözcük sayısı: ${wc} (en az 8 sözcük)</span>
+              </div>
+              <label for="g9-textarea" class="sr-only">Tepegöz’ün mağarasını tek bir imgeyle anlatınız.</label>
+              <textarea id="g9-textarea" class="s9-textarea" placeholder="Mağaranın karanlığını, taşlarını ya da sesini özgün bir imgeyle anlatınız..." oninput="handleG9Input(this.value)">${escapeHtml(state.g9.text)}</textarea>
+            </div>
+
+            <div class="s9-right-actions" role="group" aria-label="Defter kontrolleri">
+              <div class="s9-btn-row-top">
+                ${renderPlaqueModalBtn(state.g9.checklistOpened ? 'Kontrol listesi ✓' : 'Kontrol listesi', 'openG9Checklist()', 'is-s9-sm', 'btn-g9-checklist', !enoughWords)}
+                ${renderPlaqueModalBtn(state.g9.sampleOpened ? 'Örnek cevap ✓' : 'Örnek cevap', 'openG9Sample()', 'is-s9-sm', 'btn-g9-sample', false)}
+              </div>
+              ${renderPlaqueModalBtn('Defter sayfasını gör', 'goToView(10)', 'is-s9-primary', 'btn-g9-continue', !canFinish)}
+            </div>
+
+            ${renderSceneReplayBtnHtml(9)}
+          </figure>
+        </section>
+      `;
+
+      hideGameToast();
+      g9KopuzJustStrung = false;
+      g9PrevWordCount = wc;
+      if (typeof startDawnAmbience === 'function') startDawnAmbience();
+      if (canFinish) {
+        announce('Cümlenizi gözden geçirdiniz. Defter sayfanızı görmek için Defter sayfasını gör düğmesine basabilirsiniz.', false);
+      } else {
+        setDockFeedback('Yolculuk Defteri', 'En az 8 sözcüklük cümlenizi yazıp “Kontrol listesi” penceresini inceleyiniz.', 'neutral');
+      }
+      if (lastAutoSpokenView !== 9) {
+        lastAutoSpokenView = 9;
+        speakAs('dede', 'Kopuzuma ilk tel bağlandı, yavrularım. Bir söz kazandınız. Şimdi o sözü deftere yazın ki yol unutmasın.');
+      }
+    }
+
+    let g9PrevWordCount = 0;
+
+    function handleG9Input(val) {
+      userActivatedAudio = true;
+      state.g9.text = val;
+      const wc = countWords(val);
+      const enough = wc >= 8;
+      if (g9PrevWordCount < 8 && wc >= 8) {
+        if (typeof playQuillSealSound === 'function') playQuillSealSound();
+      }
+      g9PrevWordCount = wc;
+      const wcEl = document.getElementById('g9-word-count');
+      if (wcEl) wcEl.textContent = `Sözcük sayısı: ${wc} (en az 8 sözcük)`;
+      const btnChk = document.getElementById('btn-g9-checklist');
+      const btnCont = document.getElementById('btn-g9-continue');
+      if (btnChk) {
+        btnChk.disabled = !enough;
+        btnChk.setAttribute('aria-disabled', String(!enough));
+      }
+      const doneNow = isViewCompleted(9);
+      if (btnCont) {
+        btnCont.disabled = !doneNow;
+        btnCont.setAttribute('aria-disabled', String(!doneNow));
+      }
+      const kSvg = document.getElementById('s9-kopuz-string-svg');
+      if (kSvg) {
+        const wasStrung = kSvg.classList.contains('is-strung');
+        kSvg.classList.toggle('is-strung', doneNow);
+        if (doneNow && !wasStrung) {
+          kSvg.classList.remove('is-animating');
+          void kSvg.offsetWidth;
+          kSvg.classList.add('is-animating');
+        }
+      }
+      unlockNextIfReady();
+    }
+
+    function openG9Checklist() {
+      if (countWords(state.g9.text) < 8) return;
+      const html = renderModalParchmentBox(`
+        <p class="g5-modal-lead">Yazdığınız cümleyi aşağıdaki ölçütlere göre gözden geçiriniz. İşaretlemeler puanlanmaz.</p>
+        ${G9_CHECKLIST.map((item, idx) => `
+          <label class="checklist-item">
+            <input type="checkbox" ${state.g9.checklist[idx] ? 'checked' : ''} onchange="state.g9.checklist[${idx}] = this.checked; persistState();">
+            <span>${escapeHtml(item)}</span>
+          </label>
+        `).join('')}
+      `, 'is-checklist');
+      openModal('Kontrol Listesi', html, () => {
+        const wasDone = isViewCompleted(9);
+        state.g9.checklistOpened = true;
+        if (typeof playQuillSealSound === 'function') playQuillSealSound();
+        if (!wasDone && isViewCompleted(9)) {
+          g9KopuzJustStrung = true;
+        }
+        unlockNextIfReady();
+        renderView9(document.getElementById('main-stage'));
+      });
+    }
+
+    function openG9Sample() {
+      const html = renderModalParchmentBox(`
+        <p class="g5-modal-lead">Aşağıdaki örnek cevabı inceleyip kendi imgenizle karşılaştırabilirsiniz:</p>
+        <blockquote style="margin:10px 0; padding:12px 16px; background:rgba(255,253,248,0.72); border-left:4px solid #3b593d; font-family:'Times New Roman', Times, serif; font-size:1.1rem; font-style:italic; color:#000000;">
+          “${escapeHtml(G9_SAMPLE)}”
+        </blockquote>
+        <p style="font-size:0.92rem; color:#000000;">
+          Bu cümlede mağara, “dağın açılmış karanlık bir ağzı” ve “içine gece çeken bir nefes” imgeleriyle okurun gözünde canlandırılmıştır.
+        </p>
+      `);
+      openModal('Örnek Cevap', html, () => {
+        state.g9.sampleOpened = true;
+        unlockNextIfReady();
+        renderView9(document.getElementById('main-stage'));
+      });
+    }
+
+    /* ---------- GÖRÜNÜM 10: YOLCULUK DEFTERİ · LEVEL 1 SAYFASI ---------- */
+    function computeLevel1Summary() {
+      const wheel = getWheelData();
+      const g5Data = getG5Data();
+
+      const wheelFirst = wheel.filter(it => state.g4.statuses[it.id] === 'first').length;
+      const g5First = g5Data.cards.filter(c => state.g5.firstTryOk[c.id] === true).length;
+      const g6MatchFirst = G6_VERSES.filter(v => state.g6.firstTryOk[v.id] === true).length;
+      const g6First = g6MatchFirst + (state.g6.mcqFirstTryOk === true ? 1 : 0);
+      const g8First = G8_CARDS.filter(c => state.g8.firstTryOk[c.id] === true).length;
+
+      // Yalnızca ilk denemede yanlış yapılan kavramları topla (tekrarsız)
+      const missedSet = new Set();
+      wheel.forEach(it => {
+        if (state.g4.statuses[it.id] && state.g4.statuses[it.id] !== 'first') missedSet.add(it.concept);
+      });
+      g5Data.cards.forEach(c => {
+        if (state.g5.firstTryOk[c.id] === false) missedSet.add(c.concept);
+      });
+      if (G6_VERSES.some(v => state.g6.firstTryOk[v.id] === false)) missedSet.add('imge');
+      if (state.g6.mcqFirstTryOk === false) missedSet.add('sembol');
+      G8_CARDS.forEach(c => {
+        if (state.g8.firstTryOk[c.id] === false) missedSet.add(c.concept);
+      });
+
+      const missedConcepts = Array.from(missedSet).map(name => ({
+        name,
+        desc: CONCEPT_GLOSSARY[name] || ''
+      }));
+
+      return { wheelFirst, g5First, g6First, g8First, missedConcepts };
+    }
+
+    function renderView10(stage) {
+      const r = computeLevel1Summary();
+      const noteText = state.g9.text.trim() || '(Henüz defter notu yazılmadı.)';
+
+      stage.innerHTML = `
+        <h1 id="scene-heading" class="sr-only" tabindex="-1">Yolculuk Defteri · Tepegöz Sayfası</h1>
+
+        <article class="scene-showcase s10-board-showcase" aria-label="Yolculuk Defteri Level 1 sayfası">
+          <div class="s10-board-canvas">
+            <img class="s10-board-img" src="${imgSrc('images/deftersayfa.png')}" data-orig-src="images/deftersayfa.png" alt="" aria-hidden="true" role="presentation">
+
+            <svg class="kopuz-emerald-string-svg is-s10" viewBox="0 0 1491 1055" preserveAspectRatio="xMidYMid meet" aria-hidden="true" role="presentation" focusable="false">
+              <defs>
+                <filter id="s10-em-bloom" x="-45%" y="-45%" width="190%" height="190%">
+                  <feGaussianBlur stdDeviation="12" result="b1" />
+                  <feGaussianBlur stdDeviation="4" in="SourceGraphic" result="b2" />
+                  <feMerge>
+                    <feMergeNode in="b1" />
+                    <feMergeNode in="b2" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <radialGradient id="s10-em-knot" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F2FFFA" stop-opacity="1" />
+                  <stop offset="32%" stop-color="#28FFB0" stop-opacity="0.90" />
+                  <stop offset="68%" stop-color="#0FC882" stop-opacity="0.40" />
+                  <stop offset="100%" stop-color="#0A9662" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="s10-em-ribbon" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#7CFFCE" stop-opacity="0.92" />
+                  <stop offset="65%" stop-color="#1CE298" stop-opacity="0.70" />
+                  <stop offset="100%" stop-color="#10B278" stop-opacity="0.10" />
+                </linearGradient>
+              </defs>
+              <!-- Geniş zümrüt ışık halesi (kopuz gövdesi ve sapına yansıyan parıltı) -->
+              <g filter="url(#s10-em-bloom)">
+                <path d="M 68 304 L 72 353 L 164 683 L 177 730" fill="none" class="kopuz-tel-bloom" />
+                <path d="M 63 354 Q 60 398, 63 446" fill="none" class="kopuz-ribbon-glow" />
+              </g>
+              <!-- Görseldeki mevcut yeşil bağ kurdelesinin yumuşak zümrüt parıltısı -->
+              <path d="M 63 354 Q 60 398, 63 446" fill="none" stroke="url(#s10-em-ribbon)" class="kopuz-ribbon-sheen" />
+              <!-- Üst eşik -> alt eşik arası tınlayan tel titreşim halesi -->
+              <path d="M 72 353 Q 112 520, 164 683" fill="none" class="kopuz-tel-vibe is-a" />
+              <path d="M 72 353 Q 124 516, 164 683" fill="none" class="kopuz-tel-vibe is-b" />
+              <!-- Gergin 1. kopuz teli (ahşaba düşen gölge + metalik sarımlı 3 katmanlı tel + akan ışık dalgası) -->
+              <path d="M 68 304 L 72 353 L 164 683 L 177 730" fill="none" class="kopuz-tel-shadow" transform="translate(2.8, 1.8)" />
+              <path d="M 68 304 L 72 353 L 164 683 L 177 730" fill="none" class="kopuz-tel-edge" />
+              <path d="M 68 304 L 72 353 L 164 683 L 177 730" fill="none" class="kopuz-tel-body" />
+              <path d="M 68 304 L 72 353 L 164 683 L 177 730" fill="none" class="kopuz-tel-winding" />
+              <path d="M 68 304 L 72 353 L 164 683 L 177 730" fill="none" class="kopuz-tel-highlight" transform="translate(-0.7, -0.3)" />
+              <path d="M 68 304 L 72 353 L 164 683 L 177 730" fill="none" class="kopuz-tel-pulse" />
+              <!-- Üst eşikte ve burgu ucunda sarılı yeşil tel düğümü -->
+              <path d="M 62 352 L 80 350 M 63 356 L 81 354 M 63 305 L 74 303" fill="none" class="kopuz-tel-coil" />
+              <!-- Düğüm, ses deliği ve alt eşik ışık haleleri -->
+              <circle cx="71" cy="353" r="24" fill="url(#s10-em-knot)" class="kopuz-em-knot-halo" />
+              <circle cx="118" cy="518" r="18" fill="url(#s10-em-knot)" class="kopuz-em-knot-halo" style="animation-delay:0.55s;" />
+              <circle cx="164" cy="683" r="22" fill="url(#s10-em-knot)" class="kopuz-em-knot-halo" style="animation-delay:1.1s;" />
+              <!-- Belirgin 4 köşeli zümrüt yıldız parıltıları -->
+              ${renderEmeraldSparkleStar(71, 353, 14, 0.0)}
+              ${renderEmeraldSparkleStar(96, 440, 10.5, 0.6)}
+              ${renderEmeraldSparkleStar(124, 540, 12, 1.15)}
+              ${renderEmeraldSparkleStar(164, 683, 13.5, 1.7)}
+              ${renderEmeraldSparkleStar(62, 404, 8.5, 0.9)}
+            </svg>
+
+            <div class="s10-sky-title-zone">
+              <h2 class="s10-sky-title">${state.character === 'bengu' ? 'Bengü’nün' : 'Ayaz’ın'} Defterinden</h2>
+              <div class="s10-sky-subtitle">1. Durak · Tepegöz’ün Mağarası</div>
+            </div>
+
+            <div class="s10-notebook-zone">
+              <div class="s10-nb-header">
+                <h3 class="s10-nb-title">Yolculuk Notunuz</h3>
+              </div>
+              <div class="s10-nb-note-box">
+                <p class="s10-nb-note-text">“${escapeHtml(noteText)}”</p>
+              </div>
+              <div class="s10-nb-kopuz">
+                ${renderKopuzBadgeHtml(1)}
+              </div>
+            </div>
+
+            <h3 class="s10-plaque-title is-left">Tekrarı Önerilen Kavramlar</h3>
+            <section class="s10-card-zone is-left" aria-label="Tekrarı önerilen kavramlar">
+              ${r.missedConcepts.length === 0
+          ? '<div class="s10-all-ok">Tekrar etmeniz gereken bir kavram yok. Yolunuz açık olsun.</div>'
+          : `<ul class="s10-concepts-list">
+                    ${r.missedConcepts.map(c => `
+                      <li class="s10-concept-item">
+                        <strong>${escapeHtml(c.name)}:</strong><span>${escapeHtml(c.desc)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>`}
+            </section>
+
+            <h3 class="s10-plaque-title is-right">İlk Deneme Sonuçları</h3>
+            <div class="s10-card-zone is-right">
+              <ul class="s10-results-list" aria-label="Görev bazlı ilk deneme sonuçları">
+                <li class="s10-results-row" style="animation-delay:0ms;">
+                  <span>Söz Çemberi</span>
+                  <span class="s10-results-val">${r.wheelFirst} / 10 ilk denemede</span>
+                </li>
+                <li class="s10-results-row" style="animation-delay:120ms;">
+                  <span>Zayıf Yer</span>
+                  <span class="s10-results-val">${r.g5First} / 4 ilk denemede</span>
+                </li>
+                <li class="s10-results-row" style="animation-delay:240ms;">
+                  <span>Ateşi Harla</span>
+                  <span class="s10-results-val">${r.g6First} / 5 ilk denemede</span>
+                </li>
+                <li class="s10-results-row" style="animation-delay:360ms;">
+                  <span>Postla Çık</span>
+                  <span class="s10-results-val">${r.g8First} / 6 ilk denemede</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="s10-actions-zone no-print">
+              <button type="button" class="plaque-action-btn s10-action-btn" onclick="goToView(11)">
+                <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
+                <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
+                <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
+                <span class="plaque-btn-label">Devam et</span>
+              </button>
+              <button type="button" class="plaque-action-btn s10-action-btn is-multiline" onclick="replayLevel1WithSet2()">
+                <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
+                <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
+                <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
+                <span class="plaque-btn-label">Tekrar Oyna<span class="s10-btn-sub">(2. Soru Seti)</span></span>
+              </button>
+            </div>
+
+            ${renderSceneReplayBtnHtml(10)}
+          </div>
+        </article>
+      `;
+
+      hideGameToast();
+      announce('Defter sayfanız hazır. Dilerseniz 2. soru setiyle tekrar oynayabilir ya da Devam et düğmesiyle tamamlayabilirsiniz.', false);
+      if (lastAutoSpokenView !== 10) {
+        lastAutoSpokenView = 10;
+        if (typeof playPageTurnSound === 'function') playPageTurnSound();
+        speakAs('dede', 'Tepegöz’ün kapısından söz geçirdi. Yolun ötesinde canını bir şişede saklayan bir dev var. Ama önce dinlenin.');
+      }
+    }
+
+    function replayLevel1WithSet2() {
+      const savedA11y = { ...state.a11y };
+      const savedChar = state.character;
+      const nextSet = state.questionSet === 1 ? 2 : 1;
+      const fresh = createInitialState();
+      state = {
+        ...fresh,
+        currentView: 3,
+        maxUnlockedView: 3,
+        character: savedChar,
+        characterChosen: true,
+        viewedIntro: true,
+        hasCompletedOnce: true,
+        questionSet: nextSet,
+        teacherUnlockAll: state.teacherUnlockAll,
+        ebaCompletedSent: state.ebaCompletedSent,
+        a11y: savedA11y
+      };
+      persistState();
+      announce(`Level 1, ${nextSet}. soru setiyle yeniden başlatıldı.`);
+      goToView(3);
+    }
+
+    /* ---------- GÖRÜNÜM 11: TEBRİKLER & EBA TAMAMLAMA KONTROLÜ (tebrikler.png ENTEGRE PANO) ---------- */
+    function renderView11(stage) {
+      const allDone = isAllCompleted();
+      const tasks = VIEWS.filter(v => v.trackable);
+      const firstPending = tasks.find(t => !isViewCompleted(t.id));
+
+      if (allDone && !state.ebaCompletedSent) {
+        state.ebaCompletedSent = true;
+        state.hasCompletedOnce = true;
+        ebaBridge.markCompleted();
+        persistState();
+        updateEbaBadge();
+      }
+
+      stage.innerHTML = `
+        <section class="scene-showcase congrats-panel s11-board-showcase ${allDone ? '' : 'is-incomplete'}" aria-label="Tebrikler ve çalışma durumu özeti">
+          <div class="s11-board-canvas">
+            <img class="s11-board-img" src="${imgSrc('images/sahne11_tebrikler.jpg')}" data-orig-src="images/sahne11_tebrikler.jpg" alt="" aria-hidden="true" role="presentation">
+
+            <svg class="kopuz-emerald-string-svg is-s11" viewBox="0 0 1400 990" preserveAspectRatio="xMidYMid meet" aria-hidden="true" role="presentation" focusable="false">
+              <defs>
+                <filter id="s11-em-bloom" x="-45%" y="-45%" width="190%" height="190%">
+                  <feGaussianBlur stdDeviation="12.5" result="b1" />
+                  <feGaussianBlur stdDeviation="4" in="SourceGraphic" result="b2" />
+                  <feMerge>
+                    <feMergeNode in="b1" />
+                    <feMergeNode in="b2" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <radialGradient id="s11-em-knot" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F2FFFA" stop-opacity="1" />
+                  <stop offset="32%" stop-color="#28FFB0" stop-opacity="0.90" />
+                  <stop offset="68%" stop-color="#0FC882" stop-opacity="0.40" />
+                  <stop offset="100%" stop-color="#0A9662" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="s11-em-ribbon" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#7CFFCE" stop-opacity="0.95" />
+                  <stop offset="65%" stop-color="#1CE298" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#10B278" stop-opacity="0.18" />
+                </linearGradient>
+              </defs>
+              <!-- Geniş zümrüt ışık halesi -->
+              <g filter="url(#s11-em-bloom)">
+                <path d="M 1338 252 L 1313 339 L 1176 856 L 1158 937" fill="none" class="kopuz-tel-bloom" />
+                <path d="M 1314 338 Q 1291 317, 1272 327" fill="none" class="kopuz-ribbon-glow" />
+              </g>
+              <!-- Görseldeki mevcut kurdele düğümünün yumuşak zümrüt parıltısı -->
+              <path d="M 1314 338 Q 1291 317, 1272 327" fill="none" stroke="url(#s11-em-ribbon)" class="kopuz-ribbon-sheen" />
+              <!-- Üst eşik -> alt eşik arası tınlayan tel titreşim halesi -->
+              <path d="M 1313 339 Q 1237 596, 1176 856" fill="none" class="kopuz-tel-vibe is-a" />
+              <path d="M 1313 339 Q 1252 600, 1176 856" fill="none" class="kopuz-tel-vibe is-b" />
+              <!-- Gergin 1. kopuz teli (ahşaba düşen gölge + metalik sarımlı 3 katmanlı tel + akan ışık dalgası) -->
+              <path d="M 1338 252 L 1313 339 L 1176 856 L 1158 937" fill="none" class="kopuz-tel-shadow" transform="translate(2.8, 1.8)" />
+              <path d="M 1338 252 L 1313 339 L 1176 856 L 1158 937" fill="none" class="kopuz-tel-edge" />
+              <path d="M 1338 252 L 1313 339 L 1176 856 L 1158 937" fill="none" class="kopuz-tel-body" />
+              <path d="M 1338 252 L 1313 339 L 1176 856 L 1158 937" fill="none" class="kopuz-tel-winding" />
+              <path d="M 1338 252 L 1313 339 L 1176 856 L 1158 937" fill="none" class="kopuz-tel-highlight" transform="translate(-0.7, -0.3)" />
+              <path d="M 1338 252 L 1313 339 L 1176 856 L 1158 937" fill="none" class="kopuz-tel-pulse" />
+              <!-- Üst eşikte ve burgu ucunda sarılı yeşil tel düğümü -->
+              <path d="M 1303 336 L 1325 342 M 1302 340 L 1324 346 M 1332 251 L 1345 254" fill="none" class="kopuz-tel-coil" />
+              <!-- Düğüm, gövde orta ve alt eşik ışık haleleri -->
+              <circle cx="1313" cy="339" r="26" fill="url(#s11-em-knot)" class="kopuz-em-knot-halo" />
+              <circle cx="1244" cy="598" r="20" fill="url(#s11-em-knot)" class="kopuz-em-knot-halo" style="animation-delay:0.6s;" />
+              <circle cx="1176" cy="856" r="24" fill="url(#s11-em-knot)" class="kopuz-em-knot-halo" style="animation-delay:1.15s;" />
+              <!-- Belirgin 4 köşeli zümrüt yıldız parıltıları -->
+              ${renderEmeraldSparkleStar(1313, 339, 15, 0.0)}
+              ${renderEmeraldSparkleStar(1280, 464, 10.5, 0.5)}
+              ${renderEmeraldSparkleStar(1244, 598, 13, 1.05)}
+              ${renderEmeraldSparkleStar(1208, 734, 11, 1.55)}
+              ${renderEmeraldSparkleStar(1176, 856, 14.5, 2.0)}
+            </svg>
+
+            ${renderSceneReplayBtnHtml(11)}
+
+            <div class="s11-header-zone">
+              <h1 id="scene-heading" class="s11-title" tabindex="-1">${allDone ? 'Tebrikler!' : 'Çalışma Durumu Özeti'}</h1>
+            </div>
+
+            <div class="s11-tasks-zone">
+              <ul class="s11-completion-grid" aria-label="Çalışma aşamaları durumu">
+                ${tasks.map(t => {
+        const done = isViewCompleted(t.id);
+        return `
+                    <li>
+                      <button type="button" class="s11-task-pill ${done ? 'is-done' : 'is-pending'}"
+                        onclick="goToView(${t.id})"
+                        aria-label="${escapeHtml(t.label)}: ${done ? 'Tamamlandı' : 'Tamamlanmadı, gitmek için seçiniz'}">
+                        <span>${escapeHtml(t.label)}</span>
+                        <span class="s11-task-state">${done ? '✓ Tamamlandı' : 'Bekliyor'}</span>
+                      </button>
+                    </li>
+                  `;
+      }).join('')}
+              </ul>
+            </div>
+
+            <div class="s11-message-zone">
+              ${allDone ? `
+                <div class="s11-kopuz-wrap">${renderKopuzBadgeHtml(1)}</div>
+                <h2 class="s11-subtitle">Etkinliği başarıyla tamamladınız!</h2>
+                <p class="s11-desc">
+                  Sözün İnceliği temasındaki görevlerle Tepegöz engelini aştınız, Zümrüdüanka yavrusunun yarasını sardınız ve Dede Korkut’un kopuzuna ilk teli kazandırdınız. Tamamlama bilginiz EBA’ya otomatik olarak iletildi.
+                </p>
+              ` : `
+                <h2 class="s11-subtitle">Henüz tamamlamadığınız çalışmalar var.</h2>
+                <p class="s11-desc">
+                  Yukarıdaki ilgili başlığa tıklayarak eksik çalışmaya doğrudan ulaşabilirsiniz.
+                </p>
+              `}
+            </div>
+
+            <div class="s11-journey-zone" role="region" aria-label="Sonraki yolculuk durakları">
+              <div class="s11-journey-heading">Kaf Dağı Yolculuğu · Sonraki Duraklar</div>
+              <div class="s11-journey-steps">
+                ${JOURNEY_LEVELS.map((lv, idx) => {
+        const cls = idx === 0 ? (allDone ? 'is-done' : 'is-active') : (idx === 1 ? 'is-next-teaser' : '');
+        const badge = idx === 0 ? (allDone ? '✓ Tamamlandı' : 'Devam Ediyor') : (idx === 1 ? 'Sıradaki Durak' : 'Tema Sonunda');
+        return `
+                    <div class="s11-journey-node ${cls}">
+                      <div class="s11-node-kicker">${escapeHtml(lv.code)} · ${badge}</div>
+                      <div class="s11-node-name">${escapeHtml(lv.title)}</div>
+                      <div class="s11-node-theme">${escapeHtml(lv.theme)}</div>
+                    </div>
+                  `;
+      }).join('')}
+              </div>
+            </div>
+
+            <div class="s11-actions-zone">
+              ${allDone
+                ? renderPlaqueModalBtn('Defter Sayfasına Dön', 'goToView(10)', 'is-modal-secondary')
+                : (firstPending ? renderPlaqueModalBtn(`${firstPending.label} Sahnesine Git`, `goToView(${firstPending.id})`, 'is-modal-secondary') : '')}
+            </div>
+          </div>
+        </section>
+      `;
+
+      if (allDone) {
+        setDockFeedback('Etkinlik Tamamlandı', 'Tebrikler! Tamamlama bilginiz EBA oturumuna kendiliğinden iletildi.', 'correct');
+        if (lastAutoSpokenView !== 11) {
+          lastAutoSpokenView = 11;
+          if (typeof playLevel1FinaleChordAndWings === 'function') playLevel1FinaleChordAndWings();
+        }
+      } else {
+        setDockFeedback('Eksik Çalışmalar Var', 'Henüz tamamlamadığınız çalışmalar var. Yukarıdaki başlığa tıklayarak ilgili sahneye geçebilirsiniz.', 'warning');
+        if (lastAutoSpokenView !== 11) {
+          lastAutoSpokenView = 11;
+        }
+      }
+    }
+
