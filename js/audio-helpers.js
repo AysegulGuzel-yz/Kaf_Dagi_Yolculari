@@ -3568,7 +3568,7 @@
         if (overlay) {
           stopIntroKopuzBgm(true);
           const heroName = state.character === 'bengu' ? 'Bengü ve Ayaz' : 'Ayaz ve Bengü';
-          if (cap) cap.textContent = `${heroName} yola koyulur… Oba geride kalır, zaman akarken Tepegöz’ün mağarasına varılır.`;
+          if (cap) cap.textContent = `${heroName} yola koyulur… Oba geride kalır, zaman akarken Tepegöz’ün mağarasına varırlar.`;
           const miniBengu = document.getElementById('jt-mini-bengu');
           const miniAyaz = document.getElementById('jt-mini-ayaz');
           if (miniBengu && miniAyaz) {
