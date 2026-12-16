@@ -1906,7 +1906,7 @@
       stage.innerHTML = `
         <h1 id="scene-heading" class="sr-only" tabindex="-1">Yolculuk Defteri · Tepegöz Sayfası</h1>
 
-        <article class="scene-showcase s10-board-showcase" aria-label="Yolculuk Defteri Level 1 sayfası">
+        <article class="scene-showcase s10-board-showcase" aria-label="Yolculuk Defteri sayfası">
           <div class="s10-board-canvas">
             <img class="s10-board-img" src="${imgSrc('images/deftersayfa.png')}" data-orig-src="images/deftersayfa.png" alt="" aria-hidden="true" role="presentation">
 
@@ -2065,7 +2065,7 @@
         a11y: savedA11y
       };
       persistState();
-      announce(`Level 1, ${nextSet}. soru setiyle yeniden başlatıldı.`);
+      announce(`Tepegöz bölümü, ${nextSet}. soru setiyle yeniden başlatıldı.`);
       goToView(3);
     }
 

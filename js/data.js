@@ -169,28 +169,28 @@
     }
 
     /* ==========================================================================
-       1. SENARYO VERİLERİ — 9.01_Kaf Dağı Yolcuları (Giriş ve Level 1: Tepegöz)
+       1. SENARYO VERİLERİ — 9.01_Kaf Dağı Yolcuları (Giriş ve Tepegöz)
           Senaryo Kodu: YEGITEK26TDE0901__
        ========================================================================== */
     const VIEWS = [
       { id: 1, group: 'root', label: 'Giriş', ey01: 'Kaf Dağı Yolcuları / Giriş', trackable: true },
       { id: 2, group: 'root', label: 'Yol Arkadaşı', ey01: 'Kaf Dağı Yolcuları / Yol Arkadaşı', trackable: true },
-      { id: 3, group: 'level1', label: 'Mağaranın Önü', ey01: 'Level 1: Tepegöz / Mağaranın Önü', trackable: true },
-      { id: 4, group: 'level1', label: 'Söz Çemberi', ey01: 'Level 1: Tepegöz / Söz Çemberi', trackable: true },
-      { id: 5, group: 'level1', label: 'Zayıf Yer', ey01: 'Level 1: Tepegöz / Zayıf Yer', trackable: true },
-      { id: 6, group: 'level1', label: 'Ateşi Harla', ey01: 'Level 1: Tepegöz / Ateşi Harla', trackable: true },
-      { id: 7, group: 'level1', label: 'Derin Uyku', ey01: 'Level 1: Tepegöz / Derin Uyku', trackable: true },
-      { id: 8, group: 'level1', label: 'Postla Çık', ey01: 'Level 1: Tepegöz / Postla Çık', trackable: true },
+      { id: 3, group: 'level1', label: 'Mağaranın Önü', ey01: 'Tepegöz / Mağaranın Önü', trackable: true },
+      { id: 4, group: 'level1', label: 'Söz Çemberi', ey01: 'Tepegöz / Söz Çemberi', trackable: true },
+      { id: 5, group: 'level1', label: 'Zayıf Yer', ey01: 'Tepegöz / Zayıf Yer', trackable: true },
+      { id: 6, group: 'level1', label: 'Ateşi Harla', ey01: 'Tepegöz / Ateşi Harla', trackable: true },
+      { id: 7, group: 'level1', label: 'Derin Uyku', ey01: 'Tepegöz / Derin Uyku', trackable: true },
+      { id: 8, group: 'level1', label: 'Postla Çık', ey01: 'Tepegöz / Postla Çık', trackable: true },
       { id: 9, group: 'root', label: 'Yolculuk Defteri', ey01: 'Yolculuk Defteri', trackable: true },
-      { id: 10, group: 'root', label: 'Defter Sayfası · Level 1', ey01: 'Yolculuk Defteri / Level 1', trackable: false },
+      { id: 10, group: 'root', label: 'Defter Sayfası', ey01: 'Yolculuk Defteri / Tepegöz', trackable: false },
       { id: 11, group: 'root', label: 'Oyun Özeti', ey01: 'Oyun Özeti', trackable: false }
     ];
 
     const JOURNEY_LEVELS = [
-      { code: 'Level 1', title: 'Tepegöz', theme: 'Sözün İnceliği', status: 'active' },
-      { code: 'Level 2', title: 'Dev ve Şişedeki Can', theme: 'Anlam Arayışı', status: 'upcoming' },
-      { code: 'Level 3', title: 'Yedi Başlı Ejderha', theme: 'Anlamın Yapı Taşları', status: 'upcoming' },
-      { code: 'Level 4', title: 'Ergenekon’dan Çıkış', theme: 'Dilin Zenginliği', status: 'upcoming' },
+      { code: 'Durak 1', title: 'Tepegöz', theme: 'Sözün İnceliği', status: 'active' },
+      { code: 'Durak 2', title: 'Dev ve Şişedeki Can', theme: 'Anlam Arayışı', status: 'upcoming' },
+      { code: 'Durak 3', title: 'Yedi Başlı Ejderha', theme: 'Anlamın Yapı Taşları', status: 'upcoming' },
+      { code: 'Durak 4', title: 'Ergenekon’dan Çıkış', theme: 'Dilin Zenginliği', status: 'upcoming' },
       { code: 'Final', title: 'Kaf Dağı', theme: 'Dört Tema · Anlatı', status: 'upcoming' }
     ];
 
