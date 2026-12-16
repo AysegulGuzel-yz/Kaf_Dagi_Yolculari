@@ -1690,7 +1690,7 @@
     function renderView9(stage) {
       const wc = countWords(state.g9.text);
       const enoughWords = wc >= 8;
-      const canFinish = isViewCompleted(9);
+      const canFinish = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
 
       stage.innerHTML = `
         <h1 id="scene-heading" class="sr-only" tabindex="-1">Tepegöz’ün mağarasını tek bir imge kullanarak bir ya da iki cümleyle anlatınız.</h1>
@@ -1807,7 +1807,7 @@
         btnChk.disabled = !enough;
         btnChk.setAttribute('aria-disabled', String(!enough));
       }
-      const doneNow = isViewCompleted(9);
+      const doneNow = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
       if (btnCont) {
         btnCont.disabled = !doneNow;
         btnCont.setAttribute('aria-disabled', String(!doneNow));
@@ -1837,10 +1837,11 @@
         `).join('')}
       `, 'is-checklist');
       openModal('Kontrol Listesi', html, () => {
-        const wasDone = isViewCompleted(9);
+        const wasDone = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
         state.g9.checklistOpened = true;
         if (typeof playQuillSealSound === 'function') playQuillSealSound();
-        if (!wasDone && isViewCompleted(9)) {
+        const isNowDone = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
+        if (!wasDone && isNowDone) {
           g9KopuzJustStrung = true;
         }
         unlockNextIfReady();
@@ -2056,6 +2057,7 @@
         character: savedChar,
         characterChosen: true,
         viewedIntro: true,
+        completedViews: { 1: true, 2: true },
         hasCompletedOnce: true,
         questionSet: nextSet,
         teacherUnlockAll: state.teacherUnlockAll,
@@ -2082,7 +2084,7 @@
       }
 
       stage.innerHTML = `
-        <section class="scene-showcase congrats-panel s11-board-showcase ${allDone ? '' : 'is-incomplete'}" aria-label="Tebrikler ve çalışma durumu özeti">
+        <section class="scene-showcase congrats-panel s11-board-showcase ${allDone ? '' : 'is-incomplete'}" aria-label="Oyun Özeti ve çalışma durumu">
           <div class="s11-board-canvas">
             <img class="s11-board-img" src="${imgSrc('images/sahne11_tebrikler.jpg')}" data-orig-src="images/sahne11_tebrikler.jpg" alt="" aria-hidden="true" role="presentation">
 
@@ -2143,7 +2145,7 @@
             ${renderSceneReplayBtnHtml(11)}
 
             <div class="s11-header-zone">
-              <h1 id="scene-heading" class="s11-title" tabindex="-1">${allDone ? 'Tebrikler!' : 'Çalışma Durumu Özeti'}</h1>
+              <h1 id="scene-heading" class="s11-title" tabindex="-1">Oyun Özeti</h1>
             </div>
 
             <div class="s11-tasks-zone">
@@ -2167,9 +2169,9 @@
             <div class="s11-message-zone">
               ${allDone ? `
                 <div class="s11-kopuz-wrap">${renderKopuzBadgeHtml(1)}</div>
-                <h2 class="s11-subtitle">Etkinliği başarıyla tamamladınız!</h2>
+                <h2 class="s11-subtitle">Tebrikler</h2>
                 <p class="s11-desc">
-                  Sözün İnceliği temasındaki görevlerle Tepegöz engelini aştınız, Zümrüdüanka yavrusunun yarasını sardınız ve Dede Korkut’un kopuzuna ilk teli kazandırdınız. Tamamlama bilginiz EBA’ya otomatik olarak iletildi.
+                  Sözün İnceliği temasındaki görevlerle Tepegöz engelini aştınız, Zümrüdüanka yavrusunun yarasını sardınız ve Dede Korkut’un kopuzuna ilk teli kazandırdınız.
                 </p>
               ` : `
                 <h2 class="s11-subtitle">Henüz tamamlamadığınız çalışmalar var.</h2>
@@ -2185,9 +2187,10 @@
                 ${JOURNEY_LEVELS.map((lv, idx) => {
         const cls = idx === 0 ? (allDone ? 'is-done' : 'is-active') : (idx === 1 ? 'is-next-teaser' : '');
         const badge = idx === 0 ? (allDone ? '✓ Tamamlandı' : 'Devam Ediyor') : (idx === 1 ? 'Sıradaki Durak' : 'Tema Sonunda');
+        const kickerHtml = lv.code === 'Final' ? `Final<br>${badge}` : badge;
         return `
                     <div class="s11-journey-node ${cls}">
-                      <div class="s11-node-kicker">${escapeHtml(lv.code)} · ${badge}</div>
+                      <div class="s11-node-kicker">${kickerHtml}</div>
                       <div class="s11-node-name">${escapeHtml(lv.title)}</div>
                       <div class="s11-node-theme">${escapeHtml(lv.theme)}</div>
                     </div>
@@ -2206,7 +2209,7 @@
       `;
 
       if (allDone) {
-        setDockFeedback('Etkinlik Tamamlandı', 'Tebrikler! Tamamlama bilginiz EBA oturumuna kendiliğinden iletildi.', 'correct');
+        setDockFeedback('Etkinlik Tamamlandı', 'Tebrikler! Tüm aşamaları başarıyla tamamladınız.', 'correct');
         if (lastAutoSpokenView !== 11) {
           lastAutoSpokenView = 11;
           if (typeof playLevel1FinaleChordAndWings === 'function') playLevel1FinaleChordAndWings();

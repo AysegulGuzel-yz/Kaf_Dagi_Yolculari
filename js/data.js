@@ -183,7 +183,7 @@
       { id: 8, group: 'level1', label: 'Postla Çık', ey01: 'Level 1: Tepegöz / Postla Çık', trackable: true },
       { id: 9, group: 'root', label: 'Yolculuk Defteri', ey01: 'Yolculuk Defteri', trackable: true },
       { id: 10, group: 'root', label: 'Defter Sayfası · Level 1', ey01: 'Yolculuk Defteri / Level 1', trackable: false },
-      { id: 11, group: 'root', label: 'Tebrikler', ey01: 'Tebrikler', trackable: false }
+      { id: 11, group: 'root', label: 'Oyun Özeti', ey01: 'Oyun Özeti', trackable: false }
     ];
 
     const JOURNEY_LEVELS = [
@@ -485,6 +485,7 @@
         hasCompletedOnce: false,
         teacherUnlockAll: false,
         ebaCompletedSent: false,
+        completedViews: {},
         viewedIntro: false,
         viewedCaveFront: false,
         viewedCinematic: false,

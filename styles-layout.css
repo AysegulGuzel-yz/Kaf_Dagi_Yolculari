@@ -385,6 +385,28 @@
       box-shadow: 0 0 0 2px rgba(195, 152, 88, 0.45), 0 4px 12px rgba(30, 63, 47, 0.20);
     }
 
+    .drawer-nav-btn.drawer-scene-card.is-locked,
+    .drawer-nav-btn.drawer-scene-card:disabled {
+      opacity: 0.56;
+      filter: grayscale(0.55);
+      cursor: not-allowed;
+      background: linear-gradient(180deg, #EFE9DC 0%, #E2DAC8 100%);
+      border-color: rgba(140, 124, 96, 0.45);
+      box-shadow: none;
+    }
+
+    .drawer-nav-btn.drawer-scene-card.is-locked:hover .drawer-relic-medallion {
+      transform: none;
+    }
+
+    .drawer-status-dot.is-locked {
+      background: rgba(96, 86, 72, 0.20);
+      color: #5C4E3C;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .drawer-status-dot {
       position: absolute;
       top: 4px;
@@ -641,41 +663,51 @@
     }
 
     .plaque-action-btn.is-modal-ok {
-      width: 136px;
+      width: auto;
+      min-width: 118px;
+      max-width: 100%;
       height: 44px;
-      padding: 0 16px;
+      padding: 0 24px;
       font-size: 0.92rem;
       flex-shrink: 0;
     }
 
     .plaque-action-btn.is-modal-sm {
-      width: 148px;
+      width: auto;
+      min-width: 132px;
+      max-width: 100%;
       height: 42px;
-      padding: 0 16px;
+      padding: 0 24px;
       font-size: 0.88rem;
       flex-shrink: 0;
     }
 
     .plaque-action-btn.is-modal-secondary {
-      width: 168px;
+      width: auto;
+      min-width: 152px;
+      max-width: 100%;
       height: 46px;
-      padding: 0 18px;
+      padding: 0 28px;
       font-size: 0.92rem;
       flex-shrink: 0;
     }
 
     .plaque-action-btn.is-modal-primary {
-      width: 242px;
+      width: auto;
+      min-width: 184px;
+      max-width: 100%;
       height: 46px;
-      padding: 0 22px;
+      padding: 0 30px;
       font-size: 0.92rem;
       flex-shrink: 0;
     }
 
     .plaque-action-btn.is-modal-wide {
-      width: 274px;
+      width: auto;
+      min-width: 220px;
+      max-width: 100%;
       height: 44px;
-      padding: 0 22px;
+      padding: 0 30px;
       font-size: 0.88rem;
       flex-shrink: 0;
     }
@@ -2011,9 +2043,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 246px;
+      width: auto;
+      min-width: 148px;
+      max-width: 100%;
       height: 68px;
-      padding: 0 26px;
+      padding: 0 30px;
       border: none;
       background: transparent;
       cursor: pointer;
@@ -2027,9 +2061,10 @@
     }
 
     #btn-view3-start.plaque-action-btn {
-      width: 204px;
+      width: auto;
+      min-width: 184px;
       height: 52px;
-      padding: 0 20px;
+      padding: 0 28px;
       font-size: 0.92rem;
     }
 
@@ -2112,25 +2147,29 @@
     }
 
     .plaque-action-btn.is-s4-sm {
-      width: 112px;
+      width: auto;
+      min-width: 100px;
       height: 38px;
-      padding: 0 14px;
+      padding: 0 20px;
       font-size: 0.88rem;
       flex-shrink: 0;
     }
 
     .plaque-action-btn.is-s4-pas {
-      width: 84px;
+      width: auto;
+      min-width: 76px;
       height: 38px;
-      padding: 0 12px;
+      padding: 0 18px;
       font-size: 0.86rem;
       flex-shrink: 0;
     }
 
     .plaque-action-btn.is-s4-next {
-      width: 236px;
+      width: auto;
+      min-width: 210px;
+      max-width: 100%;
       height: 52px;
-      padding: 0 22px;
+      padding: 0 30px;
       font-size: 0.94rem;
     }
 
@@ -2664,17 +2703,21 @@
     }
 
     .plaque-action-btn.is-s9-sm {
-      width: 114px;
+      width: auto;
+      min-width: 112px;
+      max-width: 100%;
       height: 37px;
-      padding: 0 10px;
+      padding: 0 18px;
       font-size: 0.74rem;
       flex-shrink: 0;
     }
 
     .plaque-action-btn.is-s9-primary {
-      width: 214px;
+      width: auto;
+      min-width: 192px;
+      max-width: 100%;
       height: 43px;
-      padding: 0 18px;
+      padding: 0 26px;
       font-size: 0.86rem;
       flex-shrink: 0;
     }

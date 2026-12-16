@@ -353,19 +353,27 @@
         </div>
       `;
 
+      const lockSvg = `
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation" focusable="false">
+          <rect x="4" y="11" width="16" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+      `;
+
       const renderSceneNode = (id, customLabel) => {
         const viewObj = VIEWS.find(v => v.id === id);
         const label = customLabel || (viewObj ? viewObj.label : '');
         const done = isViewCompleted(id);
         const current = state.currentView === id;
-        const badgeCls = current ? 'is-now' : (done ? 'done' : '');
-        const badgeTxt = current ? 'Şimdi' : (done ? '✓' : `${id}`);
+        const accessible = isViewAccessible(id);
+        const badgeCls = !accessible ? 'is-locked' : (current ? 'is-now' : (done ? 'done' : ''));
+        const badgeTxt = !accessible ? lockSvg : (current ? 'Şimdi' : (done ? '✓' : `${id}`));
         const relic = getDrawerRelicMeta(id);
         return `
-          <button type="button" class="drawer-nav-btn drawer-scene-card"
-            aria-label="${escapeHtml(label)}${current ? ' (Geçerli sayfa)' : ''}${done ? ' — Tamamlandı' : ''}"
+          <button type="button" class="drawer-nav-btn drawer-scene-card ${accessible ? '' : 'is-locked'}"
+            aria-label="${escapeHtml(label)}${!accessible ? ' — Kilitli, önce önceki bölümü tamamlayınız' : `${current ? ' (Geçerli sayfa)' : ''}${done ? ' — Tamamlandı' : ''}`}"
             ${current ? 'aria-current="page"' : ''}
-            onclick="closeDrawer(false); goToView(${id}, true);">
+            ${accessible ? `onclick="closeDrawer(false); goToView(${id}, true);"` : 'disabled aria-disabled="true" title="Önce önceki bölümü tamamlayınız"'}>
             <span class="drawer-status-dot ${badgeCls}" aria-hidden="true">${badgeTxt}</span>
             <span class="drawer-relic-medallion" aria-hidden="true" role="presentation">
               ${relic.svg}

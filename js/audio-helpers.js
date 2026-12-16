@@ -2867,6 +2867,9 @@
         hideG6FullBlazeCelebration();
       }
 
+      // Daha önce tamamlanan sahne başa alınsa bile tamamlanma kaydı korunur
+      isViewCompleted(viewId);
+
       const fresh = createInitialState();
       if (viewId === 1) {
         state.viewedIntro = false;
@@ -2931,7 +2934,7 @@
     /* ==========================================================================
        4. TAMAMLANMA VE KİLİT KONTROLLERİ
        ========================================================================== */
-    function isViewCompleted(id) {
+    function isViewCurrentlyCompleted(id) {
       switch (id) {
         case 1: return state.viewedIntro;
         case 2: return state.characterChosen;
@@ -2942,10 +2945,23 @@
         case 7: return state.viewedCinematic;
         case 8: return Object.keys(state.g8.placed).length === G8_CARDS.length;
         case 9: return countWords(state.g9.text) >= 8 && state.g9.checklistOpened;
-        case 10: return isViewCompleted(9);
-        case 11: return isAllCompleted();
         default: return false;
       }
+    }
+
+    function isViewCompleted(id) {
+      if (id >= 1 && id <= 9) {
+        if (state.completedViews && state.completedViews[id]) return true;
+        if (isViewCurrentlyCompleted(id)) {
+          if (!state.completedViews) state.completedViews = {};
+          state.completedViews[id] = true;
+          return true;
+        }
+        return false;
+      }
+      if (id === 10) return isViewCompleted(9);
+      if (id === 11) return isAllCompleted();
+      return false;
     }
 
     function isAllCompleted() {
@@ -2953,7 +2969,11 @@
     }
 
     function isViewAccessible(id) {
-      return id >= 1 && id <= 11;
+      if (id < 1 || id > 11) return false;
+      if (state.teacherUnlockAll) return true;
+      if (id <= state.maxUnlockedView) return true;
+      if (id > 1 && isViewCompleted(id - 1)) return true;
+      return false;
     }
 
     function unlockNextIfReady() {
@@ -2961,6 +2981,9 @@
         if (state.maxUnlockedView < state.currentView + 1) {
           state.maxUnlockedView = state.currentView + 1;
         }
+      }
+      if (isViewCompleted(9) && state.maxUnlockedView < 11) {
+        state.maxUnlockedView = 11;
       }
       if (isAllCompleted() && !state.ebaCompletedSent) {
         state.ebaCompletedSent = true;
