@@ -410,8 +410,12 @@
           ` : ''}
 
           ${allMatched ? `
-            <div class="g6-stage1-scroll-box" role="note">
-              <p><strong>İmgeler Çözüldü:</strong> ${escapeHtml(G6_MATCH_EXPLAIN)}</p>
+            <div class="g6-stage1-scroll-box is-details-scroll" role="note">
+              <p class="g6-scroll-lead"><strong>İmgeler Çözüldü!</strong> Artık 2. Aşamaya geçebilirsiniz.</p>
+              <details class="explain-details is-compact">
+                <summary class="explain-details-summary">Ayrıntılı Açıklama</summary>
+                <p class="explain-details-body">${escapeHtml(G6_MATCH_EXPLAIN)}</p>
+              </details>
             </div>
           ` : `
             <div class="word-bank hearth-meaning-bank" role="group" aria-label="Anlam kartları (${G6_VERSES.length - matchedCount} dize kaldı)">
@@ -478,8 +482,12 @@
             </div>
           ` : ''}
           ${state.g6.mcqDone ? `
-            <div class="g6-stage1-scroll-box" role="note">
-              <p><strong>Açıklama:</strong> ${escapeHtml(G6_MCQ.explain)}</p>
+            <div class="g6-stage1-scroll-box is-details-scroll" role="note">
+              <p class="g6-scroll-lead"><strong>Sembol Yorumu Tamamlandı!</strong> Ocak tam harlandı.</p>
+              <details class="explain-details is-compact">
+                <summary class="explain-details-summary">Ayrıntılı Açıklama</summary>
+                <p class="explain-details-body">${escapeHtml(G6_MCQ.explain)}</p>
+              </details>
             </div>
           ` : ''}
         `;
@@ -1552,8 +1560,11 @@
         renderModalParchmentBox(`
           ${leadHtml}
           <p class="g5-modal-lead" style="font-weight:700;">Sürü sessizce geçti; iki kardeş şafağa çıktı!</p>
-          <p>${escapeHtml(G8_EXPLAIN)}</p>
-        `),
+          <details class="explain-details">
+            <summary class="explain-details-summary">Ayrıntılı Açıklama</summary>
+            <p class="explain-details-body">${escapeHtml(G8_EXPLAIN)}</p>
+          </details>
+        `, 'is-details-only'),
         () => focusSafe('#btn-g8-next', '#btn-next'),
         `
           ${renderPlaqueModalBtn('Sahneyi İncele', 'closeModal()', 'is-modal-secondary')}

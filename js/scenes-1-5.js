@@ -1040,7 +1040,7 @@
         const isJustSpark = !state.a11y.reducedMotion && lastResolvedIdx === idx && (st1 === 'first' || st1 === 'second');
         return `
           <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
-            class="s4-ring-seg ${isSolved1 ? 'is-lit' : ''} ${isJustSpark ? 'is-sparking' : ''}" />
+            class="s4-ring-seg ${isSolved1 ? 'is-lit' : ''} ${isJustSpark ? 'is-sparking' : ''} ${state.g4.done ? 'is-complete-glow' : ''}" />
         `;
       }).join('');
       const directSparkHtml = (!state.a11y.reducedMotion && !showPassedReturnFx && lastResolvedIdx >= 0 && activeIdx >= 0 && lastResolvedIdx !== activeIdx && S4_NODE_COORDS[lastResolvedIdx] && S4_NODE_COORDS[activeIdx]) ? `
@@ -1075,13 +1075,21 @@
 
             ${nodesHtml}
 
-            <div class="s4-center-plaque ${showPassedReturnFx ? 'is-passed-return' : ''}">
+            <div class="s4-center-plaque ${showPassedReturnFx ? 'is-passed-return' : ''} ${!activeItem ? 'is-done-celebrate' : ''}">
               ${activeItem ? `
                 <span class="s4-center-badge ${isActivePassed ? 'is-passed-return' : ''}">${isActivePassed ? `Pas Geçilen · Harf: ${activeItem.letter}` : `Harf: ${activeItem.letter}`} · ${resolvedCount} / ${total}</span>
                 <p class="s4-center-def" id="wheel-def-text">${escapeHtml(activeItem.def)}</p>
               ` : `
-                <span class="s4-center-badge">Tamamlandı · ${total} / ${total}</span>
-                <p class="s4-center-done-note">Söz Çemberi tamamlandı.<br>Ocaktaki ateş harlanmaya başladı.</p>
+                <div class="s4-done-sparks" aria-hidden="true" role="presentation">
+                  <span class="s4-done-spark is-1"></span>
+                  <span class="s4-done-spark is-2"></span>
+                  <span class="s4-done-spark is-3"></span>
+                  <span class="s4-done-spark is-4"></span>
+                  <span class="s4-done-spark is-5"></span>
+                </div>
+                <span class="s4-center-badge is-done-badge">Çember Mühürlendi · ${total} / ${total}</span>
+                <p class="s4-done-headline">Sözün Gücü Uyandı!</p>
+                <p class="s4-center-done-note">Ocakta ilk kıvılcım tutuştu;<br><span class="s4-done-accent">Tepegöz’ün sırrına bir adım kaldı!</span></p>
               `}
             </div>
 
@@ -1259,6 +1267,7 @@
         state.g4.lastFeedback = null;
         if (state.g4.queue.length === 0) {
           state.g4.done = true;
+          if (typeof playWheelCompleteFanfare === 'function') playWheelCompleteFanfare();
           try { unlockNextIfReady(); } catch (e) { }
         } else {
           if (returnedToPassed && typeof playWheelPassReturnChime === 'function') {
@@ -1307,6 +1316,7 @@
           };
           if (state.g4.queue.length === 0) {
             state.g4.done = true;
+            if (typeof playWheelCompleteFanfare === 'function') playWheelCompleteFanfare();
             try { unlockNextIfReady(); } catch (e) { }
           } else {
             if (returnedToPassed && typeof playWheelPassReturnChime === 'function') {
@@ -1627,17 +1637,26 @@
 
     function openG5CompleteModal(autoPlacedBoxName = '') {
       const data = getG5Data();
+      const isSet2 = state.questionSet === 2;
       const leadHtml = autoPlacedBoxName
         ? `<p class="g5-modal-lead">Son kart doğru kutu olan <strong>${escapeHtml(autoPlacedBoxName)}</strong> sandığına yerleştirildi.</p>`
         : '';
+      const shortSummary = isSet2
+        ? 'Tüm cümle kartları doğru kutulara yerleştirildi.'
+        : 'Tüm cümle kartları doğru kutulara yerleştirildi; Tepegöz’ün zayıf anı çözüldü.';
+
       openModal(
         'Zayıf Yer Bulundu · Açık ve Örtük İleti',
         `
-          <div class="g5-modal-text-frame">
+          <div class="g5-modal-text-frame is-details-only">
             <img class="g5-modal-text-frame-bg" src="${imgSrc('images/yazialanikare.png')}" data-orig-src="images/yazialanikare.png" alt="" aria-hidden="true" role="presentation">
             <div class="g5-modal-text-inner">
               ${leadHtml}
-              <p>${escapeHtml(data.explanation)}</p>
+              <p class="g5-modal-lead" style="font-weight:700;">${escapeHtml(shortSummary)}</p>
+              <details class="explain-details">
+                <summary class="explain-details-summary">Ayrıntılı Açıklama</summary>
+                <p class="explain-details-body">${escapeHtml(data.explanation)}</p>
+              </details>
             </div>
           </div>
         `,

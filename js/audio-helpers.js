@@ -2330,6 +2330,73 @@
       } catch (e) { }
     }
 
+    /* Sahne 4: Söz Çemberi 10/10 tamamlandığında kopuz-santur tınılı sıcak başarı akoru + kor parlaması */
+    function playWheelCompleteFanfare() {
+      if (!state.a11y.voiceEnabled) return;
+      const ctx = getUiSfxCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + 0.02;
+        // 1) Yükselen sıcak Anadolu beşli/oktav başarı akoru (D4 -> F#4 -> A4 -> D5)
+        const notes = [293.66, 369.99, 440.0, 587.33];
+        notes.forEach((freq, idx) => {
+          const t0 = now + idx * 0.095;
+          const dur = idx === notes.length - 1 ? 1.25 : 0.72;
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t0);
+
+          const over = ctx.createOscillator();
+          over.type = 'sine';
+          over.frequency.setValueAtTime(freq * 2, t0);
+
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(2800, t0);
+          lp.frequency.exponentialRampToValueAtTime(860, t0 + dur);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(idx === notes.length - 1 ? 0.11 : 0.082, t0 + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0002, t0 + dur);
+
+          const og = ctx.createGain();
+          og.gain.setValueAtTime(0.0001, t0);
+          og.gain.linearRampToValueAtTime(0.026, t0 + 0.014);
+          og.gain.exponentialRampToValueAtTime(0.0002, t0 + dur * 0.65);
+
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(ctx.destination);
+          over.connect(og);
+          og.connect(ctx.destination);
+
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.03);
+          over.start(t0);
+          over.stop(t0 + dur * 0.68);
+        });
+
+        // 2) Ocakta ilk kıvılcımın tutuşma fısıltısı
+        const nSrc = ctx.createBufferSource();
+        nSrc.buffer = createShortNoiseBuf(ctx, 0.55);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(340, now + 0.14);
+        bp.frequency.exponentialRampToValueAtTime(1180, now + 0.42);
+        bp.Q.setValueAtTime(1.4, now + 0.14);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, now + 0.14);
+        ng.gain.linearRampToValueAtTime(0.055, now + 0.24);
+        ng.gain.exponentialRampToValueAtTime(0.0002, now + 0.66);
+        nSrc.connect(bp);
+        bp.connect(ng);
+        ng.connect(ctx.destination);
+        nSrc.start(now + 0.14);
+        nSrc.stop(now + 0.68);
+      } catch (e) { }
+    }
+
     /* Sahne 5: Parşömen sandıklarına doğru kart düşünce mühür/sandık mandalı tıkı */
     function playChestLatchSealSound() {
       if (!state.a11y.voiceEnabled) return;

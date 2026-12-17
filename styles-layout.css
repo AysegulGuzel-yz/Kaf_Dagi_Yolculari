@@ -617,6 +617,100 @@
       line-height: 1.44;
     }
 
+    .g5-modal-text-frame.is-details-only {
+      max-width: 560px;
+      width: 100%;
+      min-height: 138px;
+      padding: 24px 34px;
+    }
+
+    .g6-stage1-scroll-box.is-details-scroll {
+      padding: 13px 26px 14px;
+    }
+
+    .g6-scroll-lead {
+      margin: 0 0 8px !important;
+      font-size: 0.94rem !important;
+      line-height: 1.38 !important;
+      color: #1A1208 !important;
+    }
+
+    /* Tek tıkla açılır Ayrıntılı Açıklama katmanı */
+    .explain-details {
+      border-top: 1px dashed rgba(120, 88, 42, 0.36);
+      padding-top: 8px;
+      margin-top: 4px;
+    }
+
+    .explain-details.is-compact {
+      padding-top: 7px;
+      margin-top: 2px;
+    }
+
+    .explain-details-summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1E4D36;
+      padding: 4px 12px 4px 9px;
+      border-radius: 999px;
+      background: rgba(30, 77, 54, 0.09);
+      border: 1px solid rgba(30, 77, 54, 0.28);
+      user-select: none;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .explain-details-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .explain-details-summary::before {
+      content: '▸';
+      display: inline-block;
+      font-size: 0.84rem;
+      line-height: 1;
+      transition: transform 160ms ease;
+    }
+
+    .explain-details[open] .explain-details-summary::before {
+      transform: rotate(90deg);
+    }
+
+    .explain-details-summary:hover {
+      background: rgba(30, 77, 54, 0.16);
+      border-color: rgba(30, 77, 54, 0.48);
+    }
+
+    .explain-details-body {
+      margin: 8px 0 0 !important;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(241, 228, 198, 0.88);
+      border: 1px solid rgba(138, 102, 46, 0.48);
+      border-left: 3px solid #9A6118;
+      box-shadow: inset 0 1px 4px rgba(108, 78, 34, 0.12);
+      font-size: 0.90rem !important;
+      line-height: 1.48 !important;
+      color: #1A1208 !important;
+    }
+
+    html[data-contrast="high"] .explain-details-body {
+      background: #141414 !important;
+      border-color: #FFE875 !important;
+      color: #FFFFFF !important;
+    }
+
+    html[data-contrast="high"] .explain-details-summary {
+      color: #FFE875 !important;
+      border-color: #FFE875 !important;
+    }
+
     .g5-modal-text-frame.is-checklist {
       max-width: 580px;
       min-height: 230px;
@@ -1661,6 +1755,18 @@
       filter: drop-shadow(0 0 2px rgba(248, 212, 118, 0.85));
     }
 
+    .s4-ring-seg.is-complete-glow {
+      stroke: #FFE58A;
+      stroke-width: 0.92;
+      filter: drop-shadow(0 0 3px rgba(255, 210, 96, 0.95));
+      animation: s4CompleteRingPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes s4CompleteRingPulse {
+      0%, 100% { opacity: 0.78; stroke-width: 0.85; }
+      50% { opacity: 1; stroke-width: 1.15; }
+    }
+
     .s4-ring-seg.is-sparking {
       stroke: #FFF0B8;
       stroke-width: 0.95;
@@ -1980,12 +2086,162 @@
     }
 
     .s4-center-done-note {
+      position: relative;
+      z-index: 2;
       margin: 0;
       font-family: 'Times New Roman', Times, serif;
-      font-size: 0.94rem;
+      font-size: 0.88rem;
       font-weight: 700;
-      line-height: 1.38;
-      color: #1A1208;
+      line-height: 1.34;
+      color: #241608;
+      animation: s4DoneTextRise 620ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+    }
+
+    .s4-done-accent {
+      color: #8C340E;
+      font-weight: 700;
+    }
+
+    /* Sahne 4 Tamamlandı: Heyecan ve Başarı Pano Efektleri */
+    .s4-center-plaque.is-done-celebrate {
+      gap: 4px;
+      animation: s4DonePlaqueReveal 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .s4-center-plaque.is-done-celebrate::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 48%, rgba(255, 214, 102, 0.36) 0%, rgba(236, 134, 42, 0.16) 52%, rgba(236, 134, 42, 0) 78%);
+      pointer-events: none;
+      z-index: 0;
+      animation: s4DoneWarmGlow 2.6s ease-in-out infinite;
+    }
+
+    .s4-center-badge.is-done-badge {
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      background: linear-gradient(135deg, #164C35 0%, #1F6B4B 52%, #14432F 100%);
+      color: #FFF4C8;
+      border: 1.5px solid #F0C464;
+      padding: 3px 11px;
+      font-size: 0.73rem;
+      box-shadow: 0 3px 12px rgba(22, 76, 53, 0.38), 0 0 12px rgba(242, 198, 96, 0.45);
+      animation: s4DoneBadgePop 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .s4-center-badge.is-done-badge::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -60%;
+      width: 45%;
+      background: linear-gradient(100deg, transparent 0%, rgba(255, 248, 210, 0.55) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      animation: s4DoneBadgeShimmer 2.8s ease-in-out 0.4s infinite;
+    }
+
+    .s4-done-headline {
+      position: relative;
+      z-index: 2;
+      margin: 2px 0 0;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: 0.015em;
+      color: #144A32;
+      text-shadow: 0 1px 0 rgba(255, 246, 214, 0.9), 0 0 14px rgba(242, 186, 74, 0.42);
+      animation: s4DoneTextRise 580ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+    }
+
+    .s4-done-sparks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .s4-done-spark {
+      position: absolute;
+      bottom: 10%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFF8D2 0%, #FFB53B 55%, rgba(232, 92, 24, 0) 100%);
+      box-shadow: 0 0 8px rgba(255, 168, 46, 0.9);
+      opacity: 0;
+      animation: s4DoneEmberFloat 2.4s ease-out infinite;
+    }
+
+    .s4-done-spark.is-1 { left: 16%; animation-delay: 0.0s; animation-duration: 2.3s; }
+    .s4-done-spark.is-2 { left: 32%; animation-delay: 0.55s; animation-duration: 2.6s; width: 4px; height: 4px; }
+    .s4-done-spark.is-3 { left: 52%; animation-delay: 0.25s; animation-duration: 2.2s; width: 6px; height: 6px; }
+    .s4-done-spark.is-4 { left: 70%; animation-delay: 0.85s; animation-duration: 2.5s; width: 4px; height: 4px; }
+    .s4-done-spark.is-5 { left: 84%; animation-delay: 0.4s; animation-duration: 2.4s; }
+
+    .plaque-action-btn.is-s4-next {
+      animation: s4NextBtnPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes s4DonePlaqueReveal {
+      0% { transform: scale(0.90); opacity: 0.35; }
+      60% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes s4DoneBadgePop {
+      0% { transform: scale(0.76) translateY(-6px); opacity: 0; }
+      65% { transform: scale(1.07) translateY(0); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    @keyframes s4DoneTextRise {
+      0% { transform: translateY(8px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes s4DoneWarmGlow {
+      0%, 100% { opacity: 0.65; transform: scale(0.97); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+
+    @keyframes s4DoneBadgeShimmer {
+      0%, 18% { left: -60%; }
+      52%, 100% { left: 135%; }
+    }
+
+    @keyframes s4DoneEmberFloat {
+      0% { transform: translateY(0) scale(0.5); opacity: 0; }
+      22% { opacity: 0.95; }
+      75% { opacity: 0.65; }
+      100% { transform: translateY(-96px) translateX(6px) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes s4NextBtnPulse {
+      0%, 100% { filter: drop-shadow(0 4px 10px rgba(28, 72, 48, 0.35)); }
+      50% { filter: drop-shadow(0 0 16px rgba(244, 198, 86, 0.72)); }
+    }
+
+    html[data-motion="reduced"] .s4-ring-seg.is-complete-glow,
+    html[data-motion="reduced"] .s4-center-plaque.is-done-celebrate,
+    html[data-motion="reduced"] .s4-center-plaque.is-done-celebrate::before,
+    html[data-motion="reduced"] .s4-center-badge.is-done-badge,
+    html[data-motion="reduced"] .s4-center-badge.is-done-badge::after,
+    html[data-motion="reduced"] .s4-done-headline,
+    html[data-motion="reduced"] .s4-center-done-note,
+    html[data-motion="reduced"] .s4-done-spark,
+    html[data-motion="reduced"] .plaque-action-btn.is-s4-next {
+      animation: none !important;
+    }
+
+    html[data-motion="reduced"] .s4-done-sparks {
+      display: none !important;
     }
 
     .s4-feedback-pill {
