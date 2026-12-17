@@ -1101,7 +1101,7 @@
                 ` : `
                   <div class="s4-input-row" role="group" aria-label="Kavram cevabı girişi">
                     <label for="wheel-answer-input" class="sr-only">${activeItem.letter} harfiyle başlayan kavramı yazınız</label>
-                    <input type="text" id="wheel-answer-input" class="s4-answer-input" autocomplete="off" spellcheck="false" enterkeyhint="send"
+                    <input type="text" id="wheel-answer-input" class="s4-answer-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"
                       aria-describedby="wheel-def-text"
                       placeholder="${activeItem.letter} harfiyle başlayan kavram..."
                       onkeydown="handleWheelInputKeydown(event)">

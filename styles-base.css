@@ -160,13 +160,31 @@
     }
 
     html:fullscreen,
-    html:-webkit-full-screen {
-      background-color: var(--bg-canvas);
-      overflow-y: auto;
+    html:-webkit-full-screen,
+    html[data-cinema-fs="1"],
+    html[data-cinema-fs="1"] body {
+      background-color: #080C0E !important;
+      overflow: hidden !important;
     }
 
-    html::backdrop {
-      background-color: var(--bg-canvas);
+    html::backdrop,
+    html:-webkit-full-screen::backdrop {
+      background-color: #080C0E;
+    }
+
+    html:fullscreen #game-viewport,
+    html:-webkit-full-screen #game-viewport,
+    html[data-cinema-fs="1"] #game-viewport {
+      background: #080C0E !important;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    html:fullscreen #game-stage,
+    html:-webkit-full-screen #game-stage,
+    html[data-cinema-fs="1"] #game-stage {
+      box-shadow: none !important;
     }
 
     body {
@@ -389,6 +407,17 @@
       background: #c39858;
       border-color: #1e3f2f;
       color: #1e3f2f;
+    }
+
+    #btn-fullscreen[aria-pressed="true"] {
+      background: #1e3f2f;
+      border-color: #d9ae5b;
+      color: #f7e1a8;
+    }
+
+    .eba-tool-btn:active:not(:disabled),
+    .scene-replay-btn:active:not(:disabled) {
+      transform: scale(0.95);
     }
 
     .hud-divider {
@@ -3652,6 +3681,17 @@
       touch-action: manipulation;
     }
 
+    /* iOS Safari'de <button> olmayan tıklanabilir alanlarda dokunmanın kesin tetiklenmesi için */
+    .drawer-backdrop,
+    .modal-backdrop,
+    .g6-stage-modal-backdrop,
+    #journey-transition-overlay,
+    .s5-drop-box,
+    .s8-gate-zone {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
     .s5-card-item,
     .g6-tile-card,
     .s8-card-item {
@@ -3684,6 +3724,14 @@
       .s4-answer-input,
       .s9-textarea {
         font-size: 16px !important;
+      }
+
+      /* iPhone / iPad dokunmatik ekranlarda kart sürüklerken Safari sayfa kaydırma veya yerli önizleme çakışmasını engelle */
+      .s5-card-item:not(.is-used),
+      .g6-tile-card:not(.is-used),
+      .s8-card-item:not(.is-used) {
+        touch-action: none;
+        -webkit-user-drag: none;
       }
     }
 

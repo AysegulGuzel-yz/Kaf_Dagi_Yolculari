@@ -567,39 +567,140 @@
       }
     });
 
-    /* Tam Ekran */
+    /* Tam Ekran (Masaüstü, MacBook, iPad yerli tam ekran + iPhone/iframe Sinema Geniş Ekran modu) */
     const btnFs = document.getElementById('btn-fullscreen');
     const iconFs = document.getElementById('btn-fullscreen-icon');
     const FS_ENTER = '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
     const FS_EXIT = '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>';
 
-    const canFullscreen = Boolean(
+    const isIPhoneOrIPod = /iPhone|iPod/i.test(navigator.userAgent || '');
+    const hasNativeFullscreen = !isIPhoneOrIPod && Boolean(
       document.fullscreenEnabled ||
       document.webkitFullscreenEnabled ||
-      (document.documentElement && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen))
+      document.mozFullScreenEnabled ||
+      document.msFullscreenEnabled
     );
-    if (!canFullscreen && btnFs) {
-      btnFs.hidden = true;
+    let cinemaFsTipShown = false;
+
+    function getNativeFullscreenEl() {
+      return document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement ||
+        null;
+    }
+
+    function isCinemaFsActive() {
+      return document.documentElement.getAttribute('data-cinema-fs') === '1';
+    }
+
+    function setCinemaFs(active, showHint = false) {
+      if (active) {
+        document.documentElement.setAttribute('data-cinema-fs', '1');
+        try { window.scrollTo(0, 1); } catch (e) { }
+        if (showHint && !cinemaFsTipShown && typeof showGameToast === 'function') {
+          cinemaFsTipShown = true;
+          showGameToast(
+            'info',
+            'Geniş Ekran (Sinema) Modu',
+            isIPhoneOrIPod
+              ? 'Sahne genişletildi. iPhone’da Safari adres çubuğunu da gizlemek için adres çubuğundaki simgeden “Araç Çubuğunu Gizle”yi seçebilirsiniz.'
+              : 'Geniş ekran odak modu açıldı. Çıkmak için aynı düğmeye tekrar dokunabilirsiniz.',
+            5200
+          );
+        }
+      } else {
+        document.documentElement.removeAttribute('data-cinema-fs');
+        try { window.scrollTo(0, 0); } catch (e) { }
+      }
+      syncFullscreenBtn();
+      scheduleResponsiveSync();
+      setTimeout(scheduleResponsiveSync, 120);
+      setTimeout(scheduleResponsiveSync, 320);
     }
 
     function toggleFullscreen() {
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      try {
-        const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (!isFs && req) req.call(document.documentElement);
-        else if (isFs && exit) exit.call(document);
-      } catch (e) { }
+      const nativeEl = getNativeFullscreenEl();
+      const cinemaOn = isCinemaFsActive();
+
+      if (nativeEl) {
+        const exit = document.exitFullscreen ||
+          document.webkitExitFullscreen ||
+          document.mozCancelFullScreen ||
+          document.msExitFullscreen;
+        if (exit) {
+          try {
+            const p = exit.call(document);
+            if (p && typeof p.catch === 'function') p.catch(() => { });
+          } catch (e) { }
+        }
+        return;
+      }
+
+      if (cinemaOn) {
+        setCinemaFs(false, false);
+        return;
+      }
+
+      if (hasNativeFullscreen) {
+        const target = document.documentElement;
+        const req = target && (
+          target.requestFullscreen ||
+          target.webkitRequestFullscreen ||
+          target.mozRequestFullScreen ||
+          target.msRequestFullscreen
+        );
+        if (req) {
+          try {
+            const p = req.call(target);
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => setCinemaFs(true, true));
+            }
+            return;
+          } catch (e) {
+            setCinemaFs(true, true);
+            return;
+          }
+        }
+      }
+
+      // iPhone (iOS WebKit) veya yerli tam ekranın engellendiği iframe ortamları: Sinema Geniş Ekran Modu
+      setCinemaFs(true, true);
     }
+
     const syncFullscreenBtn = () => {
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!btnFs || !iconFs) return;
+      const isFs = Boolean(getNativeFullscreenEl()) || isCinemaFsActive();
       btnFs.setAttribute('aria-pressed', String(isFs));
       btnFs.setAttribute('aria-label', isFs ? 'Tam ekrandan çık' : 'Tam ekran yap');
+      btnFs.setAttribute('title', isFs ? 'Tam ekrandan çık (Alt+F)' : 'Tam ekran yap (Alt+F)');
       iconFs.innerHTML = isFs ? FS_EXIT : FS_ENTER;
     };
-    btnFs.addEventListener('click', toggleFullscreen);
-    document.addEventListener('fullscreenchange', syncFullscreenBtn);
-    document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+
+    const handleNativeFullscreenChange = () => {
+      if (getNativeFullscreenEl() && isCinemaFsActive()) {
+        document.documentElement.removeAttribute('data-cinema-fs');
+      }
+      syncFullscreenBtn();
+      scheduleResponsiveSync();
+      setTimeout(scheduleResponsiveSync, 90);
+      setTimeout(scheduleResponsiveSync, 300);
+    };
+
+    if (btnFs) {
+      btnFs.hidden = false;
+      btnFs.addEventListener('click', toggleFullscreen);
+    }
+    document.addEventListener('fullscreenchange', handleNativeFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleNativeFullscreenChange);
+    document.addEventListener('mozfullscreenchange', handleNativeFullscreenChange);
+    document.addEventListener('MSFullscreenChange', handleNativeFullscreenChange);
+    document.addEventListener('fullscreenerror', () => {
+      if (!getNativeFullscreenEl() && !isCinemaFsActive()) setCinemaFs(true, true);
+    });
+    document.addEventListener('webkitfullscreenerror', () => {
+      if (!getNativeFullscreenEl() && !isCinemaFsActive()) setCinemaFs(true, true);
+    });
 
     function isInputFocused() {
       const t = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
@@ -667,6 +768,8 @@
           focusSafe('.duo-tile:not(.is-used)');
         } else if (state.currentView === 4 && isInputFocused() && document.activeElement) {
           document.activeElement.blur();
+        } else if (isCinemaFsActive()) {
+          setCinemaFs(false, false);
         }
         return;
       }
@@ -683,9 +786,9 @@
       }
 
       if (e.altKey) {
-        const k = e.key.toLowerCase();
-        if (k === 'm') { e.preventDefault(); document.getElementById('btn-drawer').click(); }
-        else if (k === 'f') { e.preventDefault(); toggleFullscreen(); }
+        const k = (e.key || '').toLowerCase();
+        if (k === 'm' || e.code === 'KeyM') { e.preventDefault(); document.getElementById('btn-drawer').click(); }
+        else if (k === 'f' || e.code === 'KeyF') { e.preventDefault(); toggleFullscreen(); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('btn-next').click(); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('btn-prev').click(); }
         return;
@@ -730,10 +833,6 @@
       window.visualViewport.addEventListener('resize', scheduleResponsiveSync);
       window.visualViewport.addEventListener('scroll', scheduleResponsiveSync);
     }
-    document.addEventListener('fullscreenchange', () => {
-      scheduleResponsiveSync();
-      setTimeout(scheduleResponsiveSync, 90);
-    });
     window.addEventListener('DOMContentLoaded', scheduleResponsiveSync);
     window.addEventListener('load', scheduleResponsiveSync);
     if (typeof ResizeObserver !== 'undefined') {

@@ -3086,16 +3086,23 @@
 
       const vv = window.visualViewport;
       const rect = viewport.getBoundingClientRect();
+      const activeTag = document.activeElement && document.activeElement.tagName
+        ? document.activeElement.tagName.toLowerCase()
+        : '';
+      const keyboardLikelyOpen = (activeTag === 'input' || activeTag === 'textarea') &&
+        Boolean(vv && window.innerHeight > 0 && vv.height < window.innerHeight * 0.78);
+      const cinemaFs = document.documentElement.getAttribute('data-cinema-fs') === '1';
+
       const candW = [rect.width, window.innerWidth, document.documentElement.clientWidth];
       const candH = [rect.height, window.innerHeight, document.documentElement.clientHeight];
       if (vv && vv.width > 0 && vv.height > 0 && (!vv.scale || vv.scale <= 1.05)) {
         candW.push(vv.width);
-        candH.push(vv.height);
+        if (!keyboardLikelyOpen) candH.push(vv.height);
       }
       const validW = candW.filter(v => typeof v === 'number' && v > 0);
       const validH = candH.filter(v => typeof v === 'number' && v > 0);
-      const vpW = validW.length ? Math.min(...validW) : BASE_STAGE_W;
-      const vpH = validH.length ? Math.min(...validH) : BASE_STAGE_H;
+      const vpW = validW.length ? (cinemaFs ? Math.max(...validW) : Math.min(...validW)) : BASE_STAGE_W;
+      const vpH = validH.length ? (cinemaFs ? Math.max(...validH) : Math.min(...validH)) : BASE_STAGE_H;
 
       stageEl.style.width = `${BASE_STAGE_W}px`;
       stageEl.style.height = `${BASE_STAGE_H}px`;
@@ -3146,9 +3153,9 @@
       } else if (state.currentView === 9) {
         target = stage.querySelector('.scene-showcase') || stage.querySelector('.paper-card');
       } else if (state.currentView === 10) {
-        target = stage.querySelector('.journal-page');
+        target = stage.querySelector('.s10-board-showcase') || stage.querySelector('.journal-page');
       } else if (state.currentView === 11) {
-        target = stage.querySelector('.congrats-panel');
+        target = stage.querySelector('.s11-board-showcase') || stage.querySelector('.congrats-panel');
       } else {
         target = stage.querySelector('.scene-showcase') || stage.querySelector('.scene-hero');
       }
