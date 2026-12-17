@@ -379,7 +379,6 @@
               ${relic.svg}
             </span>
             <span class="drawer-card-title">${escapeHtml(label)}</span>
-            <span class="drawer-relic-sub" aria-hidden="true">${escapeHtml(relic.sub)}</span>
           </button>
         `;
       };

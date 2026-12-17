@@ -813,10 +813,11 @@
       banner.classList.remove('is-showing');
       void banner.offsetWidth;
       banner.classList.add('is-showing');
+      if (typeof playChapterTitleBoom === 'function') playChapterTitleBoom();
       s3ChapterBannerTimer = setTimeout(() => {
         banner.classList.remove('is-showing');
         s3ChapterBannerTimer = null;
-      }, 3600);
+      }, 4500);
     }
 
     /* ---------- GÖRÜNÜM 3: LEVEL 1 TEPEGÖZ — MAĞARANIN ÖNÜ ---------- */
@@ -936,7 +937,20 @@
             <img id="scene3-frame-1" class="intro-frame intro-frame-1" src="${imgSrc('images/sahne03_magara_onu.jpg')}" data-orig-src="images/sahne03_magara_onu.jpg" alt="" aria-hidden="true" role="presentation">
             <img id="scene3-frame-2" class="intro-frame intro-frame-2" src="${imgSrc('images/tepegozuyku.png')}" data-orig-src="images/tepegozuyku.png" alt="" aria-hidden="true" role="presentation">
             <div id="s3-chapter-banner" class="s3-chapter-banner" aria-hidden="true" role="presentation">
-              <div class="s3-chapter-kicker">BÖLÜM 1 · TEPEGÖZ’ÜN MAĞARASI</div>
+              <div class="s3-chapter-embers" aria-hidden="true">
+                <span class="s3-ch-ember is-1"></span>
+                <span class="s3-ch-ember is-2"></span>
+                <span class="s3-ch-ember is-3"></span>
+                <span class="s3-ch-ember is-4"></span>
+              </div>
+              <div class="s3-chapter-eyebrow">
+                <span class="s3-ch-rule is-left"></span>
+                <span class="s3-ch-diamond"></span>
+                <span class="s3-chapter-kicker">BÖLÜM 1</span>
+                <span class="s3-ch-diamond"></span>
+                <span class="s3-ch-rule is-right"></span>
+              </div>
+              <div class="s3-chapter-title">TEPEGÖZ’ÜN MAĞARASI</div>
               <div class="s3-chapter-sub">Burada güç değil · Sözün inceliği yol açar</div>
             </div>
             <div class="scene-hero-scrim" aria-hidden="true" role="presentation" style="z-index:4;"></div>

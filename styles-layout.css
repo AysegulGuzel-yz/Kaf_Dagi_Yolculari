@@ -3064,9 +3064,9 @@
       resize: none;
       padding: 9px 11px;
       border-radius: 8px;
-      background: rgba(241, 228, 198, 0.88);
-      border: 1.5px solid rgba(138, 102, 46, 0.62);
-      box-shadow: inset 0 1px 4px rgba(108, 78, 34, 0.12);
+      background: rgba(255, 250, 236, 0.38);
+      border: 1px solid rgba(154, 112, 46, 0.34);
+      box-shadow: inset 0 1px 3px rgba(108, 78, 34, 0.08);
       font-family: 'Times New Roman', Times, serif;
       font-size: 0.92rem;
       line-height: 1.44;
@@ -3084,9 +3084,9 @@
     }
 
     .s9-textarea:focus {
-      background: rgba(245, 234, 208, 0.95);
+      background: rgba(255, 250, 236, 0.50);
       border-color: #3b593d;
-      box-shadow: inset 0 1px 3px rgba(108, 78, 34, 0.10), 0 0 0 3px rgba(59, 89, 61, 0.24);
+      box-shadow: inset 0 1px 3px rgba(108, 78, 34, 0.08), 0 0 0 3px rgba(59, 89, 61, 0.22);
       outline: none;
     }
 

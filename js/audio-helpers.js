@@ -2397,6 +2397,50 @@
       } catch (e) { }
     }
 
+    /* Sahne 3: "Bölüm 1 · Tepegöz'ün Mağarası" sinematik başlık girişi için tok, kısık davul-kopuz açılış tınısı */
+    function playChapterTitleBoom() {
+      if (!state.a11y.voiceEnabled) return;
+      const ctx = getUiSfxCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + 0.02;
+        // 1) Derin, yumuşak bendir/davul açılış darbesi (konuşmayı bastırmayacak dozda)
+        const drum = ctx.createOscillator();
+        drum.type = 'sine';
+        drum.frequency.setValueAtTime(118, now);
+        drum.frequency.exponentialRampToValueAtTime(52, now + 0.65);
+        const dg = ctx.createGain();
+        dg.gain.setValueAtTime(0.0001, now);
+        dg.gain.linearRampToValueAtTime(0.11, now + 0.03);
+        dg.gain.exponentialRampToValueAtTime(0.0002, now + 0.82);
+        drum.connect(dg);
+        dg.connect(ctx.destination);
+        drum.start(now);
+        drum.stop(now + 0.85);
+
+        // 2) Sıcak, gizemli D3-A3 açık beşli kopuz tınısı
+        [146.83, 220.0, 293.66].forEach((freq, idx) => {
+          const t0 = now + 0.05 + idx * 0.06;
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t0);
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(1400, t0);
+          lp.frequency.exponentialRampToValueAtTime(420, t0 + 1.05);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.048 : 0.034, t0 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0002, t0 + 1.10);
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 1.15);
+        });
+      } catch (e) { }
+    }
+
     /* Sahne 5: Parşömen sandıklarına doğru kart düşünce mühür/sandık mandalı tıkı */
     function playChestLatchSealSound() {
       if (!state.a11y.voiceEnabled) return;
