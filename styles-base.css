@@ -2707,10 +2707,10 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      width: min(288px, 34%);
-      max-width: min(288px, 34%);
-      min-height: 130px;
-      padding: 14px 25px 38px 25px;
+      width: min(252px, 30%);
+      max-width: min(252px, 30%);
+      min-height: 108px;
+      padding: 11px 20px 30px 20px;
       border-radius: 0;
       background: transparent;
       border: none;
@@ -2740,8 +2740,8 @@
     /* Yeni Görünüm 1 kompozisyonuna göre konuşma balonu konumları: Bengü ve Ayaz sol kenar, Dede Korkut sağ kenar (başlığı kapatmaz) */
     .intro-speech-bubble[data-speaker="dede"] {
       align-self: flex-end;
-      width: min(292px, 34.5%);
-      max-width: min(292px, 34.5%);
+      width: min(256px, 30.5%);
+      max-width: min(256px, 30.5%);
       margin-left: 0;
       margin-right: 1.5%;
     }
@@ -2753,8 +2753,8 @@
 
     .intro-speech-bubble[data-speaker="bengu"] {
       align-self: flex-start;
-      width: min(264px, 31%);
-      max-width: min(264px, 31%);
+      width: min(232px, 27.5%);
+      max-width: min(232px, 27.5%);
       margin-top: 62px;
       margin-left: 7%;
       margin-right: 0;
@@ -2766,8 +2766,8 @@
 
     .intro-speech-bubble[data-speaker="ayaz"] {
       align-self: flex-start;
-      width: min(272px, 32%);
-      max-width: min(272px, 32%);
+      width: min(240px, 28.5%);
+      max-width: min(240px, 28.5%);
       margin-top: 56px;
       margin-left: 3.2%;
       margin-right: 0;
@@ -2779,8 +2779,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 4px;
-      padding-bottom: 3px;
+      margin-bottom: 3px;
+      padding-bottom: 2px;
       border-bottom: 1px solid rgba(30, 63, 47, 0.28);
     }
 
