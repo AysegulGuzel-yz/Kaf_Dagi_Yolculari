@@ -1773,7 +1773,6 @@
 
             <div class="s9-right-actions" role="group" aria-label="Defter kontrolleri">
               <div class="s9-btn-row-top">
-                ${renderPlaqueModalBtn(state.g9.checklistOpened ? 'Kontrol listesi ✓' : 'Kontrol listesi', 'openG9Checklist()', 'is-s9-sm', 'btn-g9-checklist', !enoughWords)}
                 ${renderPlaqueModalBtn(state.g9.sampleOpened ? 'Örnek cevap ✓' : 'Örnek cevap', 'openG9Sample()', 'is-s9-sm', 'btn-g9-sample', false)}
               </div>
               ${renderPlaqueModalBtn('Defter sayfasını gör', 'goToView(10)', 'is-s9-primary', 'btn-g9-continue', !canFinish)}
@@ -1789,9 +1788,9 @@
       g9PrevWordCount = wc;
       if (typeof startDawnAmbience === 'function') startDawnAmbience();
       if (canFinish) {
-        announce('Cümlenizi gözden geçirdiniz. Defter sayfanızı görmek için Defter sayfasını gör düğmesine basabilirsiniz.', false);
+        announce('Cümleniz hazır. Defter sayfanızı görmek için Defter sayfasını gör düğmesine basabilirsiniz.', false);
       } else {
-        setDockFeedback('Yolculuk Defteri', 'En az 3 sözcüklük cümlenizi yazıp “Kontrol listesi” penceresini inceleyiniz.', 'neutral');
+        setDockFeedback('Yolculuk Defteri', 'En az 3 sözcüklük cümlenizi yazıp “Defter sayfasını gör” düğmesine basınız.', 'neutral');
       }
       if (lastAutoSpokenView !== 9) {
         lastAutoSpokenView = 9;
@@ -1812,12 +1811,7 @@
       g9PrevWordCount = wc;
       const wcEl = document.getElementById('g9-word-count');
       if (wcEl) wcEl.textContent = `Sözcük sayısı: ${wc} (en az 3 sözcük)`;
-      const btnChk = document.getElementById('btn-g9-checklist');
       const btnCont = document.getElementById('btn-g9-continue');
-      if (btnChk) {
-        btnChk.disabled = !enough;
-        btnChk.setAttribute('aria-disabled', String(!enough));
-      }
       const doneNow = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
       if (btnCont) {
         btnCont.disabled = !doneNow;
@@ -1834,30 +1828,6 @@
         }
       }
       unlockNextIfReady();
-    }
-
-    function openG9Checklist() {
-      if (countWords(state.g9.text) < 3) return;
-      const html = renderModalParchmentBox(`
-        <p class="g5-modal-lead">Yazdığınız cümleyi aşağıdaki ölçütlere göre gözden geçiriniz. İşaretlemeler puanlanmaz.</p>
-        ${G9_CHECKLIST.map((item, idx) => `
-          <label class="checklist-item">
-            <input type="checkbox" ${state.g9.checklist[idx] ? 'checked' : ''} onchange="state.g9.checklist[${idx}] = this.checked; persistState();">
-            <span>${escapeHtml(item)}</span>
-          </label>
-        `).join('')}
-      `, 'is-checklist');
-      openModal('Kontrol Listesi', html, () => {
-        const wasDone = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
-        state.g9.checklistOpened = true;
-        if (typeof playQuillSealSound === 'function') playQuillSealSound();
-        const isNowDone = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
-        if (!wasDone && isNowDone) {
-          g9KopuzJustStrung = true;
-        }
-        unlockNextIfReady();
-        renderView9(document.getElementById('main-stage'));
-      });
     }
 
     function openG9Sample() {
@@ -2161,15 +2131,19 @@
 
             <div class="s11-tasks-zone">
               <ul class="s11-completion-grid" aria-label="Çalışma aşamaları durumu">
-                ${tasks.map(t => {
+                ${tasks.map((t, idx) => {
         const done = isViewCompleted(t.id);
         return `
                     <li>
                       <button type="button" class="s11-task-pill ${done ? 'is-done' : 'is-pending'}"
+                        style="animation-delay:${idx * 55}ms;"
                         onclick="goToView(${t.id})"
                         aria-label="${escapeHtml(t.label)}: ${done ? 'Tamamlandı' : 'Tamamlanmadı, gitmek için seçiniz'}">
-                        <span>${escapeHtml(t.label)}</span>
-                        <span class="s11-task-state">${done ? '✓ Tamamlandı' : 'Bekliyor'}</span>
+                        <span class="s11-task-left">
+                          <span class="s11-task-seal" aria-hidden="true">${done ? '✓' : (idx + 1)}</span>
+                          <span class="s11-task-name">${escapeHtml(t.label)}</span>
+                        </span>
+                        <span class="s11-task-state">${done ? 'Tamamlandı' : 'Bekliyor'}</span>
                       </button>
                     </li>
                   `;

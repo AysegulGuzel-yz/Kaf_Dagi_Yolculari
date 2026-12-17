@@ -4704,8 +4704,8 @@
       position: absolute;
       left: 59.0%;
       width: 30.6%;
-      top: 11.4%;
-      height: 53.8%;
+      top: 14.0%;
+      height: 51.2%;
       z-index: 5;
       display: flex;
       flex-direction: column;
@@ -5002,9 +5002,9 @@
     .s11-title {
       margin: 0;
       font-family: 'Times New Roman', Times, serif;
-      font-size: 1.56rem;
+      font-size: calc(1.56rem + 2px);
       font-weight: 700;
-      color: #1e3f2f;
+      color: #000000;
       letter-spacing: 0.02em;
       line-height: 1.15;
     }
@@ -5012,8 +5012,8 @@
     .s11-tasks-zone {
       position: absolute;
       top: 16.5%;
-      left: 11.5%;
-      right: 19.2%;
+      left: 13.8%;
+      right: 13.8%;
       z-index: 4;
     }
 
@@ -5023,55 +5023,149 @@
       padding: 0;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px 9px;
+      gap: 7px 8px;
     }
 
     .s11-task-pill {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 9px;
-      background: rgba(255, 250, 236, 0.66);
-      border: 1.5px solid #c39858;
-      color: #1C1308;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(255, 251, 239, 0.90) 0%, rgba(244, 232, 202, 0.84) 100%);
+      border: 1.25px solid rgba(168, 126, 62, 0.56);
+      border-left: 3.5px solid #B67D24;
+      color: #1A1208;
       font-family: 'Times New Roman', Times, serif;
-      font-size: 0.80rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 140ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+      box-shadow:
+        0 2px 6px rgba(48, 32, 12, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      animation: s11TaskCardIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .s11-task-pill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -65%;
+      width: 48%;
+      background: linear-gradient(100deg, transparent 0%, rgba(255, 252, 230, 0.52) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      transition: left 420ms ease;
     }
 
     .s11-task-pill:hover {
-      transform: translateY(-1px);
-      background: rgba(255, 252, 244, 0.90);
-      border-color: #1e3f2f;
-      box-shadow: 0 4px 10px rgba(48, 32, 12, 0.16);
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, rgba(255, 253, 246, 0.98) 0%, rgba(242, 248, 243, 0.94) 100%);
+      border-color: #0D865C;
+      box-shadow:
+        0 6px 14px rgba(14, 96, 66, 0.20),
+        0 0 0 1.5px rgba(16, 184, 124, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    }
+
+    .s11-task-pill:hover::after {
+      left: 130%;
     }
 
     .s11-task-pill.is-done {
-      border-color: #3b593d;
-      background: rgba(246, 241, 224, 0.78);
+      background: linear-gradient(135deg, rgba(252, 252, 244, 0.92) 0%, rgba(235, 246, 239, 0.88) 100%);
+      border-color: rgba(14, 132, 90, 0.44);
+      border-left: 3.5px solid #0E845A;
+      box-shadow:
+        0 2px 7px rgba(14, 96, 66, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    }
+
+    .s11-task-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .s11-task-seal {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.62rem;
+      font-weight: 800;
+      background: rgba(182, 125, 36, 0.18);
+      color: #6E4612;
+      border: 1px solid rgba(182, 125, 36, 0.45);
+    }
+
+    .s11-task-pill.is-done .s11-task-seal {
+      background: linear-gradient(135deg, #13A873 0%, #0B6F4C 100%);
+      color: #F4FFF9;
+      border-color: #7CF5C7;
+      box-shadow: 0 0 8px rgba(18, 178, 120, 0.42);
+    }
+
+    .s11-task-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #161008;
     }
 
     .s11-task-state {
-      font-size: 0.72rem;
+      font-size: 0.65rem;
       font-weight: 700;
       white-space: nowrap;
-      color: #7D5524;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: rgba(182, 125, 36, 0.16);
+      border: 1px solid rgba(182, 125, 36, 0.36);
+      color: #7A4B10;
+      flex-shrink: 0;
     }
 
     .s11-task-pill.is-done .s11-task-state {
-      color: #1e3f2f;
+      background: rgba(14, 132, 90, 0.13);
+      border-color: rgba(14, 132, 90, 0.34);
+      color: #0A6646;
+    }
+
+    @keyframes s11TaskCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    html[data-motion="reduced"] .s11-task-pill {
+      animation: none !important;
+    }
+
+    html[data-motion="reduced"] .s11-task-pill::after {
+      display: none !important;
     }
 
     .s11-message-zone {
       position: absolute;
       top: 33.8%;
-      left: 14.5%;
-      right: 21.5%;
+      left: 17.5%;
+      right: 17.5%;
       z-index: 4;
       text-align: center;
       display: flex;
@@ -5086,17 +5180,19 @@
       transform-origin: center top;
     }
 
-    .s11-subtitle {
-      margin: 0;
+    .s11-board-showcase .s11-subtitle {
+      margin: 6px 0 4px;
       font-family: 'Times New Roman', Times, serif;
-      font-size: 1.24rem;
+      font-size: 1.75rem;
       font-weight: 700;
-      color: #1e3f2f;
-      line-height: 1.24;
+      color: #0B7A52;
+      line-height: 1.2;
+      text-shadow: 0 1px 0 rgba(255, 249, 228, 0.78), 0 0 12px rgba(16, 214, 140, 0.24);
     }
 
     .s11-board-showcase.is-incomplete .s11-subtitle {
       color: #7A2E14;
+      text-shadow: none;
     }
 
     .s11-desc {

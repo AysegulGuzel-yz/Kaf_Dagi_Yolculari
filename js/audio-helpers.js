@@ -2606,7 +2606,7 @@
       } catch (e) { }
     }
 
-    /* Sahne 9: Divit/kalem kâğıt hışırtısı ve mühür sesi (3 sözcük eşiği & kontrol listesi tamamlanınca) */
+    /* Sahne 9: Divit/kalem kâğıt hışırtısı ve mühür sesi (3 sözcük eşiği tamamlanınca) */
     function playQuillSealSound() {
       if (!state.a11y.voiceEnabled) return;
       const ctx = getUiSfxCtx();
@@ -3056,7 +3056,7 @@
         case 6: return Object.keys(state.g6.matched).length === G6_VERSES.length && state.g6.mcqDone;
         case 7: return state.viewedCinematic;
         case 8: return Object.keys(state.g8.placed).length === G8_CARDS.length;
-        case 9: return countWords(state.g9.text) >= 3 && state.g9.checklistOpened;
+        case 9: return countWords(state.g9.text) >= 3;
         default: return false;
       }
     }
