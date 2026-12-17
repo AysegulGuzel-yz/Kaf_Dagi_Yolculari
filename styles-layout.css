@@ -3222,25 +3222,25 @@
     }
 
     #game-stage .intro-speech-bubble {
-      width: 252px;
-      max-width: 252px;
+      width: 222px;
+      max-width: 222px;
     }
 
     #game-stage .intro-speech-bubble[data-speaker="dede"] {
-      width: 256px;
-      max-width: 256px;
+      width: 228px;
+      max-width: 228px;
     }
 
     #game-stage .intro-speech-bubble[data-speaker="bengu"] {
-      width: 232px;
-      max-width: 232px;
+      width: 206px;
+      max-width: 206px;
       margin-top: 62px;
       margin-left: 7%;
     }
 
     #game-stage .intro-speech-bubble[data-speaker="ayaz"] {
-      width: 240px;
-      max-width: 240px;
+      width: 214px;
+      max-width: 214px;
       margin-top: 56px;
       margin-left: 3.2%;
     }

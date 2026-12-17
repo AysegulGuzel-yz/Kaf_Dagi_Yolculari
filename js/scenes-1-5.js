@@ -1425,7 +1425,8 @@
               <div class="s5-story-head-row">
                 <h2 class="s5-story-heading">Dede Korkut<br>Anlatıyor</h2>
                 <button type="button" id="btn-s5-listen" class="s5-listen-btn" onclick="readG5Story()" aria-label="Hikâyeyi dinle" title="Hikâyeyi dinle">
-                  <svg id="btn-s5-listen-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" role="presentation" focusable="false"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <svg id="btn-s5-listen-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true" role="presentation" focusable="false"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <span class="s5-listen-cue-tag" aria-hidden="true">Dinle</span>
                 </button>
               </div>
               <div class="s5-story-body">
@@ -1516,18 +1517,56 @@
       if (typeof startG4FireAndBreathAmbience === 'function') startG4FireAndBreathAmbience();
       if (lastAutoSpokenView !== 5) {
         lastAutoSpokenView = 5;
-        speakAs('dede', 'Basat’ın Tepegöz’le ilk karşılaşmasını dinleyin. Bazı şeyler açıkça söylenir, bazıları sezdirilir. Tepegöz’ün sırrı, söylenmeyende saklıdır.');
+        startG5ListenButtonCue();
+        speakAs('dede', 'Basat’ın Tepegöz’le ilk karşılaşmasını dinleyin. Bazı şeyler açıkça söylenir, bazıları sezdirilir. Tepegöz’ün sırrı, söylenmeyende saklıdır.', () => {
+          scheduleG5ListenCueStop(3200);
+        });
       }
     }
 
     let g5StoryReadingSeq = null;
     let g5StoryMuted = false;
     let g5StoryCurrentIdx = -1;
+    let g5ListenCueActive = false;
+    let g5ListenCueStartTimer = null;
+    let g5ListenCueStopTimer = null;
+
+    function stopG5ListenButtonCue() {
+      g5ListenCueActive = false;
+      if (g5ListenCueStartTimer) { clearTimeout(g5ListenCueStartTimer); g5ListenCueStartTimer = null; }
+      if (g5ListenCueStopTimer) { clearTimeout(g5ListenCueStopTimer); g5ListenCueStopTimer = null; }
+      const btn = document.getElementById('btn-s5-listen');
+      if (btn) btn.classList.remove('is-listen-cue');
+    }
+
+    function scheduleG5ListenCueStop(delayMs = 3200) {
+      if (g5ListenCueStopTimer) clearTimeout(g5ListenCueStopTimer);
+      g5ListenCueStopTimer = setTimeout(() => {
+        g5ListenCueStopTimer = null;
+        stopG5ListenButtonCue();
+      }, delayMs);
+    }
+
+    function startG5ListenButtonCue() {
+      stopG5ListenButtonCue();
+      // Dede Korkut "Basat'ın Tepegöz'le ilk karşılaşmasını dinleyin..." dediğinde hoparlörü yeşil nabızla öne çıkar
+      g5ListenCueStartTimer = setTimeout(() => {
+        g5ListenCueStartTimer = null;
+        if (state.currentView !== 5) return;
+        if (g5StoryReadingSeq !== null && g5StoryReadingSeq === speechSequenceId) return;
+        g5ListenCueActive = true;
+        const btn = document.getElementById('btn-s5-listen');
+        if (btn) btn.classList.add('is-listen-cue');
+      }, 420);
+      // Ses kapalıysa veya callback gecikirse güvenlik zaman aşımı
+      scheduleG5ListenCueStop(11000);
+    }
 
     function resetG5StoryState() {
       g5StoryReadingSeq = null;
       g5StoryMuted = false;
       g5StoryCurrentIdx = -1;
+      stopG5ListenButtonCue();
       syncG5StoryUiState();
     }
 
@@ -1538,6 +1577,7 @@
       if (btn) {
         btn.classList.toggle('is-playing', active && !g5StoryMuted);
         btn.classList.toggle('is-muted', active && g5StoryMuted);
+        btn.classList.toggle('is-listen-cue', Boolean(g5ListenCueActive && !active));
         btn.setAttribute('aria-pressed', String(active && g5StoryMuted));
         const lbl = !active
           ? 'Hikâyeyi dinle'
@@ -1558,6 +1598,7 @@
 
     function readG5Story() {
       userActivatedAudio = true;
+      stopG5ListenButtonCue();
       if (typeof unlockCharacterAudioForIOS === 'function') unlockCharacterAudioForIOS();
       // Hikâye zaten okunuyorsa başa almadan yalnızca sesini kapat / kaldığı yerden aç
       if (g5StoryReadingSeq !== null && g5StoryReadingSeq === speechSequenceId) {
