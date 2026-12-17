@@ -1001,6 +1001,11 @@
 
           if (dragCtx.kind === 'g5') {
             state.g5.selectedCardId = dragCtx.payload;
+            if (typeof silenceG5Narration === 'function') silenceG5Narration();
+            else {
+              if (typeof stopSpeech === 'function') stopSpeech();
+              if (typeof duckIntroKopuzBgm === 'function') duckIntroKopuzBgm(false);
+            }
           } else if (dragCtx.kind === 'g6' && typeof G6_TILES !== 'undefined') {
             state.g6.selectedTile = G6_TILES[dragCtx.payload] || null;
           } else if (dragCtx.kind === 'g8') {

@@ -982,6 +982,8 @@
     }
 
     let lastResolvedWheelId = null;
+    let lastWheelFromIdx = -1;
+    let g4PassedReturnAnim = false;
 
     /* Sahne 4 (gorsel/Sahne4) çemberindeki 10 parşömen dairesinin birebir merkez koordinatları (%) */
     const S4_NODE_COORDS = [
@@ -1003,6 +1005,9 @@
       const total = items.length;
       const resolvedCount = items.filter(it => ['first', 'second', 'missed'].includes(state.g4.statuses[it.id])).length;
 
+      const isActivePassed = Boolean(activeItem && state.g4.statuses[activeItem.id] === 'passed');
+      const showPassedReturnFx = Boolean(isActivePassed && g4PassedReturnAnim && !state.a11y.reducedMotion);
+
       const nodesHtml = items.map((it, idx) => {
         const pos = S4_NODE_COORDS[idx] || { x: 50, y: 40 };
         const st = state.g4.statuses[it.id];
@@ -1013,6 +1018,7 @@
         else if (st === 'missed') cls = 'is-missed';
         else if (st === 'passed') cls = 'is-passed';
         if (isAct) cls += ' is-active';
+        if (isAct && showPassedReturnFx) cls += ' is-passed-return';
         if (lastResolvedWheelId && lastResolvedWheelId === it.id && !state.a11y.reducedMotion) cls += ' is-just-resolved';
         return `
           <div class="s4-wheel-node ${cls}" style="left:${pos.x}%; top:${pos.y}%;" aria-hidden="true" role="presentation">
@@ -1037,10 +1043,19 @@
             class="s4-ring-seg ${isSolved1 ? 'is-lit' : ''} ${isJustSpark ? 'is-sparking' : ''}" />
         `;
       }).join('');
-      const directSparkHtml = (!state.a11y.reducedMotion && lastResolvedIdx >= 0 && activeIdx >= 0 && lastResolvedIdx !== activeIdx && S4_NODE_COORDS[lastResolvedIdx] && S4_NODE_COORDS[activeIdx]) ? `
+      const directSparkHtml = (!state.a11y.reducedMotion && !showPassedReturnFx && lastResolvedIdx >= 0 && activeIdx >= 0 && lastResolvedIdx !== activeIdx && S4_NODE_COORDS[lastResolvedIdx] && S4_NODE_COORDS[activeIdx]) ? `
         <line x1="${S4_NODE_COORDS[lastResolvedIdx].x}" y1="${S4_NODE_COORDS[lastResolvedIdx].y}"
               x2="${S4_NODE_COORDS[activeIdx].x}" y2="${S4_NODE_COORDS[activeIdx].y}"
               class="s4-ring-direct-spark" />
+      ` : '';
+      const fromCoord = (lastWheelFromIdx >= 0 && S4_NODE_COORDS[lastWheelFromIdx]) ? S4_NODE_COORDS[lastWheelFromIdx] : null;
+      const toCoord = (activeIdx >= 0 && S4_NODE_COORDS[activeIdx]) ? S4_NODE_COORDS[activeIdx] : null;
+      const passedReturnArcHtml = (showPassedReturnFx && fromCoord && toCoord && lastWheelFromIdx !== activeIdx) ? `
+        <path d="M ${fromCoord.x} ${fromCoord.y} Q 50 40 ${toCoord.x} ${toCoord.y}"
+          pathLength="100" class="s4-return-arc-glow" />
+        <path d="M ${fromCoord.x} ${fromCoord.y} Q 50 40 ${toCoord.x} ${toCoord.y}"
+          pathLength="100" class="s4-return-arc-core" />
+        <circle cx="${toCoord.x}" cy="${toCoord.y}" r="3.4" class="s4-return-target-flash" />
       ` : '';
 
       stage.innerHTML = `
@@ -1055,13 +1070,14 @@
             <svg class="s4-ring-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" role="presentation" focusable="false">
               ${ringSegmentsHtml}
               ${directSparkHtml}
+              ${passedReturnArcHtml}
             </svg>
 
             ${nodesHtml}
 
-            <div class="s4-center-plaque">
+            <div class="s4-center-plaque ${showPassedReturnFx ? 'is-passed-return' : ''}">
               ${activeItem ? `
-                <span class="s4-center-badge">Harf: ${activeItem.letter} · ${resolvedCount} / ${total}</span>
+                <span class="s4-center-badge ${isActivePassed ? 'is-passed-return' : ''}">${isActivePassed ? `Pas Geçilen · Harf: ${activeItem.letter}` : `Harf: ${activeItem.letter}`} · ${resolvedCount} / ${total}</span>
                 <p class="s4-center-def" id="wheel-def-text">${escapeHtml(activeItem.def)}</p>
               ` : `
                 <span class="s4-center-badge">Tamamlandı · ${total} / ${total}</span>
@@ -1134,6 +1150,8 @@
         </section>
       `;
       lastResolvedWheelId = null;
+      lastWheelFromIdx = -1;
+      g4PassedReturnAnim = false;
 
       if (state.g4.done) {
         hideGameToast();
@@ -1230,19 +1248,35 @@
 
       if (isCorrect) {
         const status = prevAttempts === 0 ? 'first' : 'second';
+        const prevIdx = state.g4.queue[0];
         state.g4.statuses[item.id] = status;
         lastResolvedWheelId = item.id;
+        lastWheelFromIdx = typeof prevIdx === 'number' ? prevIdx : -1;
         state.g4.queue.shift();
+        const nextAfterCorrect = getActiveWheelItem();
+        const returnedToPassed = Boolean(nextAfterCorrect && state.g4.statuses[nextAfterCorrect.id] === 'passed');
+        g4PassedReturnAnim = returnedToPassed;
         state.g4.lastFeedback = null;
         if (state.g4.queue.length === 0) {
           state.g4.done = true;
           try { unlockNextIfReady(); } catch (e) { }
         } else {
-          if (typeof playWheelStepClick === 'function') playWheelStepClick();
+          if (returnedToPassed && typeof playWheelPassReturnChime === 'function') {
+            playWheelPassReturnChime();
+          } else if (typeof playWheelStepClick === 'function') {
+            playWheelStepClick();
+          }
           try { persistState(); } catch (e) { }
         }
         renderView4(document.getElementById('main-stage'));
-        try { announce(`Doğru: ${item.concept}.`, false); } catch (e) { }
+        try {
+          announce(
+            returnedToPassed
+              ? `Doğru: ${item.concept}. Pas geçilen ${nextAfterCorrect.letter} harfine dönüldü.`
+              : `Doğru: ${item.concept}.`,
+            false
+          );
+        } catch (e) { }
       } else {
         if (typeof playWoodBounceSound === 'function') playWoodBounceSound();
         const nextAttempts = prevAttempts + 1;
@@ -1258,9 +1292,14 @@
           setDockFeedback('İpucu', item.hint, 'warning');
           try { announce(`İpucu: ${item.hint}`, true); } catch (e) { }
         } else {
+          const prevIdx = state.g4.queue[0];
           state.g4.statuses[item.id] = 'missed';
           lastResolvedWheelId = item.id;
+          lastWheelFromIdx = typeof prevIdx === 'number' ? prevIdx : -1;
           state.g4.queue.shift();
+          const nextAfterMiss = getActiveWheelItem();
+          const returnedToPassed = Boolean(nextAfterMiss && state.g4.statuses[nextAfterMiss.id] === 'passed');
+          g4PassedReturnAnim = returnedToPassed;
           state.g4.lastFeedback = {
             type: 'reveal',
             title: `Doğru cevap: ${item.concept}`,
@@ -1270,11 +1309,21 @@
             state.g4.done = true;
             try { unlockNextIfReady(); } catch (e) { }
           } else {
+            if (returnedToPassed && typeof playWheelPassReturnChime === 'function') {
+              playWheelPassReturnChime();
+            }
             try { persistState(); } catch (e) { }
           }
           renderView4(document.getElementById('main-stage'));
           setDockFeedback(`Doğru Cevap: ${item.concept}`, item.def, 'neutral');
-          try { announce(`Doğru cevap ${item.concept}. ${item.def}`, true); } catch (e) { }
+          try {
+            announce(
+              returnedToPassed
+                ? `Doğru cevap ${item.concept}. Pas geçilen ${nextAfterMiss.letter} harfine dönüldü.`
+                : `Doğru cevap ${item.concept}. ${item.def}`,
+              true
+            );
+          } catch (e) { }
         }
       }
     }
@@ -1282,14 +1331,26 @@
     function passWheelLetter() {
       if (state.g4.queue.length <= 1) return;
       userActivatedAudio = true;
-      if (typeof playWheelPassWhoosh === 'function') playWheelPassWhoosh();
       const idx = state.g4.queue.shift();
       const item = getWheelData()[idx];
       state.g4.statuses[item.id] = 'passed';
       state.g4.queue.push(idx);
+      const nextItem = getActiveWheelItem();
+      const returnedToPassed = Boolean(nextItem && state.g4.statuses[nextItem.id] === 'passed');
+      lastWheelFromIdx = idx;
+      g4PassedReturnAnim = returnedToPassed;
+      if (returnedToPassed && typeof playWheelPassReturnChime === 'function') {
+        playWheelPassReturnChime();
+      } else if (typeof playWheelPassWhoosh === 'function') {
+        playWheelPassWhoosh();
+      }
       state.g4.lastFeedback = null;
       persistState();
-      announce(`${item.letter} harfi pas geçildi, sıradaki harfe geçildi.`);
+      announce(
+        returnedToPassed
+          ? `${item.letter} harfi pas geçildi. Pas geçilen ${nextItem.letter} harfine dönüldü.`
+          : `${item.letter} harfi pas geçildi, sıradaki harfe geçildi.`
+      );
       renderView4(document.getElementById('main-stage'));
     }
 
@@ -1381,7 +1442,7 @@
                         draggable="true"
                         aria-pressed="${sel}"
                         aria-label="${escapeHtml(c.text)}${sel ? ' — Seçili. Şimdi Açık ileti veya Örtük ileti kutusunu seçin.' : ' — Seçmek için tıklayın veya Enter tuşuna basın.'}"
-                        ondragstart="this.classList.add('is-dragging'); event.dataTransfer.setData('text/plain','${c.id}'); state.g5.selectedCardId='${c.id}';"
+                        ondragstart="this.classList.add('is-dragging'); silenceG5Narration(); event.dataTransfer.setData('text/plain','${c.id}'); state.g5.selectedCardId='${c.id}';"
                         ondragend="this.classList.remove('is-dragging');"
                         onclick="selectG5Card('${c.id}')">
                         <img class="s5-card-bg" src="${imgSrc('images/suruklebirakkarti.png')}" data-orig-src="images/suruklebirakkarti.png" alt="" aria-hidden="true" role="presentation">
@@ -1530,9 +1591,17 @@
       next();
     }
 
+    function silenceG5Narration() {
+      stopSpeech();
+      resetG5StoryState();
+      document.querySelectorAll('.story-sentence.is-reading').forEach(el => el.classList.remove('is-reading'));
+      if (typeof duckIntroKopuzBgm === 'function') duckIntroKopuzBgm(false);
+    }
+
     function selectG5Card(cardId) {
       if (state.g5.placed[cardId]) return;
       userActivatedAudio = true;
+      silenceG5Narration();
       if (typeof playCardSelectTick === 'function') playCardSelectTick();
       state.g5.selectedCardId = state.g5.selectedCardId === cardId ? null : cardId;
       renderView5(document.getElementById('main-stage'));
@@ -1592,6 +1661,7 @@
     }
 
     function dropG5Into(bucket) {
+      silenceG5Narration();
       const cardId = state.g5.selectedCardId;
       if (!cardId) {
         announce('Önce bir cümle kartı seçiniz.', true);

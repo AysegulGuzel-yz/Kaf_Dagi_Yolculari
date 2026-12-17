@@ -2287,6 +2287,49 @@
       } catch (e) { }
     }
 
+    /* Sahne 4: Tur bitip pas geçilen harfe dönüldüğünde belirgin, sıcak geçiş tınısı */
+    function playWheelPassReturnChime() {
+      if (!state.a11y.voiceEnabled) return;
+      const ctx = getUiSfxCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + 0.01;
+        // Kısa çark dönüş rüzgârı
+        const nSrc = ctx.createBufferSource();
+        nSrc.buffer = createShortNoiseBuf(ctx, 0.24);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(520, now);
+        bp.frequency.exponentialRampToValueAtTime(1420, now + 0.16);
+        bp.Q.setValueAtTime(2.0, now);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, now);
+        ng.gain.linearRampToValueAtTime(0.065, now + 0.05);
+        ng.gain.exponentialRampToValueAtTime(0.0002, now + 0.22);
+        nSrc.connect(bp);
+        bp.connect(ng);
+        ng.connect(ctx.destination);
+        nSrc.start(now);
+        nSrc.stop(now + 0.23);
+
+        // İki notalı yükselen berrak tını (D5 -> A5)
+        [587.33, 880.0].forEach((freq, idx) => {
+          const t0 = now + 0.04 + idx * 0.11;
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t0);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(idx === 1 ? 0.095 : 0.075, t0 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0002, t0 + (idx === 1 ? 0.42 : 0.26));
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + (idx === 1 ? 0.44 : 0.28));
+        });
+      } catch (e) { }
+    }
+
     /* Sahne 5: Parşömen sandıklarına doğru kart düşünce mühür/sandık mandalı tıkı */
     function playChestLatchSealSound() {
       if (!state.a11y.voiceEnabled) return;
@@ -2882,6 +2925,8 @@
         state.g4 = fresh.g4;
         if (typeof g4JustSolvedNodeId !== 'undefined') g4JustSolvedNodeId = null;
         if (typeof g4PrevSolvedNodeId !== 'undefined') g4PrevSolvedNodeId = null;
+        if (typeof lastWheelFromIdx !== 'undefined') lastWheelFromIdx = -1;
+        if (typeof g4PassedReturnAnim !== 'undefined') g4PassedReturnAnim = false;
       } else if (viewId === 5) {
         state.g5 = fresh.g5;
         if (typeof resetG5StoryState === 'function') resetG5StoryState();

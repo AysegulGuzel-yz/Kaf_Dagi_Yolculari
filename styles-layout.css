@@ -1679,6 +1679,38 @@
       animation: s4DirectSparkRun 720ms ease-out both;
     }
 
+    /* Tur tamamlanıp pas geçilen harfe dönüldüğünde belirgin turkuaz-altın geçiş yayı */
+    .s4-return-arc-glow {
+      stroke: rgba(46, 224, 210, 0.78);
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-dasharray: 34 120;
+      stroke-dashoffset: 34;
+      fill: none;
+      filter: drop-shadow(0 0 3.2px rgba(46, 224, 210, 0.95));
+      animation: s4ReturnArcSweep 980ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .s4-return-arc-core {
+      stroke: #FFF4C2;
+      stroke-width: 1.05;
+      stroke-linecap: round;
+      stroke-dasharray: 28 120;
+      stroke-dashoffset: 28;
+      fill: none;
+      animation: s4ReturnArcSweep 980ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .s4-return-target-flash {
+      fill: none;
+      stroke: #7CF5E8;
+      stroke-width: 1.1;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: s4ReturnTargetRing 920ms cubic-bezier(0.18, 0.85, 0.32, 1) 180ms both;
+    }
+
     @keyframes s4GoldenLinkFlow {
       from { stroke-dashoffset: 26; opacity: 0.45; }
       to { stroke-dashoffset: 0; opacity: 1; }
@@ -1690,8 +1722,23 @@
       100% { stroke-dashoffset: -76; opacity: 0; }
     }
 
+    @keyframes s4ReturnArcSweep {
+      0% { stroke-dashoffset: 34; opacity: 0; }
+      14% { opacity: 1; }
+      72% { opacity: 0.95; }
+      100% { stroke-dashoffset: -102; opacity: 0; }
+    }
+
+    @keyframes s4ReturnTargetRing {
+      0% { transform: scale(0.55); opacity: 0.98; stroke-width: 1.6; }
+      100% { transform: scale(2.55); opacity: 0; stroke-width: 0.25; }
+    }
+
     html[data-motion="reduced"] .s4-ring-seg.is-sparking,
-    html[data-motion="reduced"] .s4-ring-direct-spark {
+    html[data-motion="reduced"] .s4-ring-direct-spark,
+    html[data-motion="reduced"] .s4-return-arc-glow,
+    html[data-motion="reduced"] .s4-return-arc-core,
+    html[data-motion="reduced"] .s4-return-target-flash {
       animation: none;
       stroke-dasharray: none;
       stroke-dashoffset: 0;
@@ -1765,6 +1812,78 @@
       border-style: dashed;
     }
 
+    /* Pas geçilen harf yeniden aktif olduğunda güçlü turkuaz-altın vurgu ve dalga halkası */
+    .s4-wheel-node.is-passed.is-active {
+      background: radial-gradient(circle at 36% 28%, #1CA2B2 0%, #0E5D69 68%, #093B44 100%);
+      color: #FFF6D6;
+      border-color: #FFE79A;
+      border-style: solid;
+      border-width: 2.5px;
+      transform: translate(-50%, -50%) scale(1.18);
+      box-shadow:
+        0 0 0 4px rgba(52, 224, 212, 0.52),
+        0 0 0 7.5px rgba(247, 225, 168, 0.34),
+        0 0 24px rgba(24, 168, 178, 0.85);
+      z-index: 10;
+    }
+
+    .s4-wheel-node.is-passed.is-active.is-passed-return {
+      animation: s4PassedNodeReturn 960ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .s4-wheel-node.is-passed.is-active.is-passed-return::before,
+    .s4-wheel-node.is-passed.is-active.is-passed-return::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .s4-wheel-node.is-passed.is-active.is-passed-return::before {
+      border: 3px solid #6CF5E8;
+      box-shadow: 0 0 14px rgba(72, 240, 226, 0.9);
+      animation: s4PassedBeaconRing 1080ms cubic-bezier(0.16, 0.84, 0.32, 1) 0ms 2 both;
+    }
+
+    .s4-wheel-node.is-passed.is-active.is-passed-return::after {
+      border: 2.5px solid #FFE89A;
+      box-shadow: 0 0 12px rgba(255, 228, 138, 0.85);
+      animation: s4PassedBeaconRing 1080ms cubic-bezier(0.16, 0.84, 0.32, 1) 240ms 2 both;
+    }
+
+    @keyframes s4PassedNodeReturn {
+      0% {
+        transform: translate(-50%, -50%) scale(0.86);
+        box-shadow: 0 0 0 0 rgba(72, 240, 226, 0.95), 0 0 32px rgba(255, 232, 150, 0.95);
+      }
+      38% {
+        transform: translate(-50%, -50%) scale(1.34);
+        box-shadow: 0 0 0 8px rgba(72, 240, 226, 0.65), 0 0 34px rgba(255, 232, 150, 0.95);
+      }
+      68% {
+        transform: translate(-50%, -50%) scale(1.11);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.18);
+        box-shadow:
+          0 0 0 4px rgba(52, 224, 212, 0.52),
+          0 0 0 7.5px rgba(247, 225, 168, 0.34),
+          0 0 24px rgba(24, 168, 178, 0.85);
+      }
+    }
+
+    @keyframes s4PassedBeaconRing {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.95;
+      }
+      100% {
+        transform: scale(2.15);
+        opacity: 0;
+      }
+    }
+
     .s4-wheel-node.is-just-resolved {
       animation: s4NodePop 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -1815,6 +1934,39 @@
       letter-spacing: 0.03em;
       line-height: 1.2;
       flex-shrink: 0;
+    }
+
+    .s4-center-plaque.is-passed-return {
+      animation: s4PlaqueReturnFlash 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes s4PlaqueReturnFlash {
+      0% {
+        transform: scale(0.95);
+        filter: drop-shadow(0 0 0 rgba(46, 214, 204, 0));
+      }
+      40% {
+        transform: scale(1.04);
+        filter: drop-shadow(0 0 14px rgba(46, 214, 204, 0.65));
+      }
+      100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 0 rgba(46, 214, 204, 0));
+      }
+    }
+
+    .s4-center-badge.is-passed-return {
+      background: linear-gradient(135deg, #0F6774 0%, #178696 100%);
+      color: #FFF7D8;
+      border-color: #7CF5E8;
+      box-shadow: 0 0 12px rgba(46, 214, 204, 0.48);
+    }
+
+    html[data-motion="reduced"] .s4-wheel-node.is-passed.is-active.is-passed-return,
+    html[data-motion="reduced"] .s4-wheel-node.is-passed.is-active.is-passed-return::before,
+    html[data-motion="reduced"] .s4-wheel-node.is-passed.is-active.is-passed-return::after,
+    html[data-motion="reduced"] .s4-center-plaque.is-passed-return {
+      animation: none !important;
     }
 
     .s4-center-def {
