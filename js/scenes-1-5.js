@@ -403,7 +403,7 @@
                 <div class="intro-cover-divider">
                   <svg width="14" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true" focusable="false"><polygon points="9 1 13 5 9 9 5 5 9 1" stroke="currentColor" stroke-width="1.3" fill="rgba(247,225,168,0.35)"/></svg>
                 </div>
-                <p class="intro-cover-hook">Sözler dünyadan siliniyor.<br>Tepegöz’ü kılıçla değil, sözle alt edebilir misin?</p>
+                <p class="intro-cover-hook">Sözler dünyadan siliniyor.<br>Tepegöz’ün mağarasını sözün inceliğiyle aşabilir misin?</p>
                 <span class="intro-cover-start-btn">
                   <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
                   <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
@@ -937,7 +937,7 @@
             <img id="scene3-frame-2" class="intro-frame intro-frame-2" src="${imgSrc('images/tepegozuyku.png')}" data-orig-src="images/tepegozuyku.png" alt="" aria-hidden="true" role="presentation">
             <div id="s3-chapter-banner" class="s3-chapter-banner" aria-hidden="true" role="presentation">
               <div class="s3-chapter-kicker">BÖLÜM 1 · TEPEGÖZ’ÜN MAĞARASI</div>
-              <div class="s3-chapter-sub">Kılıç işlemez · Tek silahın: Söz</div>
+              <div class="s3-chapter-sub">Burada güç değil · Sözün inceliği yol açar</div>
             </div>
             <div class="scene-hero-scrim" aria-hidden="true" role="presentation" style="z-index:4;"></div>
             ${renderSceneReplayBtnHtml(3)}
