@@ -1700,7 +1700,7 @@
 
     function renderView9(stage) {
       const wc = countWords(state.g9.text);
-      const enoughWords = wc >= 8;
+      const enoughWords = wc >= 3;
       const canFinish = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
 
       stage.innerHTML = `
@@ -1765,7 +1765,7 @@
 
             <div class="s9-right-editor">
               <div class="s9-editor-top-bar">
-                <span id="g9-word-count" class="s9-word-pill">Sözcük sayısı: ${wc} (en az 8 sözcük)</span>
+                <span id="g9-word-count" class="s9-word-pill">Sözcük sayısı: ${wc} (en az 3 sözcük)</span>
               </div>
               <label for="g9-textarea" class="sr-only">Tepegöz’ün mağarasını tek bir imgeyle anlatınız.</label>
               <textarea id="g9-textarea" class="s9-textarea" placeholder="Mağaranın karanlığını, taşlarını ya da sesini özgün bir imgeyle anlatınız..." oninput="handleG9Input(this.value)">${escapeHtml(state.g9.text)}</textarea>
@@ -1791,7 +1791,7 @@
       if (canFinish) {
         announce('Cümlenizi gözden geçirdiniz. Defter sayfanızı görmek için Defter sayfasını gör düğmesine basabilirsiniz.', false);
       } else {
-        setDockFeedback('Yolculuk Defteri', 'En az 8 sözcüklük cümlenizi yazıp “Kontrol listesi” penceresini inceleyiniz.', 'neutral');
+        setDockFeedback('Yolculuk Defteri', 'En az 3 sözcüklük cümlenizi yazıp “Kontrol listesi” penceresini inceleyiniz.', 'neutral');
       }
       if (lastAutoSpokenView !== 9) {
         lastAutoSpokenView = 9;
@@ -1805,13 +1805,13 @@
       userActivatedAudio = true;
       state.g9.text = val;
       const wc = countWords(val);
-      const enough = wc >= 8;
-      if (g9PrevWordCount < 8 && wc >= 8) {
+      const enough = wc >= 3;
+      if (g9PrevWordCount < 3 && wc >= 3) {
         if (typeof playQuillSealSound === 'function') playQuillSealSound();
       }
       g9PrevWordCount = wc;
       const wcEl = document.getElementById('g9-word-count');
-      if (wcEl) wcEl.textContent = `Sözcük sayısı: ${wc} (en az 8 sözcük)`;
+      if (wcEl) wcEl.textContent = `Sözcük sayısı: ${wc} (en az 3 sözcük)`;
       const btnChk = document.getElementById('btn-g9-checklist');
       const btnCont = document.getElementById('btn-g9-continue');
       if (btnChk) {
@@ -1837,7 +1837,7 @@
     }
 
     function openG9Checklist() {
-      if (countWords(state.g9.text) < 8) return;
+      if (countWords(state.g9.text) < 3) return;
       const html = renderModalParchmentBox(`
         <p class="g5-modal-lead">Yazdığınız cümleyi aşağıdaki ölçütlere göre gözden geçiriniz. İşaretlemeler puanlanmaz.</p>
         ${G9_CHECKLIST.map((item, idx) => `
