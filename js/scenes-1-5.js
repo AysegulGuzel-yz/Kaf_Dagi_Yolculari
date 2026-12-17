@@ -55,9 +55,14 @@
 
     function showIntroSpeechBubble(role, text) {
       const bubble = document.getElementById('intro-speech-bubble');
+      const stageWrap = document.getElementById('intro-bubble-stage');
       const speakerEl = document.getElementById('intro-bubble-speaker');
       const textEl = document.getElementById('intro-bubble-text');
       if (!bubble || !speakerEl || !textEl) return;
+      if (stageWrap) {
+        // Seslendirme aktifken (Dede Korkut / Bengü / Ayaz zaten konuşurken) ekran okuyucu balonu tekrar okumasın
+        stageWrap.setAttribute('aria-hidden', state.a11y.voiceEnabled ? 'true' : 'false');
+      }
       bubble.setAttribute('data-speaker', role || 'dede');
       speakerEl.textContent = roleDisplayName(role || 'dede');
       textEl.textContent = text;
@@ -226,6 +231,7 @@
           vid.hidden = true;
           if (showcase) showcase.classList.remove('is-video-playing');
           if (hero) hero.classList.remove('is-video-playing');
+          if (typeof setVideoUnderlyingA11yLocked === 'function') setVideoUnderlyingA11yLocked(1, false);
           scheduleResponsiveSync();
           beginIntroImagesAndSpeech(alsoSpeak);
         };
@@ -325,6 +331,7 @@
         };
 
         introVideoPlaying = true;
+        if (typeof setVideoUnderlyingA11yLocked === 'function') setVideoUnderlyingA11yLocked(1, true);
         if (typeof stopIntroKopuzBgm === 'function') stopIntroKopuzBgm(true);
         vid.hidden = false;
         vid.classList.remove('is-finished');
@@ -371,6 +378,7 @@
 
       if (showcase) showcase.classList.remove('is-video-playing');
       if (hero) hero.classList.remove('is-video-playing');
+      if (typeof setVideoUnderlyingA11yLocked === 'function') setVideoUnderlyingA11yLocked(1, false);
       beginIntroImagesAndSpeech(alsoSpeak);
     }
 
@@ -415,11 +423,10 @@
               </div>
             </button>
             <button type="button" id="intro-video-skip-btn" class="video-skip-btn" aria-label="Açılış videosunu geç" hidden>Geç ›</button>
-            <div class="intro-bubble-stage" aria-live="polite">
-              <div id="intro-speech-bubble" class="intro-speech-bubble" data-speaker="dede" role="button" tabindex="0"
+            <div id="intro-bubble-stage" class="intro-bubble-stage" aria-hidden="${state.a11y.voiceEnabled ? 'true' : 'false'}">
+              <div id="intro-speech-bubble" class="intro-speech-bubble" data-speaker="dede" tabindex="-1"
                 title="Sonraki repliğe geçmek için tıklayın"
-                onclick="event.stopPropagation(); advanceActiveDialogueLine();"
-                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();advanceActiveDialogueLine();}" hidden>
+                onclick="event.stopPropagation(); advanceActiveDialogueLine();" hidden>
                 <img class="intro-bubble-bg is-dede" src="${imgSrc('images/dedekorkut.png')}" data-orig-src="images/dedekorkut.png" alt="" aria-hidden="true" role="presentation">
                 <img class="intro-bubble-bg is-tail-right" src="${imgSrc('images/konusma1.png')}" data-orig-src="images/konusma1.png" alt="" aria-hidden="true" role="presentation">
                 <img class="intro-bubble-bg is-tail-left" src="${imgSrc('images/konusma2.png')}" data-orig-src="images/konusma2.png" alt="" aria-hidden="true" role="presentation">
@@ -474,6 +481,7 @@
       const beginScene2NormalFlow = () => {
         scene2VideoPlaying = false;
         scene2VideoAwaitingStart = false;
+        if (typeof setVideoUnderlyingA11yLocked === 'function') setVideoUnderlyingA11yLocked(2, false);
         if (playOverlay) playOverlay.hidden = true;
         if (showcase) showcase.classList.remove('is-video-playing');
         if (hero) {
@@ -618,6 +626,7 @@
         };
 
         scene2VideoPlaying = true;
+        if (typeof setVideoUnderlyingA11yLocked === 'function') setVideoUnderlyingA11yLocked(2, true);
         if (typeof stopIntroKopuzBgm === 'function') stopIntroKopuzBgm(true);
         vid.hidden = false;
         vid.classList.remove('is-finished');
@@ -777,10 +786,16 @@
       if (chosenBadge) chosenBadge.hidden = false;
       if (otherBadge) otherBadge.hidden = true;
       if (chosenBtn) {
-        chosenBtn.disabled = true;
-        chosenBtn.innerHTML = `<span>${charId === 'bengu' ? 'Bengü' : 'Ayaz'} seçildi ✓</span>`;
+        const chosenName = charId === 'bengu' ? 'Bengü' : 'Ayaz';
+        chosenBtn.classList.add('is-chosen-locked');
+        chosenBtn.setAttribute('aria-label', `${chosenName} seçildi`);
+        chosenBtn.innerHTML = `<span>${chosenName} seçildi ✓</span>`;
       }
-      if (otherBtn) otherBtn.disabled = true;
+      if (otherBtn) {
+        otherBtn.classList.add('is-chosen-locked');
+        otherBtn.setAttribute('aria-hidden', 'true');
+        otherBtn.tabIndex = -1;
+      }
 
       playCharacterSelectChime();
       announce(`${charId === 'bengu' ? 'Bengü' : 'Ayaz'} seçildi. Yolculuk başlıyor.`);
@@ -1072,25 +1087,7 @@
         <circle cx="${toCoord.x}" cy="${toCoord.y}" r="3.4" class="s4-return-target-flash" />
       ` : '';
 
-      stage.innerHTML = `
-        <h1 id="scene-heading" class="sr-only" tabindex="-1">Söz Çemberi: Tanıma uygun kavramı bulunuz (${resolvedCount} / ${total})</h1>
-        ${renderForgeMeterHtml()}
-
-        <section class="scene-showcase" aria-label="Söz Çemberi sahnesi">
-          <figure class="scene-hero s4-board-hero" role="presentation" style="border-bottom:none;">
-            <img class="s4-board-img" src="${imgSrc('images/sahne04_soz_cemberi.jpg')}" data-orig-src="images/sahne04_soz_cemberi.jpg" alt="" aria-hidden="true" role="presentation">
-            <p class="sr-only">Söz Çemberi: ${total} harften ${resolvedCount} tanesi tamamlandı.${activeItem ? ` Sıradaki harf: ${activeItem.letter}.` : ' Tüm harfler tamamlandı.'}</p>
-
-            <svg class="s4-ring-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" role="presentation" focusable="false">
-              ${ringSegmentsHtml}
-              ${directSparkHtml}
-              ${passedReturnArcHtml}
-            </svg>
-
-            ${nodesHtml}
-
-            <div class="s4-center-plaque ${showPassedReturnFx ? 'is-passed-return' : ''} ${!activeItem ? 'is-done-celebrate' : ''}">
-              ${activeItem ? `
+      const centerPlaqueHtml = activeItem ? `
                 <span class="s4-center-badge ${isActivePassed ? 'is-passed-return' : ''}">${isActivePassed ? `Pas Geçilen · Harf: ${activeItem.letter}` : `Harf: ${activeItem.letter}`} · ${resolvedCount} / ${total}</span>
                 <p class="s4-center-def" id="wheel-def-text">${escapeHtml(activeItem.def)}</p>
               ` : `
@@ -1104,11 +1101,10 @@
                 <span class="s4-center-badge is-done-badge">Çember Mühürlendi · ${total} / ${total}</span>
                 <p class="s4-done-headline">Sözün Gücü Uyandı!</p>
                 <p class="s4-center-done-note">Ocakta ilk kıvılcım tutuştu;<br><span class="s4-done-accent">Tepegöz’ün sırrına bir adım kaldı!</span></p>
-              `}
-            </div>
+              `;
 
-            ${state.g4.lastFeedback && state.g4.lastFeedback.type !== 'success' ? `
-              <div class="s4-feedback-pill ${state.g4.lastFeedback.type === 'reveal' ? 'is-reveal' : 'is-hint'}" role="status">
+      const feedbackPillHtml = (state.g4.lastFeedback && state.g4.lastFeedback.type !== 'success') ? `
+              <div class="s4-feedback-pill ${state.g4.lastFeedback.type === 'reveal' ? 'is-reveal' : 'is-hint'}">
                 <span class="s4-feedback-text">
                   ${state.g4.lastFeedback.title ? `<strong>${escapeHtml(state.g4.lastFeedback.title)}</strong>` : ''}${state.g4.lastFeedback.text ? ` ${escapeHtml(state.g4.lastFeedback.text)}` : ''}
                 </span>
@@ -1116,7 +1112,79 @@
                   <button type="button" class="s4-easy-inline-btn" onclick="toggleWheelEasyMode()">Seçeneklerle dene</button>
                 ` : ''}
               </div>
-            ` : ''}
+            ` : '';
+
+      const existingInput = document.getElementById('wheel-answer-input');
+      const canPatchInPlace = Boolean(
+        existingInput &&
+        !state.g4.done &&
+        !state.g4.easyMode &&
+        activeItem &&
+        document.getElementById('s4-nodes-host') &&
+        document.getElementById('s4-center-plaque')
+      );
+
+      if (canPatchInPlace) {
+        const headingEl = document.getElementById('scene-heading');
+        if (headingEl) headingEl.textContent = `Söz Çemberi: Tanıma uygun kavramı bulunuz (${resolvedCount} / ${total})`;
+        const forgeHost = document.getElementById('s4-forge-host');
+        if (forgeHost) forgeHost.innerHTML = renderForgeMeterHtml();
+        const srSum = document.getElementById('s4-sr-summary');
+        if (srSum) srSum.textContent = `Söz Çemberi: ${total} harften ${resolvedCount} tanesi tamamlandı. Sıradaki harf: ${activeItem.letter}.`;
+        const ringSvg = document.getElementById('s4-ring-svg');
+        if (ringSvg) ringSvg.innerHTML = `${ringSegmentsHtml}${directSparkHtml}${passedReturnArcHtml}`;
+        const nodesHost = document.getElementById('s4-nodes-host');
+        if (nodesHost) nodesHost.innerHTML = nodesHtml;
+        const plaqueEl = document.getElementById('s4-center-plaque');
+        if (plaqueEl) {
+          plaqueEl.className = `s4-center-plaque ${showPassedReturnFx ? 'is-passed-return' : ''}`;
+          plaqueEl.innerHTML = centerPlaqueHtml;
+        }
+        const fbHost = document.getElementById('s4-feedback-host');
+        if (fbHost) fbHost.innerHTML = feedbackPillHtml;
+        const lblEl = document.getElementById('wheel-answer-label');
+        if (lblEl) lblEl.textContent = `${activeItem.letter} harfiyle başlayan kavramı yazınız`;
+        const pasBtn = document.getElementById('btn-wheel-pas');
+        if (pasBtn) pasBtn.hidden = state.g4.queue.length <= 1;
+
+        existingInput.value = '';
+        existingInput.readOnly = false;
+        existingInput.disabled = false;
+        existingInput.placeholder = `${activeItem.letter} harfiyle başlayan kavram...`;
+        existingInput.setAttribute('aria-label', `${activeItem.letter} harfiyle başlayan kavramı yazınız. ${activeItem.def}`);
+
+        lastResolvedWheelId = null;
+        lastWheelFromIdx = -1;
+        g4PassedReturnAnim = false;
+        startG4FireAndBreathAmbience();
+        if (!isNavigatingView) {
+          try { existingInput.focus({ preventScroll: true }); } catch (e) { try { existingInput.focus(); } catch (e2) { } }
+        }
+        return;
+      }
+
+      stage.innerHTML = `
+        <h1 id="scene-heading" class="sr-only" tabindex="-1">Söz Çemberi: Tanıma uygun kavramı bulunuz (${resolvedCount} / ${total})</h1>
+        <div id="s4-forge-host">${renderForgeMeterHtml()}</div>
+
+        <section class="scene-showcase" aria-label="Söz Çemberi sahnesi">
+          <figure class="scene-hero s4-board-hero" role="presentation" style="border-bottom:none;">
+            <img class="s4-board-img" src="${imgSrc('images/sahne04_soz_cemberi.jpg')}" data-orig-src="images/sahne04_soz_cemberi.jpg" alt="" aria-hidden="true" role="presentation">
+            <p id="s4-sr-summary" class="sr-only">Söz Çemberi: ${total} harften ${resolvedCount} tanesi tamamlandı.${activeItem ? ` Sıradaki harf: ${activeItem.letter}.` : ' Tüm harfler tamamlandı.'}</p>
+
+            <svg id="s4-ring-svg" class="s4-ring-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" role="presentation" focusable="false">
+              ${ringSegmentsHtml}
+              ${directSparkHtml}
+              ${passedReturnArcHtml}
+            </svg>
+
+            <div id="s4-nodes-host" style="position:absolute; inset:0; pointer-events:none; z-index:6;" aria-hidden="true">${nodesHtml}</div>
+
+            <div id="s4-center-plaque" class="s4-center-plaque ${showPassedReturnFx ? 'is-passed-return' : ''} ${!activeItem ? 'is-done-celebrate' : ''}">
+              ${centerPlaqueHtml}
+            </div>
+
+            <div id="s4-feedback-host">${feedbackPillHtml}</div>
 
             <div class="s4-control-bar">
               ${activeItem ? `
@@ -1129,7 +1197,7 @@
                         </button>
                       `).join('')}
                     </div>
-                    <button type="button" class="plaque-action-btn is-s4-pas" onclick="passWheelLetter()" ${state.g4.queue.length <= 1 ? 'disabled aria-disabled="true"' : ''}>
+                    <button type="button" class="plaque-action-btn is-s4-pas" onclick="passWheelLetter()" ${state.g4.queue.length <= 1 ? 'hidden' : ''}>
                       <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
                       <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
                       <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
@@ -1137,25 +1205,26 @@
                     </button>
                   </div>
                 ` : `
-                  <div class="s4-input-row" role="group" aria-label="Kavram cevabı girişi">
-                    <label for="wheel-answer-input" class="sr-only">${activeItem.letter} harfiyle başlayan kavramı yazınız</label>
+                  <form class="s4-input-row" onsubmit="return handleWheelFormSubmit(event)" aria-label="Kavram cevabı girişi">
+                    <label id="wheel-answer-label" for="wheel-answer-input" class="sr-only">${activeItem.letter} harfiyle başlayan kavramı yazınız</label>
                     <input type="text" id="wheel-answer-input" class="s4-answer-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"
+                      aria-label="${activeItem.letter} harfiyle başlayan kavramı yazınız. ${escapeHtml(activeItem.def)}"
                       aria-describedby="wheel-def-text"
                       placeholder="${activeItem.letter} harfiyle başlayan kavram..."
                       onkeydown="handleWheelInputKeydown(event)">
-                    <button type="button" id="btn-wheel-submit" class="plaque-action-btn is-s4-sm" onclick="submitWheelInput()">
+                    <button type="submit" id="btn-wheel-submit" class="plaque-action-btn is-s4-sm">
                       <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
                       <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
                       <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
                       <span class="plaque-btn-label">Cevapla</span>
                     </button>
-                    <button type="button" class="plaque-action-btn is-s4-pas" onclick="passWheelLetter()" ${state.g4.queue.length <= 1 ? 'disabled aria-disabled="true"' : ''}>
+                    <button type="button" id="btn-wheel-pas" class="plaque-action-btn is-s4-pas" onclick="passWheelLetter()" ${state.g4.queue.length <= 1 ? 'hidden' : ''}>
                       <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
                       <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
                       <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
                       <span class="plaque-btn-label">Pas</span>
                     </button>
-                  </div>
+                  </form>
                 `}
               ` : `
                 <button type="button" class="plaque-action-btn is-s4-next" onclick="goToView(5)">
@@ -1673,10 +1742,16 @@
       if (state.g5.selectedCardId) {
         const card = getG5Data().cards.find(c => c.id === cardId);
         announce(`“${card.text}” seçildi. Şimdi Açık ileti (1) veya Örtük ileti (2) kutusunu seçiniz.`, false);
-        if (lastInputModality === 'keyboard') focusSafe('#bucket-acik');
+        const firstBucket = document.getElementById('bucket-acik');
+        if (firstBucket && typeof firstBucket.focus === 'function') {
+          try { firstBucket.focus({ preventScroll: true }); } catch (e) { firstBucket.focus(); }
+        }
       } else {
         announce('Kart seçimi iptal edildi.', false);
-        if (lastInputModality === 'keyboard') focusSafe(`.duo-tile[data-card-id="${cardId}"]:not(.is-used)`);
+        const backCard = document.querySelector(`.s5-card-item[data-card-id="${cardId}"], .duo-tile[data-card-id="${cardId}"]:not(.is-used)`);
+        if (backCard && typeof backCard.focus === 'function') {
+          try { backCard.focus({ preventScroll: true }); } catch (e) { backCard.focus(); }
+        }
       }
     }
 

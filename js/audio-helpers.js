@@ -771,6 +771,60 @@
       }, delayMs);
     }
 
+    function setVideoUnderlyingA11yLocked(viewId, isLocked) {
+      const selectorsByView = {
+        1: ['#btn-start-journey', '#main-stage[data-view="1"] .scene-replay-btn'],
+        2: ['#char-btn-bengu', '#char-btn-ayaz', '#main-stage[data-view="2"] .scene-replay-btn'],
+        7: ['#main-stage[data-view="7"] .scene-hero-overlay', '#main-stage[data-view="7"] .scene-replay-btn']
+      };
+      const sels = selectorsByView[viewId] || [];
+      sels.forEach(sel => {
+        document.querySelectorAll(sel).forEach(el => {
+          el.inert = Boolean(isLocked);
+          if (isLocked) {
+            el.setAttribute('aria-hidden', 'true');
+            if (el.tagName === 'BUTTON') el.tabIndex = -1;
+            if (document.activeElement && (document.activeElement === el || el.contains(document.activeElement))) {
+              try { document.activeElement.blur(); } catch (e) { }
+            }
+          } else {
+            el.removeAttribute('aria-hidden');
+            if (el.tagName === 'BUTTON') el.removeAttribute('tabindex');
+          }
+        });
+      });
+      // Video sırasında Geri yan düğmesi de altta kalıyorsa erişilebilirliğini geçici kapat
+      if (viewId === 2 || viewId === 7) {
+        const prevBtn = document.getElementById('btn-prev');
+        if (prevBtn) {
+          prevBtn.inert = Boolean(isLocked);
+          if (isLocked) {
+            prevBtn.setAttribute('aria-hidden', 'true');
+            prevBtn.tabIndex = -1;
+          } else {
+            prevBtn.removeAttribute('aria-hidden');
+            prevBtn.removeAttribute('tabindex');
+          }
+        }
+      }
+    }
+
+    function setJourneyTransitionA11yLock(isLocked) {
+      ['eba-header', 'main-stage', 'btn-prev', 'btn-next'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.inert = Boolean(isLocked);
+        if (isLocked) {
+          el.setAttribute('aria-hidden', 'true');
+        } else {
+          el.removeAttribute('aria-hidden');
+        }
+      });
+      if (isLocked && document.activeElement && document.activeElement !== document.body) {
+        try { document.activeElement.blur(); } catch (e) { }
+      }
+    }
+
     function clearIntroTimers() {
       if (introSequenceTimer) { clearTimeout(introSequenceTimer); introSequenceTimer = null; }
       if (introFlickerTimer) { clearTimeout(introFlickerTimer); introFlickerTimer = null; }
@@ -832,6 +886,10 @@
         jtOverlay.classList.remove('is-active', 'is-leaving');
         jtOverlay.hidden = true;
       }
+      setJourneyTransitionA11yLock(false);
+      setVideoUnderlyingA11yLocked(1, false);
+      setVideoUnderlyingA11yLocked(2, false);
+      setVideoUnderlyingA11yLocked(7, false);
       stopCaveSheepAmbience();
       if (typeof stopG4FireAndBreathAmbience === 'function') stopG4FireAndBreathAmbience();
       if (typeof stopDawnAmbience === 'function') stopDawnAmbience();
@@ -3356,13 +3414,12 @@
       const nextBtn = document.getElementById('btn-next');
       if (prevBtn) {
         prevBtn.hidden = state.currentView <= 1;
-        prevBtn.disabled = state.currentView <= 1;
+        prevBtn.removeAttribute('disabled');
       }
       const hideNextOnView = true;
-      const canNext = !hideNextOnView && state.currentView < 11 && (state.teacherUnlockAll || isViewCompleted(state.currentView));
       if (nextBtn) {
         nextBtn.hidden = hideNextOnView;
-        nextBtn.disabled = !canNext;
+        nextBtn.removeAttribute('disabled');
       }
       renderDrawerNav();
       updateAudioToggleButton();
@@ -3682,6 +3739,7 @@
         overlay.classList.remove('is-active', 'is-leaving');
         overlay.hidden = true;
       }
+      setJourneyTransitionA11yLock(false);
       if (cb) cb(true);
     }
 
@@ -3708,7 +3766,11 @@
       const viewObj = VIEWS[id - 1];
       if (viewObj) {
         document.title = `${viewObj.label} · Kaf Dağı Yolcuları`;
-        announce(`${viewObj.label} sahnesine geçildi. ${headingTxt}`, false);
+        // Seslendirmeli sahnelerde karakterler zaten konuşurken ekran okuyucuya ikinci kez sahne metni okutma
+        const hasVoiceScene = [1, 2, 3, 5, 6, 7, 8, 9, 10].includes(id);
+        if (!state.a11y.voiceEnabled || !hasVoiceScene) {
+          announce(`${viewObj.label} sahnesine geçildi. ${headingTxt}`, false);
+        }
       }
       focusSafe('#scene-heading', '#main-stage');
     }
@@ -3745,6 +3807,7 @@
             heroAyaz.classList.toggle('is-lead', state.character === 'ayaz');
           }
           overlay.hidden = false;
+          setJourneyTransitionA11yLock(true);
           hydrateEmbeddedImages(overlay);
           overlay.classList.remove('is-active', 'is-leaving');
           void overlay.offsetWidth;
@@ -3755,6 +3818,7 @@
           const switchNow = (instantSkip) => {
             if (!switched) {
               switched = true;
+              setJourneyTransitionA11yLock(false);
               performGoToViewImmediate(3, !instantSkip);
             }
           };

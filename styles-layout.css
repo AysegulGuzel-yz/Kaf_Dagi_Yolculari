@@ -2320,6 +2320,7 @@
     }
 
     .s4-input-row {
+      margin: 0;
       width: 100%;
       display: flex;
       align-items: center;
@@ -2508,24 +2509,24 @@
       transition: color 160ms ease;
     }
 
-    .plaque-action-btn:not(:disabled):hover,
-    .plaque-action-btn:not(:disabled):focus-visible {
+    .plaque-action-btn:not(:disabled):not(.is-locked):hover,
+    .plaque-action-btn:not(:disabled):not(.is-locked):focus-visible {
       color: #F7E1A8;
       transform: translateY(-2px);
       filter: drop-shadow(0 6px 14px rgba(10, 24, 18, 0.42));
     }
 
-    .plaque-action-btn:not(:disabled):hover .plaque-bg.is-sari,
-    .plaque-action-btn:not(:disabled):focus-visible .plaque-bg.is-sari {
+    .plaque-action-btn:not(:disabled):not(.is-locked):hover .plaque-bg.is-sari,
+    .plaque-action-btn:not(:disabled):not(.is-locked):focus-visible .plaque-bg.is-sari {
       opacity: 0;
     }
 
-    .plaque-action-btn:not(:disabled):hover .plaque-bg.is-yesil,
-    .plaque-action-btn:not(:disabled):focus-visible .plaque-bg.is-yesil {
+    .plaque-action-btn:not(:disabled):not(.is-locked):hover .plaque-bg.is-yesil,
+    .plaque-action-btn:not(:disabled):not(.is-locked):focus-visible .plaque-bg.is-yesil {
       opacity: 1;
     }
 
-    .plaque-action-btn:not(:disabled):active {
+    .plaque-action-btn:not(:disabled):not(.is-locked):active {
       transform: translateY(0) scale(0.985);
     }
 
@@ -2535,23 +2536,32 @@
       border-radius: 999px;
     }
 
-    .plaque-action-btn:disabled {
+    .plaque-action-btn:disabled,
+    .plaque-action-btn.is-locked {
       cursor: not-allowed;
       color: #2B2E2D;
       opacity: 0.96;
       filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
     }
 
-    .plaque-action-btn:disabled .plaque-bg.is-gri {
+    .plaque-action-btn:disabled .plaque-bg.is-gri,
+    .plaque-action-btn.is-locked .plaque-bg.is-gri {
       opacity: 1;
     }
 
-    .plaque-action-btn:disabled .plaque-bg.is-sari {
+    .plaque-action-btn:disabled .plaque-bg.is-sari,
+    .plaque-action-btn.is-locked .plaque-bg.is-sari {
       opacity: 0;
     }
 
-    .plaque-action-btn:disabled .plaque-bg.is-yesil {
+    .plaque-action-btn:disabled .plaque-bg.is-yesil,
+    .plaque-action-btn.is-locked .plaque-bg.is-yesil {
       opacity: 0;
+    }
+
+    .scene2-char-trigger.is-chosen-locked {
+      pointer-events: none;
+      cursor: default;
     }
 
     .plaque-action-btn.is-s4-sm {

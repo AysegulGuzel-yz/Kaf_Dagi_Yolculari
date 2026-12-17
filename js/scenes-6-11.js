@@ -315,8 +315,8 @@
 
       focusSafe(
         stageNum === 1
-          ? (allMatched ? '#btn-g6-modal-to-2' : '#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])')
-          : (state.g6.mcqDone ? '#btn-g6-modal-next-scene' : '#g6-stage-modal-body .mcq-option:not(:disabled)'),
+          ? (allMatched ? '#btn-g6-modal-to-2' : '#g6-stage-modal-body .g6-tile-card:not(.is-used)')
+          : (state.g6.mcqDone ? '#btn-g6-modal-next-scene' : '#g6-stage-modal-body .mcq-option:not(.is-locked)'),
         '#g6-stage-modal-close'
       );
     }
@@ -399,16 +399,6 @@
         };
 
         bodyEl.innerHTML = `
-          <div class="g6-modal-verses-grid" role="group" aria-label="San’at şiirinden dizeler">
-            ${G6_VERSES.map((v, idx) => renderVerseCard(v, idx)).join('')}
-          </div>
-
-          ${g6ModalNotice ? `
-            <div class="inline-hint-box ${g6ModalNotice.type === 'reveal' ? 'is-reveal' : g6ModalNotice.type === 'success' ? 'is-success' : ''}" role="status">
-              <strong>${escapeHtml(g6ModalNotice.title)}:</strong> ${escapeHtml(g6ModalNotice.text)}
-            </div>
-          ` : ''}
-
           ${allMatched ? `
             <div class="g6-stage1-scroll-box is-details-scroll" role="note">
               <p class="g6-scroll-lead"><strong>İmgeler Çözüldü!</strong> Artık 2. Aşamaya geçebilirsiniz.</p>
@@ -430,7 +420,7 @@
                       draggable="${!used}"
                       aria-pressed="${sel}"
                       aria-label="${escapeHtml(txt)}${sel ? ' — Seçili. Şimdi eşleşen dize yuvasını seçiniz.' : ' — Seçmek için tıklayın veya Enter tuşuna basın.'}"
-                      ${used ? 'disabled tabindex="-1" aria-hidden="true"' : ''}
+                      ${used ? 'tabindex="-1" aria-hidden="true"' : ''}
                       ondragstart="this.classList.add('is-dragging'); handleG6DragStart(event, ${idx})"
                       ondragend="this.classList.remove('is-dragging');"
                       onclick="selectG6Tile(${idx})">
@@ -442,6 +432,16 @@
               </div>
             </div>
           `}
+
+          <div class="g6-modal-verses-grid" role="group" aria-label="San’at şiirinden dizeler">
+            ${G6_VERSES.map((v, idx) => renderVerseCard(v, idx)).join('')}
+          </div>
+
+          ${g6ModalNotice ? `
+            <div class="inline-hint-box ${g6ModalNotice.type === 'reveal' ? 'is-reveal' : g6ModalNotice.type === 'success' ? 'is-success' : ''}">
+              <strong>${escapeHtml(g6ModalNotice.title)}:</strong> ${escapeHtml(g6ModalNotice.text)}
+            </div>
+          ` : ''}
         `;
 
         footEl.innerHTML = `
@@ -466,8 +466,8 @@
           const isWrong = state.g6.mcqWrongKeys.includes(opt.key);
           const isCorrectHighlight = state.g6.mcqDone && opt.correct;
           return `
-                <button type="button" class="mcq-option ${isCorrectHighlight ? 'is-correct' : ''} ${isWrong ? 'is-wrong' : ''}"
-                  ${state.g6.mcqDone || isWrong ? 'disabled' : ''}
+                <button type="button" class="mcq-option ${isCorrectHighlight ? 'is-correct' : ''} ${isWrong ? 'is-wrong' : ''} ${state.g6.mcqDone || isWrong ? 'is-locked' : ''}"
+                  aria-label="${opt.key} seçeneği: ${escapeHtml(opt.text)}${isCorrectHighlight ? ' — Doğru cevap' : (isWrong ? ' — Yanlış seçenek' : '')}"
                   onclick="answerG6Mcq('${opt.key}')">
                   <span class="mcq-key">${opt.key}</span>
                   <span class="mcq-option-text">${escapeHtml(opt.text)}</span>
@@ -526,13 +526,15 @@
       }
       if (state.g6.selectedTile) {
         announce(`“${txt}” anlam kartı seçildi. Şimdi eşleşen dize yuvasını seçiniz.`, false);
-        if (lastInputModality === 'keyboard') {
-          focusSafe('#g6-stage-modal-body .drop-slot:not(.is-filled)', '.drop-slot:not(.is-filled)');
+        const firstSlot = document.querySelector('#g6-stage-modal-body .drop-slot:not(.is-filled), .drop-slot:not(.is-filled)');
+        if (firstSlot && typeof firstSlot.focus === 'function') {
+          try { firstSlot.focus({ preventScroll: true }); } catch (e) { firstSlot.focus(); }
         }
       } else {
         announce('Anlam kartı seçimi iptal edildi.', false);
-        if (lastInputModality === 'keyboard') {
-          focusSafe(`#g6-stage-modal-body .duo-tile[data-tile-idx="${idx}"]:not(.is-used)`);
+        const backTile = document.querySelector(`#g6-stage-modal-body .g6-tile-card[data-tile-idx="${idx}"]:not(.is-used), #g6-stage-modal-body .duo-tile[data-tile-idx="${idx}"]:not(.is-used)`);
+        if (backTile && typeof backTile.focus === 'function') {
+          try { backTile.focus({ preventScroll: true }); } catch (e) { backTile.focus(); }
         }
       }
     }
@@ -551,7 +553,10 @@
       const txt = state.g6.selectedTile;
       if (!txt) {
         announce('Önce aşağıdaki anlam kartlarından birini seçiniz.', true);
-        focusSafe('#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])');
+        const firstCard = document.querySelector('#g6-stage-modal-body .g6-tile-card:not(.is-used)');
+        if (firstCard && typeof firstCard.focus === 'function') {
+          try { firstCard.focus({ preventScroll: true }); } catch (e) { firstCard.focus(); }
+        }
         return;
       }
       const verse = G6_VERSES.find(v => v.id === verseId);
@@ -570,7 +575,10 @@
         renderView6(document.getElementById('main-stage'));
         triggerG6AmberGlowPulse(matchedNow);
         announce(`“${txt}” ögesi ${verse.verse} dizesine yerleştirildi. ${rem > 0 ? `Kalan ${rem} dize var.` : 'Tüm dizeler eşleşti! 2. Aşamaya geçebilirsiniz.'}`, false);
-        focusSafe(rem > 0 ? '#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])' : '#btn-g6-modal-to-2');
+        const nextFocus = document.querySelector(rem > 0 ? '#g6-stage-modal-body .g6-tile-card:not(.is-used)' : '#btn-g6-modal-to-2');
+        if (nextFocus && typeof nextFocus.focus === 'function') {
+          try { nextFocus.focus({ preventScroll: true }); } catch (e) { nextFocus.focus(); }
+        }
       } else {
         userActivatedAudio = true;
         if (typeof playWoodBounceSound === 'function') playWoodBounceSound();
@@ -583,7 +591,10 @@
           persistState();
           renderView6(document.getElementById('main-stage'));
           announce(`Yanlış eşleştirme. İpucu: ${G6_MATCH_HINT}`, true);
-          focusSafe('#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])');
+          const nextCard = document.querySelector('#g6-stage-modal-body .g6-tile-card:not(.is-used)');
+          if (nextCard && typeof nextCard.focus === 'function') {
+            try { nextCard.focus({ preventScroll: true }); } catch (e) { nextCard.focus(); }
+          }
         } else {
           state.g6.matched[verseId] = verse.answer;
           state.g6.selectedTile = null;
@@ -596,13 +607,16 @@
           unlockNextIfReady();
           renderView6(document.getElementById('main-stage'));
           announce(`${verse.verse} dizesi doğru anlamıyla eşleştirildi. ${rem > 0 ? `Kalan ${rem} dize var.` : 'Tüm dizeler eşleşti, 2. aşamaya geçebilirsiniz.'}`, true);
-          focusSafe(rem > 0 ? '#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])' : '#btn-g6-modal-to-2');
+          const nextFocus = document.querySelector(rem > 0 ? '#g6-stage-modal-body .g6-tile-card:not(.is-used)' : '#btn-g6-modal-to-2');
+          if (nextFocus && typeof nextFocus.focus === 'function') {
+            try { nextFocus.focus({ preventScroll: true }); } catch (e) { nextFocus.focus(); }
+          }
         }
       }
     }
 
     function answerG6Mcq(key) {
-      if (state.g6.mcqDone) return;
+      if (state.g6.mcqDone || state.g6.mcqWrongKeys.includes(key)) return;
       userActivatedAudio = true;
       const opt = G6_MCQ.options.find(o => o.key === key);
       if (!opt) return;
@@ -626,7 +640,7 @@
           persistState();
           renderView6(document.getElementById('main-stage'));
           announce(`İpucu: ${G6_MCQ.hint}`, true);
-          focusSafe('#g6-stage-modal-body .mcq-option:not(:disabled)');
+          focusSafe('#g6-stage-modal-body .mcq-option:not(.is-locked)');
         } else {
           state.g6.mcqDone = true;
           g6ModalNotice = { type: 'reveal', title: 'Doğru Seçenek: B', text: 'Doğru seçenek B olarak işaretlendi.' };
@@ -709,6 +723,7 @@
       const beginScene7NormalFlow = () => {
         scene7VideoPlaying = false;
         scene7VideoAwaitingStart = false;
+        if (typeof setVideoUnderlyingA11yLocked === 'function') setVideoUnderlyingA11yLocked(7, false);
         if (playOverlay) playOverlay.hidden = true;
         if (showcase) showcase.classList.remove('is-video-playing');
         if (hero) {
@@ -856,6 +871,7 @@
         };
 
         scene7VideoPlaying = true;
+        if (typeof setVideoUnderlyingA11yLocked === 'function') setVideoUnderlyingA11yLocked(7, true);
         if (typeof stopIntroKopuzBgm === 'function') stopIntroKopuzBgm(true);
         vid.hidden = false;
         vid.classList.remove('is-finished');
@@ -1474,10 +1490,16 @@
       if (state.g8.selectedCardId) {
         const card = G8_CARDS.find(c => c.id === cardId);
         announce(`“${card.text}” seçildi. Şimdi Edebî Dil Kapısı (1) veya Günlük Dil Kapısını (2) seçiniz.`, false);
-        if (lastInputModality === 'keyboard') focusSafe('#gate-edebi');
+        const firstGate = document.getElementById('gate-edebi');
+        if (firstGate && typeof firstGate.focus === 'function') {
+          try { firstGate.focus({ preventScroll: true }); } catch (e) { firstGate.focus(); }
+        }
       } else {
         announce('Kart seçimi iptal edildi.', false);
-        if (lastInputModality === 'keyboard') focusSafe(`.duo-tile[data-card-id="${cardId}"]:not(.is-used)`);
+        const backCard = document.querySelector(`.s8-card-item[data-card-id="${cardId}"], .duo-tile[data-card-id="${cardId}"]:not(.is-used)`);
+        if (backCard && typeof backCard.focus === 'function') {
+          try { backCard.focus({ preventScroll: true }); } catch (e) { backCard.focus(); }
+        }
       }
     }
 
@@ -1775,7 +1797,7 @@
               <div class="s9-btn-row-top">
                 ${renderPlaqueModalBtn(state.g9.sampleOpened ? 'Örnek cevap ✓' : 'Örnek cevap', 'openG9Sample()', 'is-s9-sm', 'btn-g9-sample', false)}
               </div>
-              ${renderPlaqueModalBtn('Defter sayfasını gör', 'goToView(10)', 'is-s9-primary', 'btn-g9-continue', !canFinish)}
+              ${renderPlaqueModalBtn('Defter sayfasını gör', 'openG9Continue()', 'is-s9-primary', 'btn-g9-continue', !canFinish)}
             </div>
 
             ${renderSceneReplayBtnHtml(9)}
@@ -1814,8 +1836,8 @@
       const btnCont = document.getElementById('btn-g9-continue');
       const doneNow = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
       if (btnCont) {
-        btnCont.disabled = !doneNow;
-        btnCont.setAttribute('aria-disabled', String(!doneNow));
+        btnCont.classList.toggle('is-locked', !doneNow);
+        btnCont.setAttribute('aria-label', doneNow ? 'Defter sayfasını gör' : 'Defter sayfasını gör — önce en az 3 sözcük yazınız');
       }
       const kSvg = document.getElementById('s9-kopuz-string-svg');
       if (kSvg) {
@@ -1828,6 +1850,16 @@
         }
       }
       unlockNextIfReady();
+    }
+
+    function openG9Continue() {
+      const doneNow = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
+      if (!doneNow) {
+        announce('Devam etmek için en az 3 sözcük yazınız.', true);
+        focusSafe('#g9-textarea');
+        return;
+      }
+      goToView(10);
     }
 
     function openG9Sample() {
@@ -2018,7 +2050,9 @@
       `;
 
       hideGameToast();
-      announce('Defter sayfanız hazır. Dilerseniz 2. soru setiyle tekrar oynayabilir ya da Devam et düğmesiyle tamamlayabilirsiniz.', false);
+      if (!state.a11y.voiceEnabled) {
+        announce('Defter sayfanız hazır. Dilerseniz 2. soru setiyle tekrar oynayabilir ya da Devam et düğmesiyle tamamlayabilirsiniz.', false);
+      }
       if (lastAutoSpokenView !== 10) {
         lastAutoSpokenView = 10;
         if (typeof playPageTurnSound === 'function') playPageTurnSound();

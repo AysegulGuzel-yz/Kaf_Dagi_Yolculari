@@ -373,7 +373,7 @@
           <button type="button" class="drawer-nav-btn drawer-scene-card ${accessible ? '' : 'is-locked'}"
             aria-label="${escapeHtml(label)}${!accessible ? ' — Kilitli, önce önceki bölümü tamamlayınız' : `${current ? ' (Geçerli sayfa)' : ''}${done ? ' — Tamamlandı' : ''}`}"
             ${current ? 'aria-current="page"' : ''}
-            ${accessible ? `onclick="closeDrawer(false); goToView(${id}, true);"` : 'disabled aria-disabled="true" title="Önce önceki bölümü tamamlayınız"'}>
+            ${accessible ? `onclick="closeDrawer(false); goToView(${id}, true);"` : `onclick="announce('Önce önceki bölümü tamamlayınız.', true);" title="Önce önceki bölümü tamamlayınız"`}>
             <span class="drawer-status-dot ${badgeCls}" aria-hidden="true">${badgeTxt}</span>
             <span class="drawer-relic-medallion" aria-hidden="true" role="presentation">
               ${relic.svg}
@@ -443,11 +443,11 @@
       `;
     }
 
-    function renderPlaqueModalBtn(label, onclickAttr, sizeClass = 'is-modal-secondary', idAttr = '', disabled = false) {
+    function renderPlaqueModalBtn(label, onclickAttr, sizeClass = 'is-modal-secondary', idAttr = '', locked = false) {
       const idPart = idAttr ? ` id="${idAttr}"` : '';
-      const disPart = disabled ? ' disabled aria-disabled="true"' : '';
+      const lockedCls = locked ? ' is-locked' : '';
       return `
-        <button type="button"${idPart} class="plaque-action-btn ${sizeClass}"${disPart} onclick="${onclickAttr}">
+        <button type="button"${idPart} class="plaque-action-btn ${sizeClass}${lockedCls}" onclick="${onclickAttr}">
           <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
           <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
           <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
@@ -746,7 +746,7 @@
           state.g6.selectedTile = null;
           if (g6ModalOpen) {
             renderG6StageModalContent(1);
-            focusSafe('#g6-stage-modal-body .duo-tile:not(.is-used):not([disabled])');
+            focusSafe('#g6-stage-modal-body .g6-tile-card:not(.is-used)');
           } else {
             renderView6(document.getElementById('main-stage'));
             focusSafe('.duo-tile:not(.is-used)');
@@ -798,9 +798,12 @@
         const delta = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
         const active = document.activeElement;
         if (active && active.classList && active.classList.contains('drop-bucket') && moveFocusInGroup('.drop-bucket', delta)) { e.preventDefault(); return; }
+        if (active && active.classList && active.classList.contains('s5-drop-box') && moveFocusInGroup('.s5-drop-box', delta)) { e.preventDefault(); return; }
+        if (active && active.classList && active.classList.contains('s8-gate-zone') && moveFocusInGroup('.s8-gate-zone', delta)) { e.preventDefault(); return; }
         if (active && active.classList && active.classList.contains('drop-slot') && moveFocusInGroup('.drop-slot:not(.is-filled)', delta)) { e.preventDefault(); return; }
         if (active && active.classList && active.classList.contains('duo-tile') && moveFocusInGroup('.duo-tile:not(.is-used)', delta)) { e.preventDefault(); return; }
-        if (active && active.classList && active.classList.contains('mcq-option') && moveFocusInGroup('.mcq-option:not(:disabled)', delta)) { e.preventDefault(); return; }
+        if (active && active.classList && active.classList.contains('g6-tile-card') && moveFocusInGroup('#g6-stage-modal-body .g6-tile-card:not(.is-used)', delta)) { e.preventDefault(); return; }
+        if (active && active.classList && active.classList.contains('mcq-option') && moveFocusInGroup('.mcq-option:not(:disabled):not(.is-locked)', delta)) { e.preventDefault(); return; }
         if (active && active.classList && active.classList.contains('easy-option-btn') && moveFocusInGroup('.easy-option-btn:not(:disabled)', delta)) { e.preventDefault(); return; }
       }
 
