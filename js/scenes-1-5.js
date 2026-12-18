@@ -832,7 +832,7 @@
       s3ChapterBannerTimer = setTimeout(() => {
         banner.classList.remove('is-showing');
         s3ChapterBannerTimer = null;
-      }, 4500);
+      }, 4800);
     }
 
     /* ---------- GÖRÜNÜM 3: LEVEL 1 TEPEGÖZ — MAĞARANIN ÖNÜ ---------- */

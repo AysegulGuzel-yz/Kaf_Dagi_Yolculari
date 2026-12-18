@@ -3183,11 +3183,7 @@
     }
 
     function isViewAccessible(id) {
-      if (id < 1 || id > 11) return false;
-      if (state.teacherUnlockAll) return true;
-      if (id <= state.maxUnlockedView) return true;
-      if (id > 1 && isViewCompleted(id - 1)) return true;
-      return false;
+      return id >= 1 && id <= 11;
     }
 
     function unlockNextIfReady() {
