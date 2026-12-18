@@ -2088,7 +2088,9 @@
     function renderView11(stage) {
       const allDone = isAllCompleted();
       const tasks = VIEWS.filter(v => v.trackable);
-      const firstPending = tasks.find(t => !isViewCompleted(t.id));
+      const pendingTasks = tasks.filter(t => !isViewCompleted(t.id));
+      const pendingCount = pendingTasks.length;
+      const firstPending = pendingTasks[0];
 
       if (allDone && !state.ebaCompletedSent) {
         state.ebaCompletedSent = true;
@@ -2099,7 +2101,7 @@
       }
 
       stage.innerHTML = `
-        <section class="scene-showcase congrats-panel s11-board-showcase ${allDone ? '' : 'is-incomplete'}" aria-label="Oyun Özeti ve çalışma durumu">
+        <section class="scene-showcase congrats-panel s11-board-showcase ${allDone ? '' : 'is-incomplete'}" aria-label="Oyun Özeti ve görev durumu">
           <div class="s11-board-canvas">
             <img class="s11-board-img" src="${imgSrc('images/sahne11_tebrikler.jpg')}" data-orig-src="images/sahne11_tebrikler.jpg" alt="" aria-hidden="true" role="presentation">
 
@@ -2164,7 +2166,7 @@
             </div>
 
             <div class="s11-tasks-zone">
-              <ul class="s11-completion-grid" aria-label="Çalışma aşamaları durumu">
+              <ul class="s11-completion-grid" aria-label="Oyun görevleri durumu">
                 ${tasks.map((t, idx) => {
         const done = isViewCompleted(t.id);
         return `
@@ -2193,9 +2195,9 @@
                   Sözün İnceliği temasındaki görevlerle Tepegöz engelini aştınız, Zümrüdüanka yavrusunun yarasını sardınız ve Dede Korkut’un kopuzuna ilk teli kazandırdınız.
                 </p>
               ` : `
-                <h2 class="s11-subtitle">Henüz tamamlamadığınız çalışmalar var.</h2>
+                <h2 class="s11-subtitle">Yolculuk Henüz Tamamlanmadı</h2>
                 <p class="s11-desc">
-                  Yukarıdaki ilgili başlığa tıklayarak eksik çalışmaya doğrudan ulaşabilirsiniz.
+                  Yukarıda “Bekliyor” yazan ${pendingCount === 1 ? 'sahneye' : 'sahnelere'} tıklayarak<br>maceraya kaldığınız yerden devam edebilirsiniz.
                 </p>
               `}
             </div>
@@ -2234,7 +2236,7 @@
           if (typeof playLevel1FinaleChordAndWings === 'function') playLevel1FinaleChordAndWings();
         }
       } else {
-        setDockFeedback('Eksik Çalışmalar Var', 'Henüz tamamlamadığınız çalışmalar var. Yukarıdaki başlığa tıklayarak ilgili sahneye geçebilirsiniz.', 'warning');
+        setDockFeedback('Yolculuk Devam Ediyor', `Yukarıda “Bekliyor” yazan ${pendingCount === 1 ? 'sahneye' : 'sahnelere'} tıklayarak maceraya kaldığınız yerden devam edebilirsiniz.`, 'warning');
         if (lastAutoSpokenView !== 11) {
           lastAutoSpokenView = 11;
         }

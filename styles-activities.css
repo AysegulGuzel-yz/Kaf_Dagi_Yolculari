@@ -5001,7 +5001,7 @@
 
     .s11-header-zone {
       position: absolute;
-      top: 8.6%;
+      top: 9.8%;
       left: 23.0%;
       right: 27.0%;
       z-index: 4;
@@ -5011,7 +5011,7 @@
     .s11-title {
       margin: 0;
       font-family: 'Times New Roman', Times, serif;
-      font-size: calc(1.56rem + 2px);
+      font-size: calc(1.56rem + 2px + 2pt);
       font-weight: 700;
       color: #000000;
       letter-spacing: 0.02em;
