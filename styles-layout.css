@@ -2268,7 +2268,9 @@
     }
 
     .s4-feedback-text {
-      display: inline;
+      display: block;
+      width: 100%;
+      text-align: center;
     }
 
     .s4-easy-inline-btn {
@@ -2437,6 +2439,27 @@
       color: #F7E1A8;
       border-color: #F7E1A8;
       transform: translateY(-1px);
+    }
+
+    .s4-easy-btn.is-wrong {
+      background: rgba(168, 72, 48, 0.22);
+      border-color: rgba(196, 102, 74, 0.72);
+      color: #6B2A1A;
+      text-decoration: line-through;
+      opacity: 0.76;
+      cursor: default;
+    }
+
+    .s4-easy-btn.is-wrong:hover {
+      background: rgba(168, 72, 48, 0.22);
+      border-color: rgba(196, 102, 74, 0.72);
+      color: #6B2A1A;
+      transform: none;
+    }
+
+    .s4-easy-x {
+      color: #9A2B18;
+      font-weight: 700;
     }
 
     .s4-bar-subhint {

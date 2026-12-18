@@ -1108,9 +1108,6 @@
                 <span class="s4-feedback-text">
                   ${state.g4.lastFeedback.title ? `<strong>${escapeHtml(state.g4.lastFeedback.title)}</strong>` : ''}${state.g4.lastFeedback.text ? ` ${escapeHtml(state.g4.lastFeedback.text)}` : ''}
                 </span>
-                ${state.g4.lastFeedback.type === 'hint' && !state.g4.easyMode && activeItem ? `
-                  <button type="button" class="s4-easy-inline-btn" onclick="toggleWheelEasyMode()">Seçeneklerle dene</button>
-                ` : ''}
               </div>
             ` : '';
 
@@ -1189,13 +1186,19 @@
             <div class="s4-control-bar">
               ${activeItem ? `
                 ${state.g4.easyMode ? `
-                  <div class="s4-easy-row" role="group" aria-label="${activeItem.letter} harfi için kolay mod seçenekleri">
+                  <div class="s4-easy-row" role="group" aria-label="${activeItem.letter} harfi için seçeneklerle dene şıkları">
                     <div class="s4-easy-options">
-                      ${getWheelEasyOptions(activeItem).map(opt => `
-                        <button type="button" class="s4-easy-btn easy-option-btn" data-opt="${escapeHtml(opt)}" onclick="submitWheelOption(this.getAttribute('data-opt'))">
-                          ${escapeHtml(opt)}
+                      ${getWheelEasyOptions(activeItem).map(opt => {
+          const wrongOpts = (state.g4.wrongOptions && state.g4.wrongOptions[activeItem.id]) || [];
+          const isWrongOpt = wrongOpts.includes(opt);
+          return `
+                        <button type="button" class="s4-easy-btn easy-option-btn ${isWrongOpt ? 'is-wrong is-locked' : ''}" data-opt="${escapeHtml(opt)}"
+                          aria-label="${escapeHtml(opt)}${isWrongOpt ? ' — Daha önce denendi, yanlış seçenek' : ' — Seçmek için tıklayın veya Enter tuşuna basın'}"
+                          onclick="submitWheelOption(this.getAttribute('data-opt'))">
+                          ${isWrongOpt ? '<span class="s4-easy-x" aria-hidden="true">✕ </span>' : ''}${escapeHtml(opt)}
                         </button>
-                      `).join('')}
+                      `;
+        }).join('')}
                     </div>
                     <button type="button" class="plaque-action-btn is-s4-pas" onclick="passWheelLetter()" ${state.g4.queue.length <= 1 ? 'hidden' : ''}>
                       <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
@@ -1259,7 +1262,13 @@
           );
         }
         if (!isNavigatingView) {
-          focusSafe(state.g4.easyMode ? '.easy-option-btn' : '#wheel-answer-input');
+          const targetSel = state.g4.easyMode ? '.easy-option-btn:not(.is-locked)' : '#wheel-answer-input';
+          const targetEl = document.querySelector(targetSel);
+          if (targetEl && typeof targetEl.focus === 'function') {
+            try { targetEl.focus({ preventScroll: true }); } catch (e) { try { targetEl.focus(); } catch (e2) { } }
+          } else {
+            focusSafe(targetSel);
+          }
         }
       }
       if (lastAutoSpokenView !== 4) {
@@ -1279,6 +1288,11 @@
       return list.slice(shift).concat(list.slice(0, shift));
     }
 
+    function syncWheelEasyModeForActive() {
+      const nextItem = getActiveWheelItem();
+      state.g4.easyMode = Boolean(nextItem && (state.g4.attempts[nextItem.id] || 0) >= 2);
+    }
+
     function toggleWheelEasyMode() {
       state.g4.easyMode = !state.g4.easyMode;
       try { persistState(); } catch (e) { }
@@ -1286,17 +1300,26 @@
       try {
         announce(
           state.g4.easyMode
-            ? 'Kolay mod açıldı. Seçeneklerden doğru kavramı seçebilirsiniz.'
-            : 'Kolay mod kapatıldı. Kavramı yazarak cevaplayabilirsiniz.',
+            ? 'Seçeneklerle dene açıldı. Seçeneklerden doğru kavramı seçebilirsiniz.'
+            : 'Metin kutusu açıldı. Kavramı yazarak cevaplayabilirsiniz.',
           false
         );
       } catch (e) { }
-      focusSafe(state.g4.easyMode ? '.easy-option-btn' : '#wheel-answer-input');
+      focusSafe(state.g4.easyMode ? '.easy-option-btn:not(.is-locked)' : '#wheel-answer-input');
     }
 
     function submitWheelOption(opt) {
       if (!opt) return;
-      submitWheelAnswer(opt);
+      const item = getActiveWheelItem();
+      if (!item) return;
+      if (!state.g4.wrongOptions) state.g4.wrongOptions = {};
+      const tried = state.g4.wrongOptions[item.id] || [];
+      if (tried.includes(opt)) {
+        announce('Bu seçenek daha önce denendi; diğer seçeneklerden birini seçiniz.', true);
+        focusSafe('.easy-option-btn:not(.is-locked)');
+        return;
+      }
+      submitWheelAnswer(opt, true);
     }
 
     function handleWheelInputKeydown(e) {
@@ -1330,15 +1353,16 @@
       return false;
     }
 
-    function submitWheelAnswer(rawVal) {
+    function submitWheelAnswer(rawVal, fromOptions = false) {
       userActivatedAudio = true;
       const item = getActiveWheelItem();
       if (!item) return;
       const isCorrect = isWheelAnswerMatch(rawVal, item.answers);
       const prevAttempts = state.g4.attempts[item.id] || 0;
+      const usedOptions = Boolean(fromOptions || state.g4.easyMode);
 
       if (isCorrect) {
-        const status = prevAttempts === 0 ? 'first' : 'second';
+        const status = (!usedOptions && prevAttempts === 0) ? 'first' : 'second';
         const prevIdx = state.g4.queue[0];
         state.g4.statuses[item.id] = status;
         lastResolvedWheelId = item.id;
@@ -1348,6 +1372,7 @@
         const returnedToPassed = Boolean(nextAfterCorrect && state.g4.statuses[nextAfterCorrect.id] === 'passed');
         g4PassedReturnAnim = returnedToPassed;
         state.g4.lastFeedback = null;
+        syncWheelEasyModeForActive();
         if (state.g4.queue.length === 0) {
           state.g4.done = true;
           if (typeof playWheelCompleteFanfare === 'function') playWheelCompleteFanfare();
@@ -1362,14 +1387,17 @@
         }
         renderView4(document.getElementById('main-stage'));
         try {
-          announce(
-            returnedToPassed
-              ? `Doğru: ${item.concept}. Pas geçilen ${nextAfterCorrect.letter} harfine dönüldü.`
-              : `Doğru: ${item.concept}.`,
-            false
-          );
+          let okMsg = `Doğru: ${item.concept}.`;
+          if (nextAfterCorrect) {
+            if (returnedToPassed) {
+              okMsg += ` Pas geçilen ${nextAfterCorrect.letter} harfine dönüldü.`;
+            } else if (usedOptions && !state.g4.easyMode) {
+              okMsg += ` Sıradaki ${nextAfterCorrect.letter} harfi için metin kutusu açıldı.`;
+            }
+          }
+          announce(okMsg, false);
         } catch (e) { }
-      } else {
+      } else if (!usedOptions) {
         if (typeof playWoodBounceSound === 'function') playWoodBounceSound();
         const nextAttempts = prevAttempts + 1;
         state.g4.attempts[item.id] = nextAttempts;
@@ -1382,7 +1410,38 @@
           try { persistState(); } catch (e) { }
           renderView4(document.getElementById('main-stage'));
           setDockFeedback('İpucu', item.hint, 'warning');
-          try { announce(`İpucu: ${item.hint}`, true); } catch (e) { }
+          try { announce(`Yanlış cevap. 1 deneme hakkınız daha var. İpucu: ${item.hint}`, true); } catch (e) { }
+        } else {
+          /* 2. yanlış cevapta otomatik olarak "Seçeneklerle dene" açılır */
+          state.g4.easyMode = true;
+          state.g4.lastFeedback = {
+            type: 'hint',
+            title: 'Seçeneklerle Dene',
+            text: ''
+          };
+          try { persistState(); } catch (e) { }
+          renderView4(document.getElementById('main-stage'));
+          setDockFeedback('Seçeneklerle Dene', 'Doğru kavramı aşağıdaki seçeneklerden seçebilirsiniz.', 'warning');
+          try { announce(`İki denemede bulunamadı. Seçeneklerle dene açıldı; ${item.letter} harfi için doğru kavramı seçeneklerden seçiniz.`, true); } catch (e) { }
+        }
+      } else {
+        /* Seçeneklerle dene modunda yanlış seçim */
+        if (typeof playWoodBounceSound === 'function') playWoodBounceSound();
+        if (!state.g4.wrongOptions) state.g4.wrongOptions = {};
+        const wrongList = Array.isArray(state.g4.wrongOptions[item.id]) ? state.g4.wrongOptions[item.id] : [];
+        if (!wrongList.includes(rawVal)) wrongList.push(rawVal);
+        state.g4.wrongOptions[item.id] = wrongList;
+
+        if (wrongList.length < 2) {
+          state.g4.lastFeedback = {
+            type: 'hint',
+            title: 'İpucu:',
+            text: item.hint
+          };
+          try { persistState(); } catch (e) { }
+          renderView4(document.getElementById('main-stage'));
+          setDockFeedback('İpucu', item.hint, 'warning');
+          try { announce(`Yanlış seçenek. İpucu: ${item.hint} Kalan seçeneklerden tekrar deneyiniz.`, true); } catch (e) { }
         } else {
           const prevIdx = state.g4.queue[0];
           state.g4.statuses[item.id] = 'missed';
@@ -1397,6 +1456,7 @@
             title: `Doğru cevap: ${item.concept}`,
             text: ''
           };
+          syncWheelEasyModeForActive();
           if (state.g4.queue.length === 0) {
             state.g4.done = true;
             if (typeof playWheelCompleteFanfare === 'function') playWheelCompleteFanfare();
@@ -1413,7 +1473,9 @@
             announce(
               returnedToPassed
                 ? `Doğru cevap ${item.concept}. Pas geçilen ${nextAfterMiss.letter} harfine dönüldü.`
-                : `Doğru cevap ${item.concept}. ${item.def}`,
+                : (nextAfterMiss && !state.g4.easyMode
+                  ? `Doğru cevap ${item.concept}. Sıradaki ${nextAfterMiss.letter} harfi için metin kutusu açıldı.`
+                  : `Doğru cevap ${item.concept}. ${item.def}`),
               true
             );
           } catch (e) { }
@@ -1438,6 +1500,7 @@
         playWheelPassWhoosh();
       }
       state.g4.lastFeedback = null;
+      syncWheelEasyModeForActive();
       persistState();
       announce(
         returnedToPassed

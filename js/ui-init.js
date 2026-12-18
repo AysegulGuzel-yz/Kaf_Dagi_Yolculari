@@ -804,7 +804,7 @@
         if (active && active.classList && active.classList.contains('duo-tile') && moveFocusInGroup('.duo-tile:not(.is-used)', delta)) { e.preventDefault(); return; }
         if (active && active.classList && active.classList.contains('g6-tile-card') && moveFocusInGroup('#g6-stage-modal-body .g6-tile-card:not(.is-used)', delta)) { e.preventDefault(); return; }
         if (active && active.classList && active.classList.contains('mcq-option') && moveFocusInGroup('.mcq-option:not(:disabled):not(.is-locked)', delta)) { e.preventDefault(); return; }
-        if (active && active.classList && active.classList.contains('easy-option-btn') && moveFocusInGroup('.easy-option-btn:not(:disabled)', delta)) { e.preventDefault(); return; }
+        if (active && active.classList && active.classList.contains('easy-option-btn') && moveFocusInGroup('.easy-option-btn:not(:disabled):not(.is-locked)', delta)) { e.preventDefault(); return; }
       }
 
       /* G5 & G8 için hızlı klavye kutu kısayolları (1 ve 2) */
