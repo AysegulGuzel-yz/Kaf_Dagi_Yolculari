@@ -403,7 +403,7 @@
             <div class="g6-stage1-scroll-box is-details-scroll" role="note">
               <p class="g6-scroll-lead"><strong>İmgeler Çözüldü!</strong> Artık 2. Aşamaya geçebilirsiniz.</p>
               <details class="explain-details is-compact">
-                <summary class="explain-details-summary">Ayrıntılı Açıklama</summary>
+                <summary class="explain-details-summary">Açıklamayı Gör</summary>
                 <p class="explain-details-body">${escapeHtml(G6_MATCH_EXPLAIN)}</p>
               </details>
             </div>
@@ -485,7 +485,7 @@
             <div class="g6-stage1-scroll-box is-details-scroll" role="note">
               <p class="g6-scroll-lead"><strong>Sembol Yorumu Tamamlandı!</strong> Ocak tam harlandı.</p>
               <details class="explain-details is-compact">
-                <summary class="explain-details-summary">Ayrıntılı Açıklama</summary>
+                <summary class="explain-details-summary">Açıklamayı Gör</summary>
                 <p class="explain-details-body">${escapeHtml(G6_MCQ.explain)}</p>
               </details>
             </div>
@@ -1583,7 +1583,7 @@
           ${leadHtml}
           <p class="g5-modal-lead" style="font-weight:700;">Sürü sessizce geçti; iki kardeş şafağa çıktı!</p>
           <details class="explain-details">
-            <summary class="explain-details-summary">Ayrıntılı Açıklama</summary>
+            <summary class="explain-details-summary">Açıklamayı Gör</summary>
             <p class="explain-details-body">${escapeHtml(G8_EXPLAIN)}</p>
           </details>
         `, 'is-details-only'),
@@ -1692,7 +1692,13 @@
               if (state.currentView !== 8) return;
               openModal(
                 'Edebî Dil ve Günlük Dil',
-                renderModalParchmentBox(`<p class="g5-modal-lead">Cümle doğru kapı olan <strong>${trueName}</strong> bölümüne yerleştirildi.</p><p>${escapeHtml(G8_EXPLAIN)}</p>`),
+                renderModalParchmentBox(`
+                  <p class="g5-modal-lead">Cümle doğru kapı olan <strong>${trueName}</strong> bölümüne yerleştirildi.</p>
+                  <details class="explain-details">
+                    <summary class="explain-details-summary">Açıklamayı Gör</summary>
+                    <p class="explain-details-body">${escapeHtml(G8_EXPLAIN)}</p>
+                  </details>
+                `, 'is-details-only'),
                 () => { if (lastInputModality === 'keyboard') focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next'); }
               );
             }, 1050);

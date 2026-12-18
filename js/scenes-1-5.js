@@ -1784,7 +1784,7 @@
               ${leadHtml}
               <p class="g5-modal-lead" style="font-weight:700;">${escapeHtml(shortSummary)}</p>
               <details class="explain-details">
-                <summary class="explain-details-summary">Ayrıntılı Açıklama</summary>
+                <summary class="explain-details-summary">Açıklamayı Gör</summary>
                 <p class="explain-details-body">${escapeHtml(data.explanation)}</p>
               </details>
             </div>
@@ -1872,7 +1872,13 @@
           } else {
             openModal(
               'Açık ve Örtük İleti',
-              renderModalParchmentBox(`<p class="g5-modal-lead">Kart doğru kutu olan <strong>${trueName}</strong> bölümüne yerleştirildi.</p><p>${escapeHtml(data.explanation)}</p>`),
+              renderModalParchmentBox(`
+                <p class="g5-modal-lead">Kart doğru kutu olan <strong>${trueName}</strong> bölümüne yerleştirildi.</p>
+                <details class="explain-details">
+                  <summary class="explain-details-summary">Açıklamayı Gör</summary>
+                  <p class="explain-details-body">${escapeHtml(data.explanation)}</p>
+                </details>
+              `, 'is-details-only'),
               () => focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next')
             );
           }
