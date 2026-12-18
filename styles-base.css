@@ -2722,53 +2722,31 @@
       transform: translateY(-50%);
       text-align: center;
       font-family: 'Times New Roman', Times, serif;
-      font-size: 1.24rem;
+      font-size: 1.33rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #FCE9B5;
+      letter-spacing: 0.03em;
+      color: #FFF2C8;
       text-shadow:
-        0 -1px 0 rgba(255, 252, 238, 0.82),
-        0 1px 0 #7E5919,
-        0 2px 0 #442C08,
-        0 3px 2px rgba(0, 0, 0, 0.94),
-        0 5px 10px rgba(0, 0, 0, 0.72),
-        0 0 14px rgba(252, 214, 124, 0.44);
+        0 1px 0 #704E14,
+        0 2px 0 #382306,
+        0 3px 3px rgba(0, 0, 0, 0.92),
+        0 4px 8px rgba(0, 0, 0, 0.65);
       line-height: 1.1;
-      transition: color 180ms ease, text-shadow 180ms ease, transform 180ms ease;
     }
 
     .intro-plaque-trigger:hover,
     .intro-plaque-trigger:focus-visible {
       transform: translateY(-2px) scale(1.03);
-      background: linear-gradient(
-        180deg,
-        rgba(255, 242, 194, 0.30) 0%,
-        rgba(56, 136, 98, 0.18) 28%,
-        rgba(14, 46, 34, 0.12) 70%,
-        rgba(4, 16, 11, 0.42) 100%
-      );
       border-color: rgba(252, 222, 144, 0.92);
       border-top-color: #FFF8DC;
       box-shadow:
-        inset 0 2px 4px rgba(255, 250, 226, 0.68),
-        inset 0 -5px 9px rgba(4, 16, 12, 0.58),
-        inset 0 0 22px rgba(252, 218, 132, 0.28),
+        inset 0 2px 4px rgba(255, 250, 226, 0.62),
+        inset 0 -5px 9px rgba(4, 16, 12, 0.64),
+        inset 0 0 14px rgba(252, 218, 132, 0.18),
         0 7px 0 rgba(10, 26, 20, 0.84),
         0 14px 26px rgba(0, 0, 0, 0.76),
-        0 0 28px rgba(248, 208, 106, 0.58);
+        0 0 26px rgba(248, 208, 106, 0.52);
       outline: none;
-    }
-
-    .intro-plaque-trigger:hover .intro-plaque-label,
-    .intro-plaque-trigger:focus-visible .intro-plaque-label {
-      color: #FFF7DA;
-      text-shadow:
-        0 -1px 0 rgba(255, 254, 244, 0.94),
-        0 1px 0 #8E651E,
-        0 2px 0 #4C3109,
-        0 3px 3px rgba(0, 0, 0, 0.95),
-        0 6px 12px rgba(0, 0, 0, 0.78),
-        0 0 18px rgba(255, 228, 142, 0.74);
     }
 
     .intro-plaque-trigger:active {
