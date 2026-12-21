@@ -1549,6 +1549,8 @@
     }
 
     /* ---------- GÖRÜNÜM 5: ZAYIF YER (AÇIK & ÖRTÜK İLETİ SINIFLANDIRMA — ENTEGRE PANO) ---------- */
+    let g5SuppressCompleteBox = false;
+
     function renderView5(stage) {
       const data = getG5Data();
       const setNum = state.questionSet === 2 ? 2 : 1;
@@ -1581,7 +1583,7 @@
             </article>
 
             <div class="s5-center-cards-zone" role="group" aria-label="Sınıflandırılacak cümle kartları (${remainingCards.length} kalan)">
-              ${allDone ? `
+              ${allDone ? (g5SuppressCompleteBox ? '' : `
                 <div class="s5-complete-box">
                   <div class="s5-complete-title">Tüm cümle kartları doğru kutulara yerleştirildi.</div>
                   <div class="s5-complete-actions">
@@ -1589,7 +1591,7 @@
                     ${renderPlaqueModalBtn('Ateşi Harla görevine geç', 'goToView(6)', 'is-modal-primary', 'btn-g5-next')}
                   </div>
                 </div>
-              ` : `
+              `) : `
                 <div class="s5-cards-stack">
                   ${remainingCards.map(c => {
         const sel = state.g5.selectedCardId === c.id;
@@ -1828,7 +1830,17 @@
       }
     }
 
+    function goFromG5ModalToView6() {
+      g5SuppressCompleteBox = false;
+      if (typeof modalCloseCallback !== 'undefined') modalCloseCallback = null;
+      closeModal();
+      goToView(6);
+    }
+
     function openG5CompleteModal(autoPlacedBoxName = '') {
+      g5SuppressCompleteBox = true;
+      const boxEl = document.querySelector('.s5-complete-box');
+      if (boxEl) boxEl.hidden = true;
       const data = getG5Data();
       const isSet2 = state.questionSet === 2;
       const leadHtml = autoPlacedBoxName
@@ -1853,7 +1865,11 @@
             </div>
           </div>
         `,
-        () => focusSafe('#btn-g5-next', '#btn-next'),
+        () => {
+          g5SuppressCompleteBox = false;
+          if (state.currentView === 5) renderView5(document.getElementById('main-stage'));
+          focusSafe('#btn-g5-next', '#btn-next');
+        },
         `
           <button type="button" class="plaque-action-btn is-modal-secondary" onclick="closeModal()">
             <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
@@ -1861,7 +1877,7 @@
             <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
             <span class="plaque-btn-label">Sahneyi İncele</span>
           </button>
-          <button type="button" id="modal-g5-next-btn" class="plaque-action-btn is-modal-primary" onclick="closeModal(); goToView(6);">
+          <button type="button" id="modal-g5-next-btn" class="plaque-action-btn is-modal-primary" onclick="goFromG5ModalToView6()">
             <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
             <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
             <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
@@ -1899,6 +1915,7 @@
           setTimeout(playChestLatchSealSound, 90);
         }
         const rem = data.cards.filter(c => !state.g5.placed[c.id]).length;
+        if (rem === 0) g5SuppressCompleteBox = true;
         unlockNextIfReady();
         renderView5(document.getElementById('main-stage'));
         hideGameToast();
@@ -1926,10 +1943,11 @@
           state.g5.placed[cardId] = card.category;
           state.g5.selectedCardId = null;
           state.g5.explanationShown = true;
+          const rem = data.cards.filter(c => !state.g5.placed[c.id]).length;
+          if (rem === 0) g5SuppressCompleteBox = true;
           unlockNextIfReady();
           renderView5(document.getElementById('main-stage'));
           const trueName = card.category === 'acik' ? 'Açık ileti' : 'Örtük ileti';
-          const rem = data.cards.filter(c => !state.g5.placed[c.id]).length;
           if (rem === 0) {
             openG5CompleteModal(trueName);
           } else {

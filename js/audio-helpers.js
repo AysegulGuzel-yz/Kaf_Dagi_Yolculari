@@ -3097,6 +3097,7 @@
         if (typeof lastWheelFromIdx !== 'undefined') lastWheelFromIdx = -1;
         if (typeof g4PassedReturnAnim !== 'undefined') g4PassedReturnAnim = false;
       } else if (viewId === 5) {
+        if (typeof g5SuppressCompleteBox !== 'undefined') g5SuppressCompleteBox = false;
         state.g5 = fresh.g5;
         if (typeof resetG5StoryState === 'function') resetG5StoryState();
       } else if (viewId === 6) {
@@ -3104,6 +3105,7 @@
         if (typeof activeG6ModalStage !== 'undefined') activeG6ModalStage = null;
         if (typeof g6ModalNotice !== 'undefined') g6ModalNotice = null;
       } else if (viewId === 8) {
+        if (typeof g8SuppressCompleteBox !== 'undefined') g8SuppressCompleteBox = false;
         state.g8 = fresh.g8;
       } else if (viewId === 9) {
         state.g9 = fresh.g9;
@@ -3778,6 +3780,8 @@
         return;
       }
       const prevView = state.currentView;
+      if (typeof g5SuppressCompleteBox !== 'undefined') g5SuppressCompleteBox = false;
+      if (typeof g8SuppressCompleteBox !== 'undefined') g8SuppressCompleteBox = false;
       clearIntroTimers();
       stopSpeech();
 

@@ -973,6 +973,7 @@
     let g8OpeningTimer = null;
     let g8ShakingGate = null;
     let g8ShakeTimer = null;
+    let g8SuppressCompleteBox = false;
 
     function playGateOpenSound() {
       if (!state.a11y.voiceEnabled) return;
@@ -1388,7 +1389,7 @@
             </div>
 
             <div class="s8-cards-zone" role="group" aria-label="Cümle kartları (${remaining.length} kalan)">
-              ${allDone ? `
+              ${allDone ? (g8SuppressCompleteBox ? '' : `
                 <div class="s8-complete-box">
                   <div class="s8-complete-title">Sürü sessizce geçti; dışarıda şafak söküyor!</div>
                   <div class="s8-complete-actions">
@@ -1396,7 +1397,7 @@
                     ${renderPlaqueModalBtn('Yolculuk Defteri’ne geç', 'goToView(9)', 'is-modal-primary', 'btn-g8-next')}
                   </div>
                 </div>
-              ` : `
+              `) : `
                 <div class="s8-cards-grid">
                   ${remaining.map(c => {
         const sel = state.g8.selectedCardId === c.id;
@@ -1573,7 +1574,17 @@
       }
     }
 
+    function goFromG8ModalToView9() {
+      g8SuppressCompleteBox = false;
+      if (typeof modalCloseCallback !== 'undefined') modalCloseCallback = null;
+      closeModal();
+      goToView(9);
+    }
+
     function openG8CompleteModal(autoPlacedGateName = '') {
+      g8SuppressCompleteBox = true;
+      const boxEl = document.querySelector('.s8-complete-box');
+      if (boxEl) boxEl.hidden = true;
       const leadHtml = autoPlacedGateName
         ? `<p class="g5-modal-lead">Son cümle doğru kapı olan <strong>${escapeHtml(autoPlacedGateName)}</strong> bölümüne yerleştirildi.</p>`
         : '';
@@ -1587,10 +1598,14 @@
             <p class="explain-details-body">${escapeHtml(G8_EXPLAIN)}</p>
           </details>
         `, 'is-details-only'),
-        () => focusSafe('#btn-g8-next', '#btn-next'),
+        () => {
+          g8SuppressCompleteBox = false;
+          if (state.currentView === 8) renderView8(document.getElementById('main-stage'));
+          focusSafe('#btn-g8-next', '#btn-next');
+        },
         `
           ${renderPlaqueModalBtn('Sahneyi İncele', 'closeModal()', 'is-modal-secondary')}
-          ${renderPlaqueModalBtn('Yolculuk Defteri’ne geç', 'closeModal(); goToView(9);', 'is-modal-primary', 'modal-g8-next-btn')}
+          ${renderPlaqueModalBtn('Yolculuk Defteri’ne geç', 'goFromG8ModalToView9()', 'is-modal-primary', 'modal-g8-next-btn')}
         `,
         'is-g5-complete'
       );
@@ -1646,6 +1661,7 @@
         if (state.g8.firstTryOk[cardId] === undefined) state.g8.firstTryOk[cardId] = (prevAttempts === 0);
         state.g8.selectedCardId = null;
         const rem = G8_CARDS.filter(c => !state.g8.placed[c.id]).length;
+        if (rem === 0) g8SuppressCompleteBox = true;
         unlockNextIfReady();
         triggerG8GateOpenEffect(gate);
         triggerG8SleepMoodCalm();
@@ -1656,7 +1672,7 @@
         const gName = gate === 'edebi' ? 'Edebî dil' : 'Günlük dil';
         announce(`“${card.text}” ögesi ${gName} kapısına yerleştirildi. ${rem > 0 ? `Kalan ${rem} kart var.` : 'Tüm cümleler yerleştirildi, mağaradan çıkıldı.'}`, false);
         if (rem === 0) {
-          setTimeout(() => { if (state.currentView === 8) openG8CompleteModal(); }, 1150);
+          openG8CompleteModal();
         } else if (lastInputModality === 'keyboard') {
           focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next');
         }
@@ -1678,6 +1694,7 @@
           state.g8.selectedCardId = null;
           state.g8.explanationShown = true;
           const rem = G8_CARDS.filter(c => !state.g8.placed[c.id]).length;
+          if (rem === 0) g8SuppressCompleteBox = true;
           unlockNextIfReady();
           triggerG8GateOpenEffect(card.category);
           renderView8(document.getElementById('main-stage'));
@@ -1686,7 +1703,7 @@
           hideGameToast();
           const trueName = card.category === 'edebi' ? 'Edebî dil' : 'Günlük dil';
           if (rem === 0) {
-            setTimeout(() => { if (state.currentView === 8) openG8CompleteModal(trueName); }, 1150);
+            openG8CompleteModal(trueName);
           } else {
             setTimeout(() => {
               if (state.currentView !== 8) return;
