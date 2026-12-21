@@ -151,30 +151,35 @@
 
     .topic-drawer {
       position: fixed;
-      top: 0;
+      top: 50%;
       left: auto;
       right: 0;
-      bottom: 0;
+      bottom: auto;
       width: min(426px, 88vw);
+      height: auto;
+      max-height: calc(100% - 16px);
       background:
         radial-gradient(ellipse 74% 42% at 12% 6%, rgba(195, 152, 88, 0.26) 0%, transparent 60%),
         radial-gradient(ellipse 68% 46% at 88% 92%, rgba(30, 63, 47, 0.16) 0%, transparent 62%),
         linear-gradient(180deg, #FBF5E8 0%, #EFE2C6 100%);
+      border-top: 2px solid #c39858;
+      border-bottom: 2px solid #c39858;
       border-left: 2px solid #c39858;
+      border-radius: 14px 0 0 14px;
       z-index: 410;
-      padding: 8px 10px 9px;
-      overflow: hidden;
+      padding: 10px 10px 10px;
+      overflow-y: auto;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 4px;
-      transform: translateX(102%);
+      gap: 6px;
+      transform: translate(102%, -50%);
       transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: -14px 0 42px rgba(24, 30, 22, 0.28);
+      box-shadow: -14px 6px 38px rgba(24, 30, 22, 0.34);
     }
 
     .topic-drawer.is-open {
-      transform: translateX(0);
+      transform: translate(0, -50%);
     }
 
     .drawer-head {
@@ -3295,8 +3300,10 @@
     #game-stage .topic-drawer {
       width: 426px;
       max-width: 88%;
-      height: 100%;
-      overflow: hidden;
+      height: auto;
+      max-height: calc(100% - 16px);
+      overflow-y: auto;
+      overflow-x: hidden;
     }
 
     #game-stage .modal-dialog {
