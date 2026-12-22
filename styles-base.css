@@ -4324,38 +4324,6 @@
       opacity: 1;
     }
 
-    .intro-cover-secondary-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      height: 44px;
-      padding: 0 18px;
-      border-radius: 10px;
-      border: 1.4px solid rgba(247, 225, 168, 0.72);
-      background: rgba(15, 34, 26, 0.86);
-      backdrop-filter: blur(4px);
-      color: #F7E1A8;
-      font-family: 'Times New Roman', Times, serif;
-      font-size: 0.90rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      text-shadow: none;
-      cursor: pointer;
-      box-shadow: none;
-      transition: transform 170ms ease, background 170ms ease, border-color 170ms ease, color 170ms ease;
-    }
-
-    .intro-cover-secondary-btn:hover,
-    .intro-cover-secondary-btn:focus-visible {
-      background: rgba(30, 68, 51, 0.94);
-      border-color: #FFF2C8;
-      color: #FFFFFF;
-      transform: translateY(-1px);
-      outline: 2px solid #F7E1A8;
-      outline-offset: 2px;
-    }
-
     /* Video ön yükleme / ara bellek göstergesi */
     .video-loading-indicator {
       position: absolute;

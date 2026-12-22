@@ -459,9 +459,13 @@
                       <span>Kaldığın Yerden Devam Et</span>
                     </span>
                   </button>
-                  <button type="button" id="btn-cover-new-game" class="intro-cover-secondary-btn" aria-label="Önceki kaydı sıfırla ve yeni yolculuk başlat">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                    <span>Yeni Yolculuk Başlat</span>
+                  <button type="button" id="btn-cover-new-game" class="intro-cover-start-btn is-resume-btn" aria-label="Önceki kaydı sıfırla ve yeni yolculuk başlat">
+                    <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
+                    <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
+                    <span class="intro-cover-btn-text">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                      <span>Yeni Yolculuk Başlat</span>
+                    </span>
                   </button>
                 </div>
               </div>
