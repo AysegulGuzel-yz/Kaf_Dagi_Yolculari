@@ -4370,6 +4370,75 @@
       border-color: #F7E1A8;
     }
 
+    /* Parlak sarı Altın Mühür kazanma bildirimi (Sahne 4, 5, 6, 8) */
+    .gold-seal-toast {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      z-index: 9600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 22px 8px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFFDE0 0%, #FFEC5C 38%, #FFC81E 74%, #E69E04 100%);
+      border: 2px solid #966200;
+      color: #2B1700;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transform: translate(-50%, -18px) scale(0.92);
+      box-shadow:
+        0 8px 26px rgba(212, 146, 0, 0.52),
+        0 0 28px rgba(255, 224, 64, 0.82),
+        inset 0 1.5px 0 rgba(255, 255, 244, 0.96);
+      transition: opacity 260ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gold-seal-toast[hidden] {
+      display: none !important;
+    }
+
+    .gold-seal-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .gold-seal-emblem {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FFF275 40%, #F5B800 82%, #C98200 100%);
+      border: 2px solid #FFFCE0;
+      color: #4A2700;
+      font-size: 1.15rem;
+      line-height: 1;
+      box-shadow: 0 2px 8px rgba(132, 82, 0, 0.45), 0 0 14px rgba(255, 236, 82, 0.95);
+      flex-shrink: 0;
+    }
+
+    .gold-seal-toast-label {
+      color: #2A1600;
+      white-space: nowrap;
+    }
+
+    .gold-seal-quill-svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    html[data-motion="reduced"] .gold-seal-toast {
+      transition: opacity 150ms ease;
+      transform: translate(-50%, 0) scale(1);
+    }
+
     @media (pointer: coarse) {
       .s4-answer-input,
       .s9-textarea {

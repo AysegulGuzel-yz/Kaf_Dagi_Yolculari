@@ -468,7 +468,7 @@
           </div>
           ${state.g6.mcqDone ? `
             <div class="g6-stage1-scroll-box is-short-banner" role="note">
-              <p class="g6-scroll-lead"><strong>Sembol Yorumu Tamamlandı!</strong> Ocak harlandı.${(G6_VERSES.every(v => state.g6.firstTryOk[v.id] === true) && state.g6.mcqFirstTryOk === true) ? ' <span class="gold-seal-chip is-inline-seal">★ Altın Mühür</span>' : ''}</p>
+              <p class="g6-scroll-lead"><strong>Sembol Yorumu Tamamlandı!</strong> Ocak harlandı.</p>
             </div>
           ` : ''}
         `;
@@ -635,6 +635,9 @@
         renderView6(document.getElementById('main-stage'));
         triggerG6AmberGlowPulse(5);
         triggerG6FullBlazeCelebration();
+        if (G6_VERSES.every(v => state.g6.firstTryOk[v.id] === true) && state.g6.mcqFirstTryOk === true && typeof showGoldSealNotification === 'function') {
+          showGoldSealNotification();
+        }
         announce('Doğru cevap! Ocak ateşi tam harlandı ve Tepegöz derin uykuya daldı. Derin Uyku sahnesine geçebilirsiniz.', false);
         focusSafe('#btn-g6-modal-next-scene', '#btn-g6-next');
       } else {
@@ -1695,14 +1698,12 @@
       g8SuppressCompleteBox = true;
       const boxEl = document.querySelector('.s8-complete-box');
       if (boxEl) boxEl.hidden = true;
-      const isGoldG8 = !state.g8.awakenedOnce && G8_CARDS.every(c => state.g8.firstTryOk[c.id] === true);
       const leadHtml = autoPlacedGateName
         ? `<p class="g5-modal-lead">Son cümle doğru kapı olan <strong>${escapeHtml(autoPlacedGateName)}</strong> bölümüne yerleştirildi.</p>`
         : '';
       openModal(
         'Mağaradan Çıkıldı · Edebî Dil ve Günlük Dil',
         renderModalParchmentBox(`
-          ${isGoldG8 ? '<div class="gold-seal-chip is-modal-seal" role="status">★ Altın Mühür Kazanıldı · Hatasız Tamamlama</div>' : ''}
           ${leadHtml}
           <p class="g5-modal-lead" style="font-weight:700;">Sürü sessizce geçti; iki kardeş şafağa çıktı!</p>
         `, 'is-short-result'),
@@ -1783,6 +1784,9 @@
         announce(`“${card.text}” ögesi ${gName} kapısına yerleştirildi. ${rem > 0 ? `Kalan ${rem} kart var.` : 'Tüm cümleler yerleştirildi, mağaradan çıkıldı.'}`, false);
         if (rem === 0) {
           openG8CompleteModal();
+          if (!state.g8.awakenedOnce && G8_CARDS.every(c => state.g8.firstTryOk[c.id] === true) && typeof showGoldSealNotification === 'function') {
+            showGoldSealNotification();
+          }
         } else if (lastInputModality === 'keyboard') {
           focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next');
         }
@@ -2304,10 +2308,10 @@
                         onclick="goToView(${t.id})"
                         aria-label="${escapeHtml(t.label)}: ${isGold ? 'Altın Mühür ile tamamlandı' : (done ? 'Tamamlandı' : 'Tamamlanmadı, gitmek için seçiniz')}">
                         <span class="s11-task-left">
-                          <span class="s11-task-seal" aria-hidden="true">${isGold ? '★' : (done ? '✓' : (idx + 1))}</span>
+                          <span class="s11-task-seal" aria-hidden="true">${isGold ? renderGoldSealEmblemSvg(14) : (done ? '✓' : (idx + 1))}</span>
                           <span class="s11-task-name">${escapeHtml(t.label)}</span>
                         </span>
-                        <span class="s11-task-state">${isGold ? '★ Altın Mühür' : (done ? 'Tamamlandı' : 'Bekliyor')}</span>
+                        <span class="s11-task-state">${isGold ? 'Altın Mühür' : (done ? 'Tamamlandı' : 'Bekliyor')}</span>
                       </button>
                     </li>
                   `;
@@ -2319,7 +2323,7 @@
               ${allDone ? `
                 <div class="s11-kopuz-wrap">
                   <div class="s11-rank-badge ${goldSeals.rankCls}" role="status" aria-label="Kazanılan ünvan: ${escapeHtml(goldSeals.rankTitle)} — ${goldSeals.count} / ${goldSeals.total} Altın Mühür">
-                    <span class="s11-rank-medallion" aria-hidden="true">★</span>
+                    <span class="s11-rank-medallion" aria-hidden="true">${renderGoldSealEmblemSvg(19)}</span>
                     <span class="s11-rank-title">${escapeHtml(goldSeals.rankTitle)}</span>
                     <span class="s11-rank-sep" aria-hidden="true">◆</span>
                     <span class="s11-rank-count">${goldSeals.count}/${goldSeals.total} Altın Mühür</span>

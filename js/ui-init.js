@@ -491,6 +491,51 @@
       }, 480);
     }
 
+    /* Edebî Altın Mühür sembolü: Zümrüdüanka Tüyü / Divit Kalem SVG */
+    function renderGoldSealEmblemSvg(size = 18) {
+      return `
+        <svg class="gold-seal-quill-svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" aria-hidden="true" role="presentation" focusable="false">
+          <path d="M20.3 3.7C15.5 4.0 11.0 6.8 8.0 11.4L6.6 13.7L10.3 14.4L12.6 13.0C16.9 10.2 19.7 7.0 20.3 3.7Z" fill="currentColor" opacity="0.94"/>
+          <path d="M20.1 3.9C16.0 8.0 11.0 12.8 4.4 19.6" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+          <path d="M10.4 13.4L8.8 11.8M13.5 10.4L12.0 8.9M16.5 7.4L15.3 6.2" stroke="#FFF8CC" stroke-width="1.15" stroke-linecap="round" opacity="0.9"/>
+          <path d="M4.0 20.0L7.1 18.8L5.2 16.9L4.0 20.0Z" fill="currentColor"/>
+        </svg>
+      `;
+    }
+
+    /* İlk denemede hatasız tamamlanan görevler için parlak sarı Altın Mühür bildirimi */
+    let goldSealToastTimer = null;
+    function showGoldSealNotification() {
+      const host = document.getElementById('game-stage') || document.body;
+      if (!host) return;
+      let el = document.getElementById('gold-seal-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'gold-seal-toast';
+        el.className = 'gold-seal-toast';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        el.innerHTML = `
+          <span class="gold-seal-emblem" aria-hidden="true">${renderGoldSealEmblemSvg(19)}</span>
+          <span class="gold-seal-toast-label">Altın Mühür</span>
+        `;
+        host.appendChild(el);
+      }
+      if (goldSealToastTimer) { clearTimeout(goldSealToastTimer); goldSealToastTimer = null; }
+      el.hidden = false;
+      el.classList.remove('is-visible');
+      void el.offsetWidth;
+      requestAnimationFrame(() => {
+        if (el) el.classList.add('is-visible');
+      });
+      if (typeof announce === 'function') announce('Altın Mühür', false);
+      goldSealToastTimer = setTimeout(() => {
+        el.classList.remove('is-visible');
+        setTimeout(() => { if (!el.classList.contains('is-visible')) el.hidden = true; }, 320);
+        goldSealToastTimer = null;
+      }, 3200);
+    }
+
     /* Video ön yükleme / ara bellek göstergesi (yavaş okul interneti ve mobil ağlar için) */
     function setVideoLoaderVisible(hostEl, visible, labelText = 'Kaf Dağı’na hazırlanıyor…') {
       if (!hostEl) return;

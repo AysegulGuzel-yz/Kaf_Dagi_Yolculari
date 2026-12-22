@@ -1218,7 +1218,6 @@
                   <span class="s4-done-spark is-5"></span>
                 </div>
                 <span class="s4-center-badge is-done-badge">Çember Mühürlendi · ${total} / ${total}</span>
-                ${items.every(d => state.g4.statuses[d.id] === 'first') ? '<span class="gold-seal-chip is-s4-seal" role="status">★ Altın Mühür Kazanıldı</span>' : ''}
                 <p class="s4-done-headline">Sözün Gücü Uyandı!</p>
                 <p class="s4-center-done-note">Ocakta ilk kıvılcım tutuştu;<br><span class="s4-done-accent">Tepegöz’ün sırrına bir adım kaldı!</span></p>
               `;
@@ -1482,7 +1481,10 @@
       const usedOptions = Boolean(fromOptions || state.g4.easyMode);
 
       if (isCorrect) {
-        const status = (!usedOptions && prevAttempts === 0) ? 'first' : 'second';
+        const wrongOptCount = (state.g4.wrongOptions && Array.isArray(state.g4.wrongOptions[item.id]))
+          ? state.g4.wrongOptions[item.id].length
+          : 0;
+        const status = (prevAttempts === 0 && wrongOptCount === 0) ? 'first' : 'second';
         const prevIdx = state.g4.queue[0];
         state.g4.statuses[item.id] = status;
         lastResolvedWheelId = item.id;
@@ -1493,10 +1495,13 @@
         g4PassedReturnAnim = returnedToPassed;
         state.g4.lastFeedback = null;
         syncWheelEasyModeForActive();
+        let shouldShowG4GoldSeal = false;
         if (state.g4.queue.length === 0) {
           state.g4.done = true;
           if (typeof playWheelCompleteFanfare === 'function') playWheelCompleteFanfare();
           try { unlockNextIfReady(); } catch (e) { }
+          const wheelAll = getWheelData();
+          shouldShowG4GoldSeal = wheelAll.every(d => state.g4.statuses[d.id] === 'first');
         } else {
           if (returnedToPassed && typeof playWheelPassReturnChime === 'function') {
             playWheelPassReturnChime();
@@ -1506,6 +1511,9 @@
           try { persistState(); } catch (e) { }
         }
         renderView4(document.getElementById('main-stage'));
+        if (shouldShowG4GoldSeal && typeof showGoldSealNotification === 'function') {
+          showGoldSealNotification();
+        }
         try {
           let okMsg = `Doğru: ${item.concept}.`;
           if (nextAfterCorrect) {
@@ -1969,7 +1977,6 @@
       const boxEl = document.querySelector('.s5-complete-box');
       if (boxEl) boxEl.hidden = true;
       const data = getG5Data();
-      const isGoldG5 = data.cards.every(c => state.g5.firstTryOk[c.id] === true);
       const leadHtml = autoPlacedBoxName
         ? `<p class="g5-modal-lead">Son kart doğru kutu olan <strong>${escapeHtml(autoPlacedBoxName)}</strong> sandığına yerleştirildi.</p>`
         : '';
@@ -1981,7 +1988,6 @@
           <div class="g5-modal-text-frame is-short-result">
             <img class="g5-modal-text-frame-bg" src="${imgSrc('images/yazialanikare.png')}" data-orig-src="images/yazialanikare.png" alt="" aria-hidden="true" role="presentation">
             <div class="g5-modal-text-inner">
-              ${isGoldG5 ? '<div class="gold-seal-chip is-modal-seal" role="status">★ Altın Mühür Kazanıldı · Hatasız Tamamlama</div>' : ''}
               ${leadHtml}
               <p class="g5-modal-lead" style="font-weight:700;">${escapeHtml(shortSummary)}</p>
             </div>
@@ -2045,6 +2051,9 @@
         announce(`“${card.text}” ögesi ${bName} kutusuna yerleştirildi. ${rem > 0 ? `Kalan ${rem} kart var.` : 'Tüm kartlar tamamlandı. Ateşi Harla görevine geçebilirsiniz.'}`, false);
         if (rem === 0) {
           openG5CompleteModal();
+          if (data.cards.every(c => state.g5.firstTryOk[c.id] === true) && typeof showGoldSealNotification === 'function') {
+            showGoldSealNotification();
+          }
         } else {
           focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next');
         }
