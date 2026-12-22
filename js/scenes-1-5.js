@@ -988,7 +988,7 @@
               <div class="s3-chapter-eyebrow">
                 <span class="s3-ch-rule is-left"></span>
                 <span class="s3-ch-diamond"></span>
-                <span class="s3-chapter-kicker">BÖLÜM 1</span>
+                <span class="s3-chapter-kicker">1. DURAK</span>
                 <span class="s3-ch-diamond"></span>
                 <span class="s3-ch-rule is-right"></span>
               </div>

@@ -442,12 +442,12 @@
 
     /* GÖRÜNÜM 8 — POSTLA ÇIK (Edebî Dil & Günlük Dil) */
     const G8_CARDS = [
-      { id: 'g8_1', text: 'Anadolu’da görülecek pek çok güzel yer vardır.', category: 'gunluk', concept: 'günlük dil' },
       { id: 'g8_2', text: 'Bizim diyarımız da binbir bahârı saklar!', category: 'edebi', concept: 'edebî dil' },
+      { id: 'g8_6', text: 'Yazılmamış bir destan gibi Anadolu’muz.', category: 'edebi', concept: 'edebî dil' },
       { id: 'g8_3', text: 'Zeybek oyuncusu dizini yere vurarak oynadı.', category: 'gunluk', concept: 'günlük dil' },
+      { id: 'g8_1', text: 'Anadolu’da görülecek pek çok güzel yer vardır.', category: 'gunluk', concept: 'günlük dil' },
       { id: 'g8_4', text: 'Toprağa diz vuruşu dağ gibi bir zeybeğin.', category: 'edebi', concept: 'edebî dil' },
-      { id: 'g8_5', text: 'Anadolu’nun tarihi ve kültürü çok zengindir.', category: 'gunluk', concept: 'günlük dil' },
-      { id: 'g8_6', text: 'Yazılmamış bir destan gibi Anadolu’muz.', category: 'edebi', concept: 'edebî dil' }
+      { id: 'g8_5', text: 'Anadolu’nun tarihi ve kültürü çok zengindir.', category: 'gunluk', concept: 'günlük dil' }
     ];
     const G8_HINT = 'Cümledeki sözcükler sözlük anlamlarıyla mı kullanılmış, yoksa onlara yeni anlamlar mı yüklenmiş? Bir benzetme ya da imge var mı?';
     const G8_EXPLAIN = 'Günlük dildeki üç cümle, edebî dildeki dizelerin yalın karşılığıdır. Günlük dilde sözcükler çoğunlukla sözlük anlamlarıyla, bilgi vermek için kullanılır. Edebî dilde ise “binbir bahar”, “dağ gibi zeybek”, “yazılmamış destan” gibi imge ve benzetmelerle anlam zenginleşir; söz okurda duygu ve çağrışım uyandırır.';
@@ -522,7 +522,8 @@
           attempts: {},
           firstTryOk: {},
           selectedCardId: null,
-          explanationShown: false
+          explanationShown: false,
+          cardOrder: null
         },
         g9: {
           text: '',

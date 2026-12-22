@@ -1372,10 +1372,34 @@
     }
 
     /* ---------- GÖRÜNÜM 8: POSTLA ÇIK (EDEBÎ DİL & GÜNLÜK DİL — ENTEGRE PANO) ---------- */
+    function getOrderedG8Cards() {
+      const byId = new Map(G8_CARDS.map(c => [c.id, c]));
+      const validExisting = Array.isArray(state.g8.cardOrder)
+        && state.g8.cardOrder.length === G8_CARDS.length
+        && state.g8.cardOrder.every(id => byId.has(id));
+      if (validExisting) {
+        return state.g8.cardOrder.map(id => byId.get(id));
+      }
+      const isAlternating = (arr) => arr.every((c, i) => i === 0 || c.category !== arr[i - 1].category);
+      const isSplitInHalf = (arr) => arr[0].category === arr[1].category && arr[1].category === arr[2].category;
+      let shuffled = G8_CARDS.slice();
+      for (let tries = 0; tries < 20; tries++) {
+        shuffled = G8_CARDS.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = shuffled[i];
+          shuffled[i] = shuffled[j];
+          shuffled[j] = tmp;
+        }
+        if (!isAlternating(shuffled) && !isSplitInHalf(shuffled)) break;
+      }
+      state.g8.cardOrder = shuffled.map(c => c.id);
+      return shuffled;
+    }
+
     function renderView8(stage) {
-      const remaining = G8_CARDS.filter(c => !state.g8.placed[c.id]);
-      const edebiPlaced = G8_CARDS.filter(c => state.g8.placed[c.id] === 'edebi');
-      const gunlukPlaced = G8_CARDS.filter(c => state.g8.placed[c.id] === 'gunluk');
+      const orderedCards = getOrderedG8Cards();
+      const remaining = orderedCards.filter(c => !state.g8.placed[c.id]);
       const allDone = remaining.length === 0;
 
       stage.innerHTML = `
@@ -1422,7 +1446,7 @@
             <div class="s8-gate-zone is-edebi ${state.g8.selectedCardId ? 'is-ready' : ''} ${g8OpeningGate === 'edebi' ? 'is-opening' : ''} ${g8ShakingGate === 'edebi' ? 'is-shaking' : ''}"
               id="gate-edebi" data-gate="edebi" tabindex="0" role="button"
               aria-keyshortcuts="1"
-              aria-label="Edebî Dil Kapısı — İmgeli, çok anlamlı, sanatsal söyleyiş. ${edebiPlaced.length} / 3 cümle yerleştirildi. ${state.g8.selectedCardId ? 'Seçili kartı bu kapıya yerleştirmek için tıklayın veya Enter tuşuna basın.' : 'Önce bir cümle kartı seçiniz.'}"
+              aria-label="Edebî Dil Kapısı — İmgeli, çok anlamlı, sanatsal söyleyiş. ${state.g8.selectedCardId ? 'Seçili kartı bu kapıya yerleştirmek için tıklayın veya Enter tuşuna basın.' : 'Önce bir cümle kartı seçiniz.'}"
               onclick="dropG8Into('edebi')"
               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dropG8Into('edebi');}"
               ondragover="event.preventDefault(); this.classList.add('is-dragover');"
@@ -1430,7 +1454,6 @@
               ondrop="handleG8Drop(event, 'edebi')">
               <div class="s8-gate-plaque-label" aria-hidden="true">
                 <span>Edebî Dil</span>
-                <span class="s8-gate-count">${edebiPlaced.length}/3</span>
               </div>
               <div class="s8-door-frame" aria-hidden="true" role="presentation">
                 <div class="s8-door-portal"></div>
@@ -1446,7 +1469,7 @@
             <div class="s8-gate-zone is-gunluk ${state.g8.selectedCardId ? 'is-ready' : ''} ${g8OpeningGate === 'gunluk' ? 'is-opening' : ''} ${g8ShakingGate === 'gunluk' ? 'is-shaking' : ''}"
               id="gate-gunluk" data-gate="gunluk" tabindex="0" role="button"
               aria-keyshortcuts="2"
-              aria-label="Günlük Dil Kapısı — Yalın, doğrudan bilgi veren söyleyiş. ${gunlukPlaced.length} / 3 cümle yerleştirildi. ${state.g8.selectedCardId ? 'Seçili kartı bu kapıya yerleştirmek için tıklayın veya Enter tuşuna basın.' : 'Önce bir cümle kartı seçiniz.'}"
+              aria-label="Günlük Dil Kapısı — Yalın, doğrudan bilgi veren söyleyiş. ${state.g8.selectedCardId ? 'Seçili kartı bu kapıya yerleştirmek için tıklayın veya Enter tuşuna basın.' : 'Önce bir cümle kartı seçiniz.'}"
               onclick="dropG8Into('gunluk')"
               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dropG8Into('gunluk');}"
               ondragover="event.preventDefault(); this.classList.add('is-dragover');"
@@ -1454,7 +1477,6 @@
               ondrop="handleG8Drop(event, 'gunluk')">
               <div class="s8-gate-plaque-label" aria-hidden="true">
                 <span>Günlük Dil</span>
-                <span class="s8-gate-count">${gunlukPlaced.length}/3</span>
               </div>
               <div class="s8-door-frame" aria-hidden="true" role="presentation">
                 <div class="s8-door-portal"></div>
