@@ -579,6 +579,7 @@
         unlockNextIfReady();
         renderView6(document.getElementById('main-stage'));
         triggerG6AmberGlowPulse(matchedNow);
+        if (typeof launchG6EmberSparkFlight === 'function') launchG6EmberSparkFlight(verseId);
         announce(`“${txt}” ögesi ${verse.verse} dizesine yerleştirildi. ${rem > 0 ? `Kalan ${rem} dize var.` : 'Tüm dizeler eşleşti! 2. Aşamaya geçebilirsiniz.'}`, false);
         const nextFocus = document.querySelector(rem > 0 ? '#g6-stage-modal-body .g6-tile-card:not(.is-used)' : '#btn-g6-modal-to-2');
         if (nextFocus && typeof nextFocus.focus === 'function') {
@@ -587,6 +588,7 @@
       } else {
         userActivatedAudio = true;
         if (typeof playWoodBounceSound === 'function') playWoodBounceSound();
+        const triedTileIdx = G6_TILES.indexOf(txt);
         const nextAttempts = prevAttempts + 1;
         state.g6.attempts[verseId] = nextAttempts;
         state.g6.firstTryOk[verseId] = false;
@@ -595,6 +597,10 @@
           g6ModalNotice = null;
           persistState();
           renderView6(document.getElementById('main-stage'));
+          if (typeof triggerWrongShakeFeedback === 'function') {
+            if (triedTileIdx >= 0) triggerWrongShakeFeedback(`#g6-stage-modal-body .g6-tile-card[data-tile-idx="${triedTileIdx}"]`);
+            triggerWrongShakeFeedback(`#g6-stage-modal-body .ember-verse-card[data-verse-id="${verseId}"]`);
+          }
           announce('Yanlış eşleştirme. Tekrar deneyiniz.', true);
           const nextCard = document.querySelector('#g6-stage-modal-body .g6-tile-card:not(.is-used)');
           if (nextCard && typeof nextCard.focus === 'function') {
@@ -640,6 +646,9 @@
           g6ModalNotice = null;
           persistState();
           renderView6(document.getElementById('main-stage'));
+          if (typeof triggerWrongShakeFeedback === 'function') {
+            triggerWrongShakeFeedback(`#g6-stage-modal-body .mcq-option.is-wrong`);
+          }
           announce('Yanlış seçenek. Tekrar deneyiniz.', true);
           focusSafe('#g6-stage-modal-body .mcq-option:not(.is-locked)');
         } else {
@@ -763,6 +772,7 @@
 
         const showPlayOverlay = () => {
           if (videoEndedOnce || state.currentView !== 7 || !scene7VideoPlaying) return;
+          if (typeof setVideoLoaderVisible === 'function') setVideoLoaderVisible(hero, false);
           try { vid.pause(); } catch (e) { }
           try { if (vid.currentTime > 0) vid.currentTime = 0; } catch (e) { }
           scene7VideoAwaitingStart = true;
@@ -772,6 +782,7 @@
         const finishScene7Video = () => {
           if (videoEndedOnce || state.currentView !== 7) return;
           videoEndedOnce = true;
+          if (typeof setVideoLoaderVisible === 'function') setVideoLoaderVisible(hero, false);
           if (scene7VideoWatchdogTimer) { clearTimeout(scene7VideoWatchdogTimer); scene7VideoWatchdogTimer = null; }
           if (typeof clearVideoSkipButton === 'function') clearVideoSkipButton('scene7-video-skip-btn');
           hidePlayOverlay();
@@ -784,6 +795,9 @@
           }, 660);
           beginScene7NormalFlow();
         };
+        if (typeof bindVideoLoadingIndicator === 'function') {
+          bindVideoLoadingIndicator(vid, hero, () => scene7VideoAwaitingStart || videoEndedOnce, 'Sahne hazırlanıyor…');
+        }
 
         const startManualPlay = (ev) => {
           if (ev) {
@@ -1703,6 +1717,9 @@
           persistState();
           triggerG8GateShakeEffect(gate);
           renderView8(document.getElementById('main-stage'));
+          if (typeof triggerWrongShakeFeedback === 'function') {
+            triggerWrongShakeFeedback(`.s8-card-item[data-card-id="${cardId}"]`);
+          }
           setDockFeedback('Tepegöz Duraksadı · İpucu', G8_HINT, 'warning');
           announce(`Tepegöz’ün eli kapıda duraksadı. İpucu: ${G8_HINT}`, true);
           if (lastInputModality === 'keyboard') focusSafe(`.duo-tile[data-card-id="${cardId}"]:not(.is-used)`);
@@ -1956,7 +1973,7 @@
 
         <article class="scene-showcase s10-board-showcase" aria-label="Yolculuk Defteri sayfası">
           <div class="s10-board-canvas">
-            <img class="s10-board-img" src="${imgSrc('images/deftersayfa.png')}" data-orig-src="images/deftersayfa.png" alt="" aria-hidden="true" role="presentation">
+            <img class="s10-board-img" src="${imgSrc('images/deftersayfa.jpg')}" data-orig-src="images/deftersayfa.jpg" alt="" aria-hidden="true" role="presentation">
 
             <svg class="kopuz-emerald-string-svg is-s10" viewBox="0 0 1491 1055" preserveAspectRatio="xMidYMid meet" aria-hidden="true" role="presentation" focusable="false">
               <defs>
@@ -2087,30 +2104,6 @@
         if (typeof playPageTurnSound === 'function') playPageTurnSound();
         speakAs('dede', 'Tepegöz’ün kapısından söz geçirdi. Yolun ötesinde canını bir şişede saklayan bir dev var. Ama önce dinlenin.');
       }
-    }
-
-    function replayLevel1WithSet2() {
-      const savedA11y = { ...state.a11y };
-      const savedChar = state.character;
-      const nextSet = state.questionSet === 1 ? 2 : 1;
-      const fresh = createInitialState();
-      state = {
-        ...fresh,
-        currentView: 3,
-        maxUnlockedView: 3,
-        character: savedChar,
-        characterChosen: true,
-        viewedIntro: true,
-        completedViews: { 1: true, 2: true },
-        hasCompletedOnce: true,
-        questionSet: nextSet,
-        teacherUnlockAll: state.teacherUnlockAll,
-        ebaCompletedSent: state.ebaCompletedSent,
-        a11y: savedA11y
-      };
-      persistState();
-      announce(`Tepegöz bölümü, ${nextSet}. soru setiyle yeniden başlatıldı.`);
-      goToView(3);
     }
 
     /* ---------- GÖRÜNÜM 11: TEBRİKLER & EBA TAMAMLAMA KONTROLÜ (tebrikler.png ENTEGRE PANO) ---------- */

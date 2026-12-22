@@ -3250,10 +3250,10 @@
     }
 
     function getWheelData() {
-      return state.questionSet === 2 ? WHEEL_SET_2 : WHEEL_SET_1;
+      return WHEEL_SET_1;
     }
     function getG5Data() {
-      return G5_DATA[state.questionSet] || G5_DATA[1];
+      return G5_DATA[1];
     }
 
     /* ==========================================================================

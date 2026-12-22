@@ -2575,20 +2575,20 @@
       gap: 8px;
     }
 
-    .intro-video-play-overlay:hover .intro-cover-start-btn,
-    .intro-video-play-overlay:focus-visible .intro-cover-start-btn {
+    .intro-video-play-overlay:not(.is-resume-mode):hover .intro-cover-start-btn,
+    .intro-video-play-overlay:not(.is-resume-mode):focus-visible .intro-cover-start-btn {
       color: #F7E1A8;
       transform: translateY(-2px) scale(1.03);
       filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.52));
     }
 
-    .intro-video-play-overlay:hover .intro-cover-start-btn .plaque-bg.is-sari,
-    .intro-video-play-overlay:focus-visible .intro-cover-start-btn .plaque-bg.is-sari {
+    .intro-video-play-overlay:not(.is-resume-mode):hover .intro-cover-start-btn .plaque-bg.is-sari,
+    .intro-video-play-overlay:not(.is-resume-mode):focus-visible .intro-cover-start-btn .plaque-bg.is-sari {
       opacity: 0;
     }
 
-    .intro-video-play-overlay:hover .intro-cover-start-btn .plaque-bg.is-yesil,
-    .intro-video-play-overlay:focus-visible .intro-cover-start-btn .plaque-bg.is-yesil {
+    .intro-video-play-overlay:not(.is-resume-mode):hover .intro-cover-start-btn .plaque-bg.is-yesil,
+    .intro-video-play-overlay:not(.is-resume-mode):focus-visible .intro-cover-start-btn .plaque-bg.is-yesil {
       opacity: 1;
     }
 
@@ -2652,8 +2652,8 @@
       transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #intro-video-play-overlay:hover .intro-cover-start-btn,
-    #intro-video-play-overlay:focus-visible .intro-cover-start-btn {
+    #intro-video-play-overlay:not(.is-resume-mode):hover .intro-cover-start-btn,
+    #intro-video-play-overlay:not(.is-resume-mode):focus-visible .intro-cover-start-btn {
       color: #FFF4CE;
       animation-play-state: paused;
       transform: translateY(-3px) scale(1.06);
@@ -4139,24 +4139,267 @@
       -webkit-touch-callout: none;
     }
 
+    .s5-card-item:not(.is-used),
+    .g6-tile-card:not(.is-used),
+    .s8-card-item:not(.is-used) {
+      touch-action: none;
+    }
+
+    body.is-touch-dragging-active {
+      overscroll-behavior: none;
+    }
+
     .s5-card-item.is-touch-dragging,
     .g6-tile-card.is-touch-dragging,
     .s8-card-item.is-touch-dragging {
-      opacity: 0.36;
+      opacity: 0.34;
       transform: scale(0.96);
     }
 
+    .s5-drop-box.is-touch-target-ready,
+    .s8-gate-zone.is-touch-target-ready,
+    .ember-verse-card.is-touch-target-ready {
+      box-shadow: 0 0 0 2px rgba(244, 198, 92, 0.72), 0 0 16px rgba(244, 198, 92, 0.28);
+    }
+
     .touch-drag-ghost {
-      position: fixed;
+      position: fixed !important;
       left: 0;
       top: 0;
       z-index: 9999;
       pointer-events: none;
       margin: 0 !important;
-      opacity: 0.96;
-      box-shadow: 0 14px 32px rgba(10, 14, 18, 0.48), 0 0 0 2px rgba(244, 198, 92, 0.85);
-      transform: translate(-50%, -58%) scale(1.04);
+      opacity: 0.97;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: transparent;
+      border: none;
+      box-shadow: 0 14px 32px rgba(10, 14, 18, 0.52), 0 0 0 2px rgba(244, 198, 92, 0.9);
+      transform: translate(-50%, -58%) scale(var(--drag-scale, 1.05));
+      transform-origin: center center;
       will-change: left, top;
+    }
+
+    .touch-drag-ghost img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .touch-drag-ghost span {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Yanlış hamle mikro-animasyonu (ses kapalıyken ve işitme erişilebilirliği için) */
+    @keyframes wrongCardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(3px); }
+    }
+
+    .is-wrong-shake {
+      animation: wrongCardShake 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+      box-shadow: 0 0 0 2.5px rgba(214, 58, 52, 0.92), 0 0 16px rgba(214, 58, 52, 0.45) !important;
+    }
+
+    html[data-motion="reduced"] .is-wrong-shake {
+      animation: none !important;
+      box-shadow: 0 0 0 3px rgba(214, 58, 52, 0.95) !important;
+    }
+
+    /* Sahne 6 (1. Aşama): Doğru eşleşmede ocak göstergesine uçan altın kor kıvılcımı */
+    @keyframes g6EmberFly {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.55);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--dx) * 0.18), calc(-50% + var(--dy) * 0.25 - 18px)) scale(1.18);
+      }
+      85% {
+        opacity: 0.96;
+        transform: translate(calc(-50% + var(--dx) * 0.92), calc(-50% + var(--dy) * 0.94 - 6px)) scale(0.95);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.35);
+      }
+    }
+
+    .g6-ember-flight-dot {
+      position: fixed;
+      z-index: 9995;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, #FFF7CC 0%, #FFB838 48%, #E55A16 82%, rgba(229, 90, 22, 0) 100%);
+      box-shadow: 0 0 12px 3px rgba(255, 178, 48, 0.85), 0 0 22px 5px rgba(232, 92, 24, 0.55);
+      animation: g6EmberFly 540ms cubic-bezier(0.22, 0.84, 0.36, 1) forwards;
+    }
+
+    @keyframes forgeEmberHitPulse {
+      0% { filter: brightness(1); }
+      40% { filter: brightness(1.38) drop-shadow(0 0 12px rgba(255, 186, 62, 0.85)); }
+      100% { filter: brightness(1); }
+    }
+
+    .forge-meter-shell.is-ember-hit {
+      animation: forgeEmberHitPulse 380ms ease-out;
+    }
+
+    /* Kapak ekranı: Kayıtlı oturum varsa "Kaldığın Yerden Devam Et" + "Yeni Yolculuk Başlat" */
+    .intro-video-play-overlay.is-resume-mode {
+      cursor: default;
+    }
+
+    .intro-cover-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn {
+      width: auto;
+      min-width: 212px;
+      height: 46px;
+      padding: 0 20px;
+      margin-top: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
+      color: #1A1104;
+      filter: none;
+      box-shadow: none;
+      animation: none;
+    }
+
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn::before,
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn::after {
+      display: none;
+    }
+
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn .intro-cover-btn-text {
+      gap: 7px;
+      text-shadow: none !important;
+    }
+
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn .intro-cover-btn-text svg {
+      width: 14px;
+      height: 14px;
+      filter: none;
+    }
+
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn:hover,
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn:focus-visible {
+      color: #F7E1A8;
+      transform: translateY(-1px);
+      filter: none;
+      outline: none;
+    }
+
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn:hover .plaque-bg.is-sari,
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn:focus-visible .plaque-bg.is-sari {
+      opacity: 0;
+    }
+
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn:hover .plaque-bg.is-yesil,
+    #intro-video-play-overlay.is-resume-mode .intro-cover-start-btn.is-resume-btn:focus-visible .plaque-bg.is-yesil {
+      opacity: 1;
+    }
+
+    .intro-cover-secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1.4px solid rgba(247, 225, 168, 0.72);
+      background: rgba(15, 34, 26, 0.86);
+      backdrop-filter: blur(4px);
+      color: #F7E1A8;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 0.90rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-shadow: none;
+      cursor: pointer;
+      box-shadow: none;
+      transition: transform 170ms ease, background 170ms ease, border-color 170ms ease, color 170ms ease;
+    }
+
+    .intro-cover-secondary-btn:hover,
+    .intro-cover-secondary-btn:focus-visible {
+      background: rgba(30, 68, 51, 0.94);
+      border-color: #FFF2C8;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+      outline: 2px solid #F7E1A8;
+      outline-offset: 2px;
+    }
+
+    /* Video ön yükleme / ara bellek göstergesi */
+    .video-loading-indicator {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 9;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(12, 24, 19, 0.84);
+      border: 1.2px solid rgba(244, 206, 122, 0.65);
+      color: #F7E1A8;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+      pointer-events: none;
+    }
+
+    .video-loading-indicator[hidden] {
+      display: none !important;
+    }
+
+    @keyframes videoLoadSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .video-loading-spinner {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2.2px solid rgba(247, 225, 168, 0.28);
+      border-top-color: #F7E1A8;
+      animation: videoLoadSpin 800ms linear infinite;
+      flex-shrink: 0;
+    }
+
+    html[data-motion="reduced"] .video-loading-spinner {
+      animation: none;
+      border-color: #F7E1A8;
     }
 
     @media (pointer: coarse) {
@@ -4165,7 +4408,7 @@
         font-size: 16px !important;
       }
 
-      /* iPhone / iPad dokunmatik ekranlarda kart sürüklerken Safari sayfa kaydırma veya yerli önizleme çakışmasını engelle */
+      /* iPhone / iPad dokunmatik ekranlarda Safari yerli sürükleme önizlemesini devre dışı bırak */
       .s5-card-item:not(.is-used),
       .g6-tile-card:not(.is-used),
       .s8-card-item:not(.is-used) {

@@ -433,6 +433,101 @@
       });
     }
 
+    /* Yanlış hamlede ses kapalıyken bile hissedilen kısa yatay titreme ve kırmızı vurgu */
+    function triggerWrongShakeFeedback(selectorOrEl) {
+      const targets = typeof selectorOrEl === 'string'
+        ? Array.from(document.querySelectorAll(selectorOrEl))
+        : (selectorOrEl ? [selectorOrEl] : []);
+      targets.forEach((el) => {
+        if (!el || !el.classList) return;
+        el.classList.remove('is-wrong-shake');
+        void el.offsetWidth;
+        el.classList.add('is-wrong-shake');
+        setTimeout(() => {
+          if (el && el.classList) el.classList.remove('is-wrong-shake');
+        }, 380);
+      });
+    }
+
+    /* Sahne 6 (1. Aşama): Doğru eşleşmede dize kartından ocak göstergesine altın kor kıvılcımı uçuşu */
+    function launchG6EmberSparkFlight(verseId) {
+      if (state.a11y && state.a11y.reducedMotion) return;
+      const srcEl = document.querySelector(`#g6-stage-modal-body .ember-verse-card[data-verse-id="${verseId}"]`);
+      const dstEl = document.querySelector('#g6-modal-forge-slot .forge-meter-shell, .forge-meter-shell');
+      if (!srcEl || !dstEl) return;
+      const sRect = srcEl.getBoundingClientRect();
+      const dRect = dstEl.getBoundingClientRect();
+      if (!sRect.width || !dRect.width) return;
+
+      const startX = sRect.left + sRect.width * 0.5;
+      const startY = sRect.top + sRect.height * 0.45;
+      const endX = dRect.left + dRect.width * 0.5;
+      const endY = dRect.top + dRect.height * 0.5;
+
+      [0, 65, 130].forEach((delay, idx) => {
+        const dot = document.createElement('span');
+        dot.className = 'g6-ember-flight-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        const spreadX = (idx - 1) * 18;
+        const spreadY = (idx % 2 === 0 ? -10 : 8);
+        dot.style.left = `${startX + spreadX}px`;
+        dot.style.top = `${startY + spreadY}px`;
+        dot.style.setProperty('--dx', `${Math.round(endX - (startX + spreadX))}px`);
+        dot.style.setProperty('--dy', `${Math.round(endY - (startY + spreadY))}px`);
+        dot.style.animationDelay = `${delay}ms`;
+        document.body.appendChild(dot);
+        setTimeout(() => {
+          if (dot.parentNode) dot.parentNode.removeChild(dot);
+        }, 620 + delay);
+      });
+
+      setTimeout(() => {
+        if (dstEl && dstEl.classList) {
+          dstEl.classList.remove('is-ember-hit');
+          void dstEl.offsetWidth;
+          dstEl.classList.add('is-ember-hit');
+          setTimeout(() => dstEl.classList.remove('is-ember-hit'), 420);
+        }
+      }, 480);
+    }
+
+    /* Video ön yükleme / ara bellek göstergesi (yavaş okul interneti ve mobil ağlar için) */
+    function setVideoLoaderVisible(hostEl, visible, labelText = 'Kaf Dağı’na hazırlanıyor…') {
+      if (!hostEl) return;
+      let el = hostEl.querySelector('.video-loading-indicator');
+      if (!visible) {
+        if (el) el.hidden = true;
+        return;
+      }
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'video-loading-indicator';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        el.innerHTML = `<span class="video-loading-spinner" aria-hidden="true"></span><span class="video-loading-text"></span>`;
+        hostEl.appendChild(el);
+      }
+      const txt = el.querySelector('.video-loading-text');
+      if (txt) txt.textContent = labelText;
+      el.hidden = false;
+    }
+
+    function bindVideoLoadingIndicator(vidEl, hostEl, isSuppressedFn, labelText = 'Kaf Dağı’na hazırlanıyor…') {
+      if (!vidEl || !hostEl) return;
+      const showIfNeeded = () => {
+        if (isSuppressedFn && isSuppressedFn()) return;
+        if (vidEl.hidden) return;
+        setVideoLoaderVisible(hostEl, true, labelText);
+      };
+      const hideNow = () => setVideoLoaderVisible(hostEl, false);
+      vidEl.addEventListener('waiting', showIfNeeded);
+      vidEl.addEventListener('stalled', showIfNeeded);
+      vidEl.addEventListener('canplay', hideNow);
+      vidEl.addEventListener('playing', hideNow);
+      vidEl.addEventListener('ended', hideNow);
+      vidEl.addEventListener('error', hideNow);
+    }
+
     function renderModalParchmentBox(innerHtml, extraClass = '') {
       const cls = extraClass ? `g5-modal-text-frame ${extraClass}` : 'g5-modal-text-frame';
       return `
@@ -928,30 +1023,78 @@
       }
     });
 
-    /* Dokunmatik cihazlarda (iPhone, iPad, Android) parmakla sürükle-bırak desteği (Sahne 5, 6 ve 8) */
+    /* Dokunmatik ve kalemli cihazlarda (iPhone, iPad, Apple Pencil, Android, Akıllı Tahta) sürükle-bırak motoru (Sahne 5, 6 ve 8) */
     (function initTouchDragSupport() {
       let dragCtx = null;
+      let suppressClickUntil = 0;
+
+      const getTargetsForKind = (kind) => {
+        if (kind === 'g5') {
+          return Array.from(document.querySelectorAll('#bucket-acik, #bucket-ortuk'))
+            .map(el => ({ el, key: el.id === 'bucket-acik' ? 'acik' : 'ortuk' }));
+        }
+        if (kind === 'g6') {
+          return Array.from(document.querySelectorAll('#g6-stage-modal-body .ember-verse-card[data-verse-id]:not(.is-matched)'))
+            .map(el => ({ el, key: el.getAttribute('data-verse-id') }))
+            .filter(item => Boolean(item.key));
+        }
+        if (kind === 'g8') {
+          return Array.from(document.querySelectorAll('#gate-edebi, #gate-gunluk'))
+            .map(el => ({ el, key: el.id === 'gate-edebi' ? 'edebi' : 'gunluk' }));
+        }
+        return [];
+      };
 
       const clearDragHover = () => {
         document.querySelectorAll('.is-dragover').forEach(el => el.classList.remove('is-dragover'));
       };
 
-      const cleanupTouchDrag = () => {
+      const setTargetsReady = (kind, on) => {
+        getTargetsForKind(kind).forEach(({ el }) => {
+          el.classList.toggle('is-touch-target-ready', on);
+        });
+      };
+
+      const restorePrevSelection = (ctx) => {
+        if (!ctx) return;
+        if (ctx.kind === 'g5') state.g5.selectedCardId = ctx.prevSelection;
+        else if (ctx.kind === 'g6') state.g6.selectedTile = ctx.prevSelection;
+        else if (ctx.kind === 'g8') state.g8.selectedCardId = ctx.prevSelection;
+      };
+
+      const cleanupTouchDrag = (shouldRestoreSelection = false) => {
         clearDragHover();
+        document.body.classList.remove('is-touch-dragging-active');
         if (dragCtx) {
-          if (dragCtx.sourceEl) dragCtx.sourceEl.classList.remove('is-touch-dragging');
-          if (dragCtx.ghostEl && dragCtx.ghostEl.parentNode) dragCtx.ghostEl.parentNode.removeChild(dragCtx.ghostEl);
+          setTargetsReady(dragCtx.kind, false);
+          if (dragCtx.sourceEl) {
+            dragCtx.sourceEl.classList.remove('is-touch-dragging');
+            if (dragCtx.prevDraggable !== undefined) {
+              dragCtx.sourceEl.setAttribute('draggable', dragCtx.prevDraggable);
+            }
+            if (dragCtx.pointerId != null && typeof dragCtx.sourceEl.releasePointerCapture === 'function') {
+              try {
+                if (dragCtx.sourceEl.hasPointerCapture && dragCtx.sourceEl.hasPointerCapture(dragCtx.pointerId)) {
+                  dragCtx.sourceEl.releasePointerCapture(dragCtx.pointerId);
+                }
+              } catch (err) { }
+            }
+          }
+          if (dragCtx.ghostEl && dragCtx.ghostEl.parentNode) {
+            dragCtx.ghostEl.parentNode.removeChild(dragCtx.ghostEl);
+          }
+          if (shouldRestoreSelection && dragCtx.dragging) {
+            restorePrevSelection(dragCtx);
+          }
         }
         dragCtx = null;
       };
 
-      const findDropTarget = (kind, x, y) => {
-        const el = document.elementFromPoint(x, y);
+      const matchElementToTarget = (kind, el) => {
         if (!el || !el.closest) return null;
         if (kind === 'g5') {
           const b = el.closest('#bucket-acik, #bucket-ortuk');
-          if (!b) return null;
-          return { el: b, key: b.id === 'bucket-acik' ? 'acik' : 'ortuk' };
+          return b ? { el: b, key: b.id === 'bucket-acik' ? 'acik' : 'ortuk' } : null;
         }
         if (kind === 'g6') {
           const slot = el.closest('.ember-verse-card[data-verse-id]:not(.is-matched), .drop-slot[data-verse-id]:not(.is-filled)');
@@ -961,113 +1104,143 @@
         }
         if (kind === 'g8') {
           const g = el.closest('#gate-edebi, #gate-gunluk');
-          if (!g) return null;
-          return { el: g, key: g.id === 'gate-edebi' ? 'edebi' : 'gunluk' };
+          return g ? { el: g, key: g.id === 'gate-edebi' ? 'edebi' : 'gunluk' } : null;
         }
         return null;
       };
 
-      document.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
-        const target = e.target && e.target.closest ? e.target.closest('.s5-card-item, .g6-tile-card, .s8-card-item') : null;
-        if (!target || target.disabled || target.classList.contains('is-used')) return;
+      const findDropTarget = (kind, x, y, visualW = 140, visualH = 48) => {
+        const direct = matchElementToTarget(kind, document.elementFromPoint(x, y));
+        if (direct) return direct;
+
+        const ghostCenterY = y - visualH * 0.14;
+        const lifted = matchElementToTarget(kind, document.elementFromPoint(x, ghostCenterY));
+        if (lifted) return lifted;
+
+        // Hayalet kart dikdörtgeni ile hedef alanlar arasında en büyük kesişimi bul (küçük mobil ekranlar için toleranslı bırakma)
+        const gLeft = x - visualW * 0.5;
+        const gRight = x + visualW * 0.5;
+        const gTop = y - visualH * 0.58;
+        const gBottom = y + visualH * 0.42;
+        const gArea = Math.max(1, (gRight - gLeft) * (gBottom - gTop));
+
+        let best = null;
+        let bestOverlap = 0;
+        const targets = getTargetsForKind(kind);
+        for (let i = 0; i < targets.length; i++) {
+          const t = targets[i];
+          const r = t.el.getBoundingClientRect();
+          const ox = Math.max(0, Math.min(gRight, r.right) - Math.max(gLeft, r.left));
+          const oy = Math.max(0, Math.min(gBottom, r.bottom) - Math.max(gTop, r.top));
+          const overlap = ox * oy;
+          if (overlap > bestOverlap && (overlap / gArea) >= 0.16) {
+            bestOverlap = overlap;
+            best = t;
+          }
+        }
+        return best;
+      };
+
+      const resolveDraggableCard = (eventTarget) => {
+        const target = eventTarget && eventTarget.closest
+          ? eventTarget.closest('.s5-card-item, .g6-tile-card, .s8-card-item')
+          : null;
+        if (!target || target.disabled || target.classList.contains('is-used')) return null;
 
         let kind = null;
         let payload = null;
+        let prevSelection = null;
         if (target.classList.contains('s5-card-item')) {
           kind = 'g5';
           payload = target.getAttribute('data-card-id');
+          prevSelection = state.g5.selectedCardId;
         } else if (target.classList.contains('g6-tile-card')) {
           kind = 'g6';
           payload = parseInt(target.getAttribute('data-tile-idx') || '-1', 10);
-          if (isNaN(payload) || payload < 0) return;
+          if (isNaN(payload) || payload < 0) return null;
+          prevSelection = state.g6.selectedTile;
         } else if (target.classList.contains('s8-card-item')) {
           kind = 'g8';
           payload = target.getAttribute('data-card-id');
+          prevSelection = state.g8.selectedCardId;
         }
-        if (!kind || payload === null) return;
+        if (!kind || payload === null) return null;
+        return { kind, payload, prevSelection, sourceEl: target };
+      };
 
-        const t = e.touches[0];
-        dragCtx = {
-          kind,
-          payload,
-          sourceEl: target,
-          startX: t.clientX,
-          startY: t.clientY,
-          lastX: t.clientX,
-          lastY: t.clientY,
-          dragging: false,
-          ghostEl: null
-        };
-      }, { passive: true });
+      const beginDragVisual = (ctx, clientX, clientY) => {
+        ctx.dragging = true;
+        userActivatedAudio = true;
+        document.body.classList.add('is-touch-dragging-active');
+        if (typeof unlockCharacterAudioForIOS === 'function') unlockCharacterAudioForIOS();
+        if (typeof playCardSelectTick === 'function') playCardSelectTick();
 
-      document.addEventListener('touchmove', (e) => {
-        if (!dragCtx || !e.touches || e.touches.length !== 1) return;
-        const t = e.touches[0];
-        const dx = t.clientX - dragCtx.startX;
-        const dy = t.clientY - dragCtx.startY;
-
-        if (!dragCtx.dragging) {
-          if (Math.hypot(dx, dy) < 12) return;
-          dragCtx.dragging = true;
-          userActivatedAudio = true;
-          if (typeof unlockCharacterAudioForIOS === 'function') unlockCharacterAudioForIOS();
-          if (typeof playCardSelectTick === 'function') playCardSelectTick();
-
-          if (dragCtx.kind === 'g5') {
-            state.g5.selectedCardId = dragCtx.payload;
-            if (typeof silenceG5Narration === 'function') silenceG5Narration();
-            else {
-              if (typeof stopSpeech === 'function') stopSpeech();
-              if (typeof duckIntroKopuzBgm === 'function') duckIntroKopuzBgm(false);
-            }
-          } else if (dragCtx.kind === 'g6' && typeof G6_TILES !== 'undefined') {
-            state.g6.selectedTile = G6_TILES[dragCtx.payload] || null;
-          } else if (dragCtx.kind === 'g8') {
-            state.g8.selectedCardId = dragCtx.payload;
+        if (ctx.kind === 'g5') {
+          state.g5.selectedCardId = ctx.payload;
+          if (typeof silenceG5Narration === 'function') silenceG5Narration();
+          else {
             if (typeof stopSpeech === 'function') stopSpeech();
             if (typeof duckIntroKopuzBgm === 'function') duckIntroKopuzBgm(false);
           }
-
-          const rect = dragCtx.sourceEl.getBoundingClientRect();
-          const ghost = dragCtx.sourceEl.cloneNode(true);
-          ghost.classList.remove('is-selected', 'is-dragging', 'is-touch-dragging');
-          ghost.classList.add('touch-drag-ghost');
-          ghost.removeAttribute('id');
-          ghost.setAttribute('aria-hidden', 'true');
-          ghost.style.width = `${Math.max(96, Math.round(rect.width))}px`;
-          ghost.style.height = `${Math.max(36, Math.round(rect.height))}px`;
-          ghost.style.left = `${t.clientX}px`;
-          ghost.style.top = `${t.clientY}px`;
-          document.body.appendChild(ghost);
-          dragCtx.ghostEl = ghost;
-          dragCtx.sourceEl.classList.add('is-touch-dragging');
+        } else if (ctx.kind === 'g6' && typeof G6_TILES !== 'undefined') {
+          state.g6.selectedTile = G6_TILES[ctx.payload] || null;
+        } else if (ctx.kind === 'g8') {
+          state.g8.selectedCardId = ctx.payload;
+          if (typeof stopSpeech === 'function') stopSpeech();
+          if (typeof duckIntroKopuzBgm === 'function') duckIntroKopuzBgm(false);
         }
 
-        e.preventDefault();
-        dragCtx.lastX = t.clientX;
-        dragCtx.lastY = t.clientY;
-        if (dragCtx.ghostEl) {
-          dragCtx.ghostEl.style.left = `${t.clientX}px`;
-          dragCtx.ghostEl.style.top = `${t.clientY}px`;
+        const rect = ctx.sourceEl.getBoundingClientRect();
+        const origW = ctx.sourceEl.offsetWidth || rect.width || 160;
+        const origH = ctx.sourceEl.offsetHeight || rect.height || 52;
+        const stageScale = origW > 0 ? (rect.width / origW) : 1;
+        ctx.visualW = rect.width || origW;
+        ctx.visualH = rect.height || origH;
+
+        const ghost = ctx.sourceEl.cloneNode(true);
+        ghost.classList.remove('is-selected', 'is-dragging', 'is-touch-dragging');
+        ghost.classList.add('touch-drag-ghost');
+        ghost.removeAttribute('id');
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.setAttribute('draggable', 'false');
+
+        const srcCs = getComputedStyle(ctx.sourceEl);
+        ghost.style.width = `${Math.round(origW)}px`;
+        ghost.style.height = `${Math.round(origH)}px`;
+        ghost.style.padding = srcCs.padding;
+        ghost.style.borderRadius = srcCs.borderRadius;
+        ghost.style.setProperty('--drag-scale', (stageScale * 1.05).toFixed(4));
+        ghost.style.left = `${clientX}px`;
+        ghost.style.top = `${clientY}px`;
+
+        const srcText = ctx.sourceEl.querySelector('.s5-card-text, .g6-tile-card-text, .s8-card-text');
+        const ghostText = ghost.querySelector('.s5-card-text, .g6-tile-card-text, .s8-card-text');
+        if (srcText && ghostText) {
+          const tCs = getComputedStyle(srcText);
+          ghostText.style.fontFamily = tCs.fontFamily;
+          ghostText.style.fontSize = tCs.fontSize;
+          ghostText.style.fontWeight = tCs.fontWeight;
+          ghostText.style.lineHeight = tCs.lineHeight;
+          ghostText.style.color = tCs.color;
+          ghostText.style.textAlign = tCs.textAlign;
         }
 
-        clearDragHover();
-        const hit = findDropTarget(dragCtx.kind, t.clientX, t.clientY);
-        if (hit && hit.el) hit.el.classList.add('is-dragover');
-      }, { passive: false });
+        document.body.appendChild(ghost);
+        ctx.ghostEl = ghost;
+        ctx.sourceEl.classList.add('is-touch-dragging');
+        setTargetsReady(ctx.kind, true);
 
-      document.addEventListener('touchend', (e) => {
-        if (!dragCtx) return;
-        const ctx = dragCtx;
-        if (!ctx.dragging) {
-          dragCtx = null;
-          return;
+        if (ctx.pointerId != null && typeof ctx.sourceEl.setPointerCapture === 'function') {
+          try { ctx.sourceEl.setPointerCapture(ctx.pointerId); } catch (err) { }
         }
-        const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : { clientX: ctx.lastX, clientY: ctx.lastY };
-        const hit = findDropTarget(ctx.kind, t.clientX, t.clientY);
-        cleanupTouchDrag();
-        if (e.cancelable) e.preventDefault();
+      };
+
+      const finishDrop = (ctx, clientX, clientY) => {
+        const hit = findDropTarget(ctx.kind, clientX, clientY, ctx.visualW, ctx.visualH);
+        const didDrag = ctx.dragging;
+        if (didDrag) suppressClickUntil = Date.now() + 360;
+        cleanupTouchDrag(!hit || !hit.key);
+        if (!didDrag) return;
 
         if (hit && hit.key) {
           if (ctx.kind === 'g5' && typeof dropG5Into === 'function') {
@@ -1078,12 +1251,135 @@
             dropG6Into(hit.key);
           } else if (ctx.kind === 'g8' && typeof dropG8Into === 'function') {
             state.g8.selectedCardId = ctx.payload;
-            dropG8Into(hit.key, { x: t.clientX, y: t.clientY });
+            dropG8Into(hit.key, { x: clientX, y: clientY });
           }
         }
-      }, { passive: false });
+      };
 
-      document.addEventListener('touchcancel', cleanupTouchDrag, { passive: true });
+      // Sürükleme bitiminde tarayıcının üretebileceği yapay click olayını engelle (kısa dokunma/tıkla-seç etkilenmez)
+      document.addEventListener('click', (e) => {
+        if (Date.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      if (window.PointerEvent) {
+        document.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+          if (!e.isPrimary) return;
+          const info = resolveDraggableCard(e.target);
+          if (!info) return;
+
+          const prevDraggable = info.sourceEl.getAttribute('draggable');
+          if (prevDraggable !== null) info.sourceEl.setAttribute('draggable', 'false');
+
+          dragCtx = {
+            ...info,
+            prevDraggable: prevDraggable !== null ? prevDraggable : 'true',
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            lastX: e.clientX,
+            lastY: e.clientY,
+            visualW: 140,
+            visualH: 48,
+            dragging: false,
+            ghostEl: null
+          };
+        }, { passive: true });
+
+        document.addEventListener('pointermove', (e) => {
+          if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
+          const dx = e.clientX - dragCtx.startX;
+          const dy = e.clientY - dragCtx.startY;
+
+          if (!dragCtx.dragging) {
+            if (Math.hypot(dx, dy) < 8) return;
+            beginDragVisual(dragCtx, e.clientX, e.clientY);
+          }
+
+          if (e.cancelable) e.preventDefault();
+          dragCtx.lastX = e.clientX;
+          dragCtx.lastY = e.clientY;
+          if (dragCtx.ghostEl) {
+            dragCtx.ghostEl.style.left = `${e.clientX}px`;
+            dragCtx.ghostEl.style.top = `${e.clientY}px`;
+          }
+
+          clearDragHover();
+          const hit = findDropTarget(dragCtx.kind, e.clientX, e.clientY, dragCtx.visualW, dragCtx.visualH);
+          if (hit && hit.el) hit.el.classList.add('is-dragover');
+        }, { passive: false });
+
+        document.addEventListener('pointerup', (e) => {
+          if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
+          const ctx = dragCtx;
+          if (ctx.dragging && e.cancelable) e.preventDefault();
+          finishDrop(ctx, e.clientX, e.clientY);
+        }, { passive: false });
+
+        document.addEventListener('pointercancel', (e) => {
+          if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
+          cleanupTouchDrag(true);
+        }, { passive: true });
+
+        // iOS Safari'de parmak sürüklenirken sayfanın lastik gibi kaymasını kesin olarak engelle
+        document.addEventListener('touchmove', (e) => {
+          if (dragCtx && e.cancelable) e.preventDefault();
+        }, { passive: false });
+      } else {
+        // Eski WebKit / yalnızca TouchEvent destekleyen cihazlar için yedek yol
+        document.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          const info = resolveDraggableCard(e.target);
+          if (!info) return;
+          const t = e.touches[0];
+          dragCtx = {
+            ...info,
+            pointerId: null,
+            startX: t.clientX,
+            startY: t.clientY,
+            lastX: t.clientX,
+            lastY: t.clientY,
+            visualW: 140,
+            visualH: 48,
+            dragging: false,
+            ghostEl: null
+          };
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+          if (!dragCtx || !e.touches || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          if (!dragCtx.dragging) {
+            if (Math.hypot(t.clientX - dragCtx.startX, t.clientY - dragCtx.startY) < 8) return;
+            beginDragVisual(dragCtx, t.clientX, t.clientY);
+          }
+          if (e.cancelable) e.preventDefault();
+          dragCtx.lastX = t.clientX;
+          dragCtx.lastY = t.clientY;
+          if (dragCtx.ghostEl) {
+            dragCtx.ghostEl.style.left = `${t.clientX}px`;
+            dragCtx.ghostEl.style.top = `${t.clientY}px`;
+          }
+          clearDragHover();
+          const hit = findDropTarget(dragCtx.kind, t.clientX, t.clientY, dragCtx.visualW, dragCtx.visualH);
+          if (hit && hit.el) hit.el.classList.add('is-dragover');
+        }, { passive: false });
+
+        document.addEventListener('touchend', (e) => {
+          if (!dragCtx) return;
+          const ctx = dragCtx;
+          const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : { clientX: ctx.lastX, clientY: ctx.lastY };
+          if (ctx.dragging && e.cancelable) e.preventDefault();
+          finishDrop(ctx, t.clientX, t.clientY);
+        }, { passive: false });
+
+        document.addEventListener('touchcancel', () => cleanupTouchDrag(true), { passive: true });
+      }
+
+      window.addEventListener('blur', () => cleanupTouchDrag(true));
     })();
 
     const handleFirstUserGestureForAudio = (ev) => {
@@ -1156,8 +1452,8 @@
       }
     } catch (e) { }
     ebaBridge.init();
-    /* Çalışma her açılışta (veya yenilendiğinde) önceki etkileşimler sıfırlanarak baştan başlar */
-    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { }
+    /* Önceki kayıt varsa kapakta "Kaldığın Yerden Devam Et / Yeni Yolculuk Başlat" sun */
+    pendingSavedJourney = (typeof peekSavedJourneyProgress === 'function') ? peekSavedJourneyProgress() : null;
     state = createInitialState();
     state.currentView = 1;
     loadSavedA11y();

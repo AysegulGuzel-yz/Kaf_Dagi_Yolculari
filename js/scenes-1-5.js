@@ -209,6 +209,7 @@
         const showPlayOverlay = () => {
           if (videoEndedOnce || state.currentView !== 1) return;
           introVideoAwaitingStart = true;
+          if (typeof setVideoLoaderVisible === 'function') setVideoLoaderVisible(hero, false);
           try { vid.pause(); } catch (e) { }
           if (vid.currentTime > 0) {
             try { vid.currentTime = 0; } catch (e) { }
@@ -221,6 +222,7 @@
           videoEndedOnce = true;
           introVideoPlaying = false;
           introVideoAwaitingStart = false;
+          if (typeof setVideoLoaderVisible === 'function') setVideoLoaderVisible(hero, false);
           if (introVideoWatchdogTimer) { clearTimeout(introVideoWatchdogTimer); introVideoWatchdogTimer = null; }
           if (typeof clearVideoSkipButton === 'function') clearVideoSkipButton('intro-video-skip-btn');
           hidePlayOverlay();
@@ -245,6 +247,9 @@
           if (introVideoWatchdogTimer) { clearTimeout(introVideoWatchdogTimer); introVideoWatchdogTimer = null; }
           if (typeof clearVideoSkipButton === 'function') clearVideoSkipButton('intro-video-skip-btn');
           hidePlayOverlay();
+          if (vid.readyState < 3 && typeof setVideoLoaderVisible === 'function') {
+            setVideoLoaderVisible(hero, true, 'Kaf Dağı’na hazırlanıyor…');
+          }
           try {
             if ('speechSynthesis' in window && window.speechSynthesis) {
               window.speechSynthesis.resume();
@@ -279,7 +284,33 @@
           }
         };
         if (playOverlay) {
-          playOverlay.onclick = startManualPlayFromOverlay;
+          if (playOverlay.classList.contains('is-resume-mode')) {
+            const btnResume = document.getElementById('btn-cover-resume');
+            const btnNew = document.getElementById('btn-cover-new-game');
+            if (btnResume) {
+              btnResume.onclick = (ev) => {
+                if (ev) ev.stopPropagation();
+                resumeSavedJourney();
+              };
+            }
+            if (btnNew) {
+              btnNew.onclick = (ev) => {
+                if (ev) ev.stopPropagation();
+                pendingSavedJourney = null;
+                try { localStorage.removeItem(STORAGE_KEY); } catch (err) { }
+                const savedA11y = { ...state.a11y };
+                state = createInitialState();
+                state.a11y = savedA11y;
+                state.currentView = 1;
+                startManualPlayFromOverlay(ev);
+              };
+            }
+          } else {
+            playOverlay.onclick = startManualPlayFromOverlay;
+          }
+        }
+        if (typeof bindVideoLoadingIndicator === 'function') {
+          bindVideoLoadingIndicator(vid, hero, () => introVideoAwaitingStart || videoEndedOnce, 'Kaf Dağı’na hazırlanıyor…');
         }
 
         const attemptUnmutedPlay = (retryOnCanPlay) => {
@@ -358,11 +389,17 @@
           if (typeof scheduleVideoSkipButton === 'function') scheduleVideoSkipButton('intro-video-skip-btn', finishIntroVideo, 3000);
         }, { once: true });
 
+        if (pendingSavedJourney) {
+          showPlayOverlay();
+          return;
+        }
+
         if (vid.readyState >= 2) {
           attemptUnmutedPlay(false);
         } else {
+          if (typeof setVideoLoaderVisible === 'function') setVideoLoaderVisible(hero, true, 'Kaf Dağı’na hazırlanıyor…');
           vid.addEventListener('loadeddata', () => {
-            if (!videoEndedOnce && vid.paused) attemptUnmutedPlay(false);
+            if (!videoEndedOnce && vid.paused && !introVideoAwaitingStart) attemptUnmutedPlay(false);
           }, { once: true });
           attemptUnmutedPlay(true);
         }
@@ -404,6 +441,32 @@
               <span class="intro-string-spark" style="--sx:14px; --sy:-92px; --sd:290ms; --ss:0.90;"></span>
             </div>
             <video id="intro-video-layer" class="intro-video-layer" src="${videoSrc('video/dedekorkutson.mp4')}" data-orig-src="video/dedekorkutson.mp4" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" preload="auto" aria-hidden="true" tabindex="-1"></video>
+            ${pendingSavedJourney ? `
+            <div id="intro-video-play-overlay" class="intro-video-play-overlay is-resume-mode" role="region" aria-label="Kaf Dağı Yolcuları — Başlangıç Seçimi" hidden>
+              <img class="intro-cover-bg" src="${imgSrc('images/sahne01_oba_giris.jpg')}" data-orig-src="images/sahne01_oba_giris.jpg" alt="" aria-hidden="true" role="presentation">
+              <div class="intro-cover-content">
+                <img class="intro-cover-title" src="${imgSrc('images/sahne01_baslik.png')}" data-orig-src="images/sahne01_baslik.png" alt="" aria-hidden="true" role="presentation">
+                <div class="intro-cover-divider" aria-hidden="true">
+                  <svg width="14" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true" focusable="false"><polygon points="9 1 13 5 9 9 5 5 9 1" stroke="currentColor" stroke-width="1.3" fill="rgba(247,225,168,0.35)"/></svg>
+                </div>
+                <p class="intro-cover-hook">Sözler dünyadan siliniyor.<br>Tepegöz’ün mağarasını sözün inceliğiyle aşabilir misin?</p>
+                <div class="intro-cover-actions">
+                  <button type="button" id="btn-cover-resume" class="intro-cover-start-btn is-resume-btn" aria-label="Kaldığın yerden devam et">
+                    <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
+                    <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
+                    <span class="intro-cover-btn-text">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                      <span>Kaldığın Yerden Devam Et</span>
+                    </span>
+                  </button>
+                  <button type="button" id="btn-cover-new-game" class="intro-cover-secondary-btn" aria-label="Önceki kaydı sıfırla ve yeni yolculuk başlat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>Yeni Yolculuk Başlat</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            ` : `
             <button type="button" id="intro-video-play-overlay" class="intro-video-play-overlay" aria-label="Kaf Dağı Yolcuları — Başla" hidden>
               <img class="intro-cover-bg" src="${imgSrc('images/sahne01_oba_giris.jpg')}" data-orig-src="images/sahne01_oba_giris.jpg" alt="" aria-hidden="true" role="presentation">
               <div class="intro-cover-content" aria-hidden="true">
@@ -422,6 +485,7 @@
                 </span>
               </div>
             </button>
+            `}
             <button type="button" id="intro-video-skip-btn" class="video-skip-btn" aria-label="Açılış videosunu geç" hidden>Geç ›</button>
             <div id="intro-bubble-stage" class="intro-bubble-stage" aria-hidden="${state.a11y.voiceEnabled ? 'true' : 'false'}">
               <div id="intro-speech-bubble" class="intro-speech-bubble" data-speaker="dede" tabindex="-1"
@@ -451,6 +515,23 @@
       const shouldAutoSpeak = lastAutoSpokenView !== 1;
       lastAutoSpokenView = 1;
       startIntroVisualSequence(shouldAutoSpeak);
+    }
+
+    function resumeSavedJourney() {
+      clearIntroTimers();
+      pendingSavedJourney = null;
+      userActivatedAudio = true;
+      firstGestureAudioHandled = true;
+      if (typeof unlockCharacterAudioForIOS === 'function') unlockCharacterAudioForIOS();
+      if (typeof setVideoUnderlyingA11yLocked === 'function') setVideoUnderlyingA11yLocked(1, false);
+      const loaded = loadSavedState();
+      if (loaded) {
+        updateEbaBadge();
+        goToView(state.currentView, true);
+        announce('Kayıtlı yolculuğunuz kaldığı yerden açıldı.', false);
+      } else {
+        completeView1();
+      }
     }
 
     function completeView1() {
@@ -517,6 +598,7 @@
 
         const showPlayOverlay = () => {
           if (videoEndedOnce || state.currentView !== 2 || !scene2VideoPlaying) return;
+          if (typeof setVideoLoaderVisible === 'function') setVideoLoaderVisible(hero, false);
           try { vid.pause(); } catch (e) { }
           try { if (vid.currentTime > 0) vid.currentTime = 0; } catch (e) { }
           scene2VideoAwaitingStart = true;
@@ -526,6 +608,7 @@
         const finishScene2Video = () => {
           if (videoEndedOnce || state.currentView !== 2) return;
           videoEndedOnce = true;
+          if (typeof setVideoLoaderVisible === 'function') setVideoLoaderVisible(hero, false);
           if (scene2VideoWatchdogTimer) { clearTimeout(scene2VideoWatchdogTimer); scene2VideoWatchdogTimer = null; }
           if (typeof clearVideoSkipButton === 'function') clearVideoSkipButton('scene2-video-skip-btn');
           hidePlayOverlay();
@@ -538,6 +621,9 @@
           }, 560);
           beginScene2NormalFlow();
         };
+        if (typeof bindVideoLoadingIndicator === 'function') {
+          bindVideoLoadingIndicator(vid, hero, () => scene2VideoAwaitingStart || videoEndedOnce, 'Sahne hazırlanıyor…');
+        }
 
         const startManualPlay = (ev) => {
           if (ev) {
@@ -971,7 +1057,7 @@
         <section class="scene-showcase is-featured">
           <figure class="scene-hero" role="presentation" style="border-bottom:none;">
             <img id="scene3-frame-1" class="intro-frame intro-frame-1" src="${imgSrc('images/sahne03_magara_onu.jpg')}" data-orig-src="images/sahne03_magara_onu.jpg" alt="" aria-hidden="true" role="presentation">
-            <img id="scene3-frame-2" class="intro-frame intro-frame-2" src="${imgSrc('images/tepegozuyku.png')}" data-orig-src="images/tepegozuyku.png" alt="" aria-hidden="true" role="presentation">
+            <img id="scene3-frame-2" class="intro-frame intro-frame-2" src="${imgSrc('images/tepegozuyku.jpg')}" data-orig-src="images/tepegozuyku.jpg" alt="" aria-hidden="true" role="presentation">
             <div id="s3-dede-memory-flash" class="s3-dede-memory-flash" aria-hidden="true" role="presentation">
               <div class="s3-memory-vignette"></div>
               <div class="s3-memory-orb">
@@ -1537,11 +1623,9 @@
       renderView4(document.getElementById('main-stage'));
     }
 
-    function formatG5StorySentence(text, setNum) {
+    function formatG5StorySentence(text) {
       let html = escapeHtml(text);
-      const highlights = setNum === 1
-        ? ['ok, Tepegöz’ün göğsüne', 'ocağın başına', 'sustu ve ertesi akşamı bekledi.']
-        : ['kırk yıllık bir emek'];
+      const highlights = ['ok, Tepegöz’ün göğsüne', 'ocağın başına', 'sustu ve ertesi akşamı bekledi.'];
       highlights.forEach(phrase => {
         const escaped = escapeHtml(phrase);
         html = html.replace(escaped, `<span class="s5-story-accent">${escaped}</span>`);
@@ -1549,27 +1633,20 @@
       return html;
     }
 
-    function renderG5StoryParagraphs(data, setNum) {
+    function renderG5StoryParagraphs(data) {
       const sents = data.sentences || [];
       const dividerHtml = `
         <div class="s5-story-divider" aria-hidden="true" role="presentation">
           <svg viewBox="0 0 18 10" fill="none" aria-hidden="true" focusable="false"><polygon points="9 1 13 5 9 9 5 5 9 1" stroke="currentColor" stroke-width="1.3" fill="rgba(166,118,52,0.28)"/><circle cx="2" cy="5" r="1.1" fill="currentColor"/><circle cx="16" cy="5" r="1.1" fill="currentColor"/></svg>
         </div>
       `;
-      const spanFor = (idx) => `<span id="g5-sent-${idx}" class="story-sentence">${formatG5StorySentence(sents[idx], setNum)}</span>`;
-      if (setNum === 1 && sents.length >= 8) {
+      const spanFor = (idx) => `<span id="g5-sent-${idx}" class="story-sentence">${formatG5StorySentence(sents[idx])}</span>`;
+      if (sents.length >= 8) {
         return `
           <p class="s5-story-p">${[0, 1, 2, 3].map(spanFor).join(' ')}</p>
           <p class="s5-story-p">${[4, 5, 6].map(spanFor).join(' ')}</p>
           ${dividerHtml}
           <p class="s5-story-p">${spanFor(7)}</p>
-        `;
-      }
-      if (sents.length >= 4) {
-        return `
-          <p class="s5-story-p">${[0, 1].map(spanFor).join(' ')}</p>
-          ${dividerHtml}
-          <p class="s5-story-p">${sents.slice(2).map((_, k) => spanFor(k + 2)).join(' ')}</p>
         `;
       }
       return `<p class="s5-story-p">${sents.map((_, idx) => spanFor(idx)).join(' ')}</p>`;
@@ -1580,7 +1657,6 @@
 
     function renderView5(stage) {
       const data = getG5Data();
-      const setNum = state.questionSet === 2 ? 2 : 1;
       const remainingCards = data.cards.filter(c => !state.g5.placed[c.id]);
       const acikPlaced = data.cards.filter(c => state.g5.placed[c.id] === 'acik');
       const ortukPlaced = data.cards.filter(c => state.g5.placed[c.id] === 'ortuk');
@@ -1605,7 +1681,7 @@
                 </button>
               </div>
               <div class="s5-story-body">
-                ${renderG5StoryParagraphs(data, setNum)}
+                ${renderG5StoryParagraphs(data)}
               </div>
             </article>
 
@@ -1886,13 +1962,10 @@
       const boxEl = document.querySelector('.s5-complete-box');
       if (boxEl) boxEl.hidden = true;
       const data = getG5Data();
-      const isSet2 = state.questionSet === 2;
       const leadHtml = autoPlacedBoxName
         ? `<p class="g5-modal-lead">Son kart doğru kutu olan <strong>${escapeHtml(autoPlacedBoxName)}</strong> sandığına yerleştirildi.</p>`
         : '';
-      const shortSummary = isSet2
-        ? 'Tüm cümle kartları doğru kutulara yerleştirildi.'
-        : 'Tüm cümle kartları doğru kutulara yerleştirildi; Tepegöz’ün zayıf anı çözüldü.';
+      const shortSummary = 'Tüm cümle kartları doğru kutulara yerleştirildi; Tepegöz’ün zayıf anı çözüldü.';
 
       openModal(
         'Zayıf Yer Bulundu · Açık ve Örtük İleti',
@@ -1976,6 +2049,10 @@
           state.g5.selectedCardId = null;
           persistState();
           renderView5(document.getElementById('main-stage'));
+          if (typeof triggerWrongShakeFeedback === 'function') {
+            triggerWrongShakeFeedback(`.s5-card-item[data-card-id="${cardId}"]`);
+            triggerWrongShakeFeedback(`#bucket-${bucket}`);
+          }
           setDockFeedback('İpucu', card.hint, 'warning');
           announce(`Yanlış kutu. İpucu: ${card.hint}`, true);
           focusSafe(`.duo-tile[data-card-id="${cardId}"]:not(.is-used)`);

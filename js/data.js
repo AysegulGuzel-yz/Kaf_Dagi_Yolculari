@@ -268,81 +268,7 @@
       }
     ];
 
-    /* GÖRÜNÜM 4 — SÖZ ÇEMBERİ: SET 2 (Tekrar oynama seti — Picasso'nun Hatları & Selim İleri'yle Mülakat kavramlarıyla) */
-    const WHEEL_SET_2 = [
-      {
-        id: 'w2_a', letter: 'A', concept: 'açık ileti',
-        def: 'Selim İleri’yle Mülakat metnindeki gibi, düşüncenin okura yoruma kapalı ve doğrudan sunulduğu ileti.',
-        hint: 'Söylenmek istenen, satır arasına gizlenmeden doğrudan belirtilir.',
-        answers: ['açık ileti', 'açık'],
-        options: ['açık ileti', 'örtük ileti', 'söz varlığı']
-      },
-      {
-        id: 'w2_c', letter: 'Ç', concept: 'çağrışım',
-        def: 'Picasso’nun Hatları’ndaki bir çizginin ya da şiirdeki bir sözün zihinde başka duygu ve düşünceleri uyandırması.',
-        hint: 'Sözcüklerin okurda uyandırdığı yeni bağlar.',
-        answers: ['çağrışım'],
-        options: ['çağrışım', 'gerçeklik', 'sürükleyicilik']
-      },
-      {
-        id: 'w2_e', letter: 'E', concept: 'edebî dil',
-        def: 'Sanatçının sözcükleri günlük kullanımın ötesinde, estetik etki ve çok anlamlılık oluşturacak biçimde kullanması.',
-        hint: 'Sanatsal metinlere incelik katan dil.',
-        answers: ['edebî dil', 'edebi dil'],
-        options: ['edebî dil', 'günlük dil', 'açık ileti']
-      },
-      {
-        id: 'w2_g', letter: 'G', concept: 'gerçeklik',
-        def: 'Dış dünyada var olan ve sanatçının kendi duyarlılığından geçirerek eserine malzeme yaptığı yaşam.',
-        hint: 'Kurmaca metnin yola çıktığı dış dünya.',
-        answers: ['gerçeklik'],
-        options: ['gerçeklik', 'kurmaca', 'hayal gücü']
-      },
-      {
-        id: 'w2_i', letter: 'İ', concept: 'imge',
-        def: 'Dilin imkânlarını zorlayarak okurun zihninde duyularla algılanabilir özgün bir tasarım oluşturma.',
-        hint: 'Şairin sözcüklere yeni anlamlar yükleyerek kurduğu zihinsel görüntü.',
-        answers: ['imge'],
-        options: ['imge', 'sembol', 'gerçeklik']
-      },
-      {
-        id: 'w2_k', letter: 'K', concept: 'kurmaca',
-        def: 'Gerçekliğin sanatçı tarafından yeniden tasarlanıp düzenlenmesiyle ortaya çıkan hayalî metin dünyası.',
-        hint: 'Hikâye ve romanların dayandığı yeniden oluşturma ilkesi.',
-        answers: ['kurmaca'],
-        options: ['kurmaca', 'gerçeklik', 'söz varlığı']
-      },
-      {
-        id: 'w2_o', letter: 'Ö', concept: 'örtük ileti',
-        def: 'Picasso’nun Hatları hikâyesinde okurun kendi çıkarımıyla sezdiği, doğrudan söylenmeyen derin anlam.',
-        hint: 'Açıkça yazılmaz; okurun metni yorumlamasıyla bulunur.',
-        answers: ['örtük ileti', 'örtük'],
-        options: ['örtük ileti', 'açık ileti', 'sürükleyicilik']
-      },
-      {
-        id: 'w2_s1', letter: 'S', concept: 'söz varlığı',
-        def: 'Bir dildeki ya da bir yazarın eserlerindeki sözcük, deyim, atasözü ve kalıp ifadelerin bütünü.',
-        hint: 'Bir yazarın dil hazinesini ifade eden kavram.',
-        answers: ['söz varlığı'],
-        options: ['söz varlığı', 'sembol', 'sürükleyicilik']
-      },
-      {
-        id: 'w2_s2', letter: 'S', concept: 'sürükleyicilik',
-        def: 'Bir metnin okurun merakını canlı tutarak onu sonuna kadar okuma isteği uyandırma özelliği.',
-        hint: 'Okuru metnin içine çekip bıraktırmayan anlatım niteliği.',
-        answers: ['sürükleyicilik'],
-        options: ['sürükleyicilik', 'yaratıcılık', 'söz varlığı']
-      },
-      {
-        id: 'w2_y', letter: 'Y', concept: 'yaratıcılık',
-        def: 'Selim İleri’yle Mülakat’ta da vurgulanan, sanatçının alışılmışı aşarak özgün bir eser kurabilme gücü.',
-        hint: 'Taklidin karşıtı, yeni ve özgün olanı ortaya koyma gücü.',
-        answers: ['yaratıcılık'],
-        options: ['yaratıcılık', 'çağrışım', 'gerçeklik']
-      }
-    ];
-
-    /* GÖRÜNÜM 5 — ZAYIF YER (Açık / Örtük İleti — v3: Tepegöz'ün derin uykusu) */
+    /* GÖRÜNÜM 5 — ZAYIF YER (Açık / Örtük İleti — Tepegöz'ün derin uykusu) */
     const G5_DATA = {
       1: {
         title: 'Basat’ın Tepegöz’le İlk Karşılaşması',
@@ -373,35 +299,6 @@
           {
             id: 'c4', text: 'Basat, bir sonraki adımını Tepegöz’ün uykusuna göre planladı.', category: 'ortuk', concept: 'örtük ileti',
             hint: 'Basat planını söylüyor mu? “Sustu ve ertesi akşamı bekledi.” cümlesi size ne sezdiriyor?'
-          }
-        ]
-      },
-      2: {
-        title: 'Ustanın Çizgisi (Picasso’nun Hatları’ndan Esinle)',
-        sentences: [
-          'Ziyaretçi, ustanın birkaç saniyede çizdiği desene uzun uzun baktı.',
-          '“Bu kadar kısa sürede çizilen bir desen nasıl bu denli değerli olur?” diye sordu.',
-          'Usta fırçasını masaya bıraktı, pencereden akşam güneşine baktı.',
-          '“O birkaç çizginin ardında kırk yıllık bir emek duruyor.” dedi ve gülümsedi.'
-        ],
-        footnote: 'İkinci soru seti için ders kitabındaki “Picasso’nun Hatları” metnindeki sanat anlayışından hareketle oluşturulmuştur.',
-        explanation: 'Ziyaretçinin sorusu ve ustanın kırk yıllık emekten söz etmesi metinde doğrudan (açık) yer alır. Sanatın değerinin yalnızca harcanan dakikalara değil birikime dayandığı ve ziyaretçinin başlangıçta emeği küçümsediği ise sezdirilen (örtük) iletilerdir.',
-        cards: [
-          {
-            id: 's2c1', text: 'Usta, deseni birkaç saniyede çizmiştir.', category: 'acik', concept: 'açık ileti',
-            hint: 'Bu bilgi parçada doğrudan söyleniyor mu?'
-          },
-          {
-            id: 's2c2', text: 'Sanat eserinin değeri, yalnızca çizim süresine göre ölçülemez.', category: 'ortuk', concept: 'örtük ileti',
-            hint: 'Ustanın sözünden okurun çıkardığı temel düşünce nedir?'
-          },
-          {
-            id: 's2c3', text: 'Usta, fırçasını masaya bırakıp pencereden dışarıya baktı.', category: 'acik', concept: 'açık ileti',
-            hint: 'Metinde doğrudan betimlenen bir hareket midir?'
-          },
-          {
-            id: 's2c4', text: 'Ziyaretçi, ilk anda sanatçının arkasındaki birikimi fark edememiştir.', category: 'ortuk', concept: 'örtük ileti',
-            hint: 'Ziyaretçinin sorusundan onun tutumuna dair ne çıkarıyoruz?'
           }
         ]
       }
@@ -481,7 +378,6 @@
         maxUnlockedView: 1,
         character: 'bengu', // 'bengu' | 'ayaz'
         characterChosen: false,
-        questionSet: 1,     // 1 veya 2 (Leveli tekrar oyna ile 2'ye geçer)
         hasCompletedOnce: false,
         teacherUnlockAll: false,
         ebaCompletedSent: false,
@@ -638,6 +534,33 @@
         } catch (e) { }
       }
     };
+
+    let pendingSavedJourney = null;
+
+    function peekSavedJourneyProgress() {
+      const raw = ebaBridge.load();
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.currentView !== 'number') return null;
+        const hasProgress = (parsed.currentView > 1 && parsed.currentView <= 11)
+          || Boolean(parsed.characterChosen)
+          || Object.keys((parsed.g4 && parsed.g4.statuses) || {}).length > 0
+          || Object.keys((parsed.g5 && parsed.g5.placed) || {}).length > 0
+          || Object.keys((parsed.g6 && parsed.g6.matched) || {}).length > 0
+          || Object.keys((parsed.g8 && parsed.g8.placed) || {}).length > 0
+          || Boolean(parsed.g9 && typeof parsed.g9.text === 'string' && parsed.g9.text.trim().length > 0);
+        if (!hasProgress) return null;
+        const viewId = (parsed.currentView >= 1 && parsed.currentView <= 11) ? parsed.currentView : 1;
+        const meta = VIEWS.find(v => v.id === viewId);
+        return {
+          viewId,
+          viewLabel: meta ? meta.label : 'Yolculuk'
+        };
+      } catch (e) {
+        return null;
+      }
+    }
 
     function persistState() {
       const toSave = { ...state };
