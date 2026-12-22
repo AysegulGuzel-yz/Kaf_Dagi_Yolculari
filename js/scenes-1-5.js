@@ -297,11 +297,13 @@
               btnNew.onclick = (ev) => {
                 if (ev) ev.stopPropagation();
                 pendingSavedJourney = null;
-                try { localStorage.removeItem(STORAGE_KEY); } catch (err) { }
+                if (typeof ebaBridge !== 'undefined' && typeof ebaBridge.clear === 'function') ebaBridge.clear();
                 const savedA11y = { ...state.a11y };
                 state = createInitialState();
+                state.hasOpenedOnce = true;
                 state.a11y = savedA11y;
                 state.currentView = 1;
+                persistState();
                 startManualPlayFromOverlay(ev);
               };
             }

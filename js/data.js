@@ -376,6 +376,7 @@
       return {
         currentView: 1,
         maxUnlockedView: 1,
+        hasOpenedOnce: false,
         character: 'bengu', // 'bengu' | 'ayaz'
         characterChosen: false,
         hasCompletedOnce: false,
@@ -472,10 +473,11 @@
     let userActivatedAudio = false;
     let lastInputModality = 'pointer';
 
-    /* SCORM 1.2 / 2004 + localStorage Köprüsü */
+    /* SCORM 1.2 / 2004 + Kullanıcıya Özgü localStorage Köprüsü (EBA hesap izolasyonu) */
     const ebaBridge = {
       api: null,
       version: null,
+      studentId: '',
       init() {
         try {
           let win = window;
@@ -486,13 +488,27 @@
             win = win.parent;
           }
           if (this.api) {
-            if (this.version === '2004') this.api.Initialize('');
-            else this.api.LMSInitialize('');
+            if (this.version === '2004') {
+              this.api.Initialize('');
+              this.studentId = String(this.api.GetValue('cmi.learner_id') || '').trim();
+            } else {
+              this.api.LMSInitialize('');
+              this.studentId = String(this.api.LMSGetValue('cmi.core.student_id') || '').trim();
+            }
           }
         } catch (e) { }
       },
+      getLocalKey() {
+        if (this.api) {
+          return this.studentId ? `${STORAGE_KEY}__eba_${this.studentId}` : null;
+        }
+        return STORAGE_KEY;
+      },
       save(dataStr) {
-        try { localStorage.setItem(STORAGE_KEY, dataStr); } catch (e) { }
+        const localKey = this.getLocalKey();
+        if (localKey) {
+          try { localStorage.setItem(localKey, dataStr); } catch (e) { }
+        }
         try {
           if (this.api && dataStr.length < 3900) {
             if (this.version === '2004') {
@@ -505,6 +521,23 @@
           }
         } catch (e) { }
       },
+      clear() {
+        const localKey = this.getLocalKey();
+        if (localKey) {
+          try { localStorage.removeItem(localKey); } catch (e) { }
+        }
+        try {
+          if (this.api) {
+            if (this.version === '2004') {
+              this.api.SetValue('cmi.suspend_data', '');
+              this.api.Commit('');
+            } else {
+              this.api.LMSSetValue('cmi.suspend_data', '');
+              this.api.LMSCommit('');
+            }
+          }
+        } catch (e) { }
+      },
       load() {
         try {
           if (this.api) {
@@ -512,6 +545,11 @@
               ? this.api.GetValue('cmi.suspend_data')
               : this.api.LMSGetValue('cmi.suspend_data');
             if (raw && raw.startsWith('{')) return raw;
+            const userKey = this.getLocalKey();
+            if (userKey) {
+              try { return localStorage.getItem(userKey); } catch (e2) { return null; }
+            }
+            return null;
           }
         } catch (e) { }
         try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
@@ -543,14 +581,15 @@
       try {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed.currentView !== 'number') return null;
-        const hasProgress = (parsed.currentView > 1 && parsed.currentView <= 11)
+        const hasPreviousSession = Boolean(parsed.hasOpenedOnce)
+          || (parsed.currentView > 1 && parsed.currentView <= 11)
           || Boolean(parsed.characterChosen)
           || Object.keys((parsed.g4 && parsed.g4.statuses) || {}).length > 0
           || Object.keys((parsed.g5 && parsed.g5.placed) || {}).length > 0
           || Object.keys((parsed.g6 && parsed.g6.matched) || {}).length > 0
           || Object.keys((parsed.g8 && parsed.g8.placed) || {}).length > 0
           || Boolean(parsed.g9 && typeof parsed.g9.text === 'string' && parsed.g9.text.trim().length > 0);
-        if (!hasProgress) return null;
+        if (!hasPreviousSession) return null;
         const viewId = (parsed.currentView >= 1 && parsed.currentView <= 11) ? parsed.currentView : 1;
         const meta = VIEWS.find(v => v.id === viewId);
         return {

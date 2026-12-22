@@ -1452,10 +1452,14 @@
       }
     } catch (e) { }
     ebaBridge.init();
-    /* Önceki kayıt varsa kapakta "Kaldığın Yerden Devam Et / Yeni Yolculuk Başlat" sun */
+    /* EBA kullanıcı hesabında ilk kez açılıyorsa yalnızca "Başla" görünür; bir kez açıp kapattıysa sonraki açılışta "Kaldığın Yerden Devam Et" de çıkar */
     pendingSavedJourney = (typeof peekSavedJourneyProgress === 'function') ? peekSavedJourneyProgress() : null;
     state = createInitialState();
     state.currentView = 1;
+    state.hasOpenedOnce = true;
+    if (!pendingSavedJourney) {
+      persistState();
+    }
     loadSavedA11y();
     applyA11ySettings();
     hydrateEmbeddedImages(document);
