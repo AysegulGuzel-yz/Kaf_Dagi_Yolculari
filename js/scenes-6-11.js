@@ -466,11 +466,6 @@
               `;
         }).join('')}
           </div>
-          ${g6ModalNotice ? `
-            <div class="inline-hint-box ${g6ModalNotice.type === 'reveal' ? 'is-reveal' : g6ModalNotice.type === 'success' ? 'is-success' : ''}" role="status" style="margin-top:2px;">
-              <strong>${escapeHtml(g6ModalNotice.title)}:</strong> ${escapeHtml(g6ModalNotice.text)}
-            </div>
-          ` : ''}
           ${state.g6.mcqDone ? `
             <div class="g6-stage1-scroll-box is-short-banner" role="note">
               <p class="g6-scroll-lead"><strong>Sembol Yorumu Tamamlandı!</strong> Ocak harlandı.</p>
@@ -642,14 +637,14 @@
         state.g6.mcqFirstTryOk = false;
         state.g6.mcqWrongKeys.push(key);
         if (state.g6.mcqAttempts === 1) {
-          g6ModalNotice = { type: 'hint', title: 'İpucu', text: G6_MCQ.hint };
+          g6ModalNotice = null;
           persistState();
           renderView6(document.getElementById('main-stage'));
-          announce(`İpucu: ${G6_MCQ.hint}`, true);
+          announce('Yanlış seçenek. Tekrar deneyiniz.', true);
           focusSafe('#g6-stage-modal-body .mcq-option:not(.is-locked)');
         } else {
           state.g6.mcqDone = true;
-          g6ModalNotice = { type: 'reveal', title: 'Doğru Seçenek: B', text: 'Doğru seçenek B olarak işaretlendi.' };
+          g6ModalNotice = null;
           unlockNextIfReady();
           renderView6(document.getElementById('main-stage'));
           triggerG6FullBlazeCelebration();
@@ -2209,7 +2204,7 @@
               ` : `
                 <h2 class="s11-subtitle">Yolculuk henüz tamamlanmadı.</h2>
                 <p class="s11-desc">
-                  Yukarıda “Bekliyor” yazan ${pendingCount === 1 ? 'sahneye' : 'sahnelere'} tıklayarak<br>maceraya kaldığınız yerden devam edebilirsiniz.
+                  Yukarıda “Bekliyor” yazan sahneye tıklayarak<br>maceraya kaldığın yerden devam edebilirsin.
                 </p>
               `}
             </div>
@@ -2248,7 +2243,7 @@
           if (typeof playLevel1FinaleChordAndWings === 'function') playLevel1FinaleChordAndWings();
         }
       } else {
-        setDockFeedback('Yolculuk Devam Ediyor', `Yukarıda “Bekliyor” yazan ${pendingCount === 1 ? 'sahneye' : 'sahnelere'} tıklayarak maceraya kaldığınız yerden devam edebilirsiniz.`, 'warning');
+        setDockFeedback('Yolculuk Devam Ediyor', 'Yukarıda “Bekliyor” yazan sahneye tıklayarak maceraya kaldığın yerden devam edebilirsin.', 'warning');
         if (lastAutoSpokenView !== 11) {
           lastAutoSpokenView = 11;
         }
