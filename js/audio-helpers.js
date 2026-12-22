@@ -3215,6 +3215,8 @@
         if (typeof g6ModalNotice !== 'undefined') g6ModalNotice = null;
       } else if (viewId === 8) {
         if (typeof g8SuppressCompleteBox !== 'undefined') g8SuppressCompleteBox = false;
+        if (typeof g8AwakenResetTimer !== 'undefined' && g8AwakenResetTimer) { clearTimeout(g8AwakenResetTimer); g8AwakenResetTimer = null; }
+        if (typeof g8SleepMood !== 'undefined') g8SleepMood = 'deep';
         state.g8 = fresh.g8;
       } else if (viewId === 9) {
         state.g9 = fresh.g9;

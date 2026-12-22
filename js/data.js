@@ -420,7 +420,9 @@
           firstTryOk: {},
           selectedCardId: null,
           explanationShown: false,
-          cardOrder: null
+          cardOrder: null,
+          wrongStreak: 0,
+          awakenedOnce: false
         },
         g9: {
           text: '',

@@ -468,7 +468,7 @@
           </div>
           ${state.g6.mcqDone ? `
             <div class="g6-stage1-scroll-box is-short-banner" role="note">
-              <p class="g6-scroll-lead"><strong>Sembol Yorumu Tamamlandı!</strong> Ocak harlandı.</p>
+              <p class="g6-scroll-lead"><strong>Sembol Yorumu Tamamlandı!</strong> Ocak harlandı.${(G6_VERSES.every(v => state.g6.firstTryOk[v.id] === true) && state.g6.mcqFirstTryOk === true) ? ' <span class="gold-seal-chip is-inline-seal">★ Altın Mühür</span>' : ''}</p>
             </div>
           ` : ''}
         `;
@@ -1045,23 +1045,27 @@
     }
 
     let g8TensionVignetteTimer = null;
-    let g8SleepMood = 'deep'; // 'deep' | 'stirring' | 'settling'
+    let g8SleepMood = 'deep'; // 'deep' | 'stirring' | 'settling' | 'awake'
     let g8SleepTimer1 = null;
     let g8SleepTimer2 = null;
+    let g8AwakenResetTimer = null;
     let g8SleepCalmFlash = false;
     let g8SleepCalmTimer = null;
 
-    function getG8SleepMoodMeta(mood, isAllDone = false) {
+    function getG8SleepMoodMeta(mood, isAllDone = false, wrongStreak = 0) {
+      if (mood === 'awake') {
+        return { label: 'Gözünü araladı!', cls: 'is-stirring is-awake', bars: 0, eye: 'open' };
+      }
       if (isAllDone && mood === 'deep') {
         return { label: 'Derin uykuda kaldı ✓', cls: 'is-deep is-escaped', bars: 3, eye: 'closed' };
       }
       if (mood === 'stirring') {
-        return { label: 'Kıpırdandı!', cls: 'is-stirring', bars: 1, eye: 'open' };
+        return { label: wrongStreak >= 2 ? 'Gözü aralanıyor!' : 'Kıpırdandı!', cls: 'is-stirring', bars: 1, eye: 'open' };
       }
       if (mood === 'settling') {
         return { label: 'Yeniden dalıyor…', cls: 'is-settling', bars: 2, eye: 'half' };
       }
-      return { label: 'Derin uyku', cls: 'is-deep', bars: 3, eye: 'closed' };
+      return { label: wrongStreak >= 2 ? 'Uykusu çok hafif!' : 'Derin uyku', cls: wrongStreak >= 2 ? 'is-settling' : 'is-deep', bars: Math.max(1, 3 - wrongStreak), eye: wrongStreak >= 2 ? 'half' : 'closed' };
     }
 
     function renderG8SleepBadgeIconHtml(eyeState) {
@@ -1080,13 +1084,19 @@
       `;
     }
 
-    function renderG8SleepBadgeInnerHtml(meta) {
+    function renderG8SleepBadgeInnerHtml(meta, wrongStreak = 0) {
+      const streak = Math.max(0, Math.min(3, wrongStreak || 0));
+      const dotsHtml = [0, 1, 2].map(i => {
+        const isLost = i >= (3 - streak);
+        return `<span class="s8-silence-dot ${isLost ? 'is-alert' : 'is-safe'}"></span>`;
+      }).join('');
       return `
         <span class="s8-sleep-icon-wrap" aria-hidden="true">${renderG8SleepBadgeIconHtml(meta.eye)}</span>
         <span class="s8-sleep-text-col">
           <span class="s8-sleep-top-row">
             <span class="s8-sleep-dot"></span>
             <span class="s8-sleep-title">TEPEGÖZ</span>
+            <span class="s8-silence-dots" aria-hidden="true">${dotsHtml}</span>
           </span>
           <span class="s8-sleep-state">${meta.label}</span>
         </span>
@@ -1097,15 +1107,79 @@
       const el = document.getElementById('s8-sleep-badge');
       if (!el) return;
       const allDone = G8_CARDS.every(c => Boolean(state.g8.placed[c.id]));
-      const meta = getG8SleepMoodMeta(g8SleepMood, allDone);
+      const streak = state.g8.wrongStreak || 0;
+      const meta = getG8SleepMoodMeta(g8SleepMood, allDone, streak);
       el.className = `s8-sleep-badge ${meta.cls}${g8SleepCalmFlash ? ' is-calm-flash' : ''}`;
-      el.innerHTML = renderG8SleepBadgeInnerHtml(meta);
+      el.innerHTML = renderG8SleepBadgeInnerHtml(meta, streak);
       if (typeof hydrateEmbeddedImages === 'function') hydrateEmbeddedImages(el);
       if (withPulse && !state.a11y.reducedMotion) {
         el.classList.remove('is-transitioning');
         void el.offsetWidth;
         el.classList.add('is-transitioning');
       }
+    }
+
+    function triggerG8TepegozAwakenReset() {
+      if (g8SleepTimer1) { clearTimeout(g8SleepTimer1); g8SleepTimer1 = null; }
+      if (g8SleepTimer2) { clearTimeout(g8SleepTimer2); g8SleepTimer2 = null; }
+      if (g8AwakenResetTimer) { clearTimeout(g8AwakenResetTimer); g8AwakenResetTimer = null; }
+      g8SleepCalmFlash = false;
+      g8SleepMood = 'awake';
+      if (typeof playWoodBounceSound === 'function') playWoodBounceSound();
+      playG8WrongGateTensionSound();
+      triggerG8TensionVignette();
+      syncG8SleepBadgeDom(true);
+
+      const canvas = document.querySelector('.s8-board-canvas');
+      if (canvas) {
+        let ov = document.getElementById('s8-awaken-overlay');
+        if (!ov) {
+          ov = document.createElement('div');
+          ov.id = 's8-awaken-overlay';
+          ov.className = 's8-awaken-overlay';
+          ov.setAttribute('role', 'alert');
+          canvas.appendChild(ov);
+        }
+        ov.innerHTML = `
+          <div class="s8-awaken-card">
+            <img class="s8-awaken-portrait" src="${imgSrc('images/tepegoz_kipirdadi.jpg')}" data-orig-src="images/tepegoz_kipirdadi.jpg" alt="" aria-hidden="true" role="presentation">
+            <div class="s8-awaken-copy">
+              <div class="s8-awaken-title">Tepegöz gözünü araladı!</div>
+              <div class="s8-awaken-sub">Üst üste üç hata sürüde ses çıkardı; kapı önünden sessizce yeniden deneyin…</div>
+            </div>
+          </div>
+        `;
+        if (typeof hydrateEmbeddedImages === 'function') hydrateEmbeddedImages(ov);
+      }
+
+      announce('Tepegöz gözünü araladı! Üst üste üç hata sürüde ses çıkardı; Postla Çık sahnesi başa alınıyor.', true);
+      const delayMs = (state.a11y && state.a11y.reducedMotion) ? 1100 : 2150;
+      g8AwakenResetTimer = setTimeout(() => {
+        g8AwakenResetTimer = null;
+        if (state.currentView !== 8) {
+          g8SleepMood = 'deep';
+          return;
+        }
+        state.g8.placed = {};
+        state.g8.attempts = {};
+        state.g8.firstTryOk = {};
+        state.g8.selectedCardId = null;
+        state.g8.explanationShown = false;
+        state.g8.cardOrder = null;
+        state.g8.wrongStreak = 0;
+        state.g8.awakenedOnce = true;
+        g8SleepMood = 'settling';
+        persistState();
+        renderView8(document.getElementById('main-stage'));
+        g8SleepTimer2 = setTimeout(() => {
+          g8SleepTimer2 = null;
+          if (state.currentView === 8) {
+            g8SleepMood = 'deep';
+            syncG8SleepBadgeDom(true);
+          }
+        }, 1600);
+        announce('Tepegöz yeniden uykuya dalıyor. Kartlar yeniden dizildi, sessizce devam edebilirsiniz.', false);
+      }, delayMs);
     }
 
     function triggerG8SleepMoodCalm() {
@@ -1423,8 +1497,8 @@
           <div class="s8-board-canvas">
             <img class="s8-board-img" src="${imgSrc('images/sahne08_magara_kapisi.jpg')}" data-orig-src="images/sahne08_magara_kapisi.jpg" alt="" aria-hidden="true" role="presentation">
 
-            <div id="s8-sleep-badge" class="s8-sleep-badge ${getG8SleepMoodMeta(g8SleepMood, allDone).cls}${g8SleepCalmFlash ? ' is-calm-flash' : ''}${g8SleepMood !== 'deep' ? ' is-transitioning' : ''}" aria-hidden="true">
-              ${renderG8SleepBadgeInnerHtml(getG8SleepMoodMeta(g8SleepMood, allDone))}
+            <div id="s8-sleep-badge" class="s8-sleep-badge ${getG8SleepMoodMeta(g8SleepMood, allDone, state.g8.wrongStreak || 0).cls}${g8SleepCalmFlash ? ' is-calm-flash' : ''}${g8SleepMood !== 'deep' ? ' is-transitioning' : ''}" aria-hidden="true">
+              ${renderG8SleepBadgeInnerHtml(getG8SleepMoodMeta(g8SleepMood, allDone, state.g8.wrongStreak || 0), state.g8.wrongStreak || 0)}
             </div>
 
             <div class="s8-cards-zone" role="group" aria-label="Cümle kartları (${remaining.length} kalan)">
@@ -1621,12 +1695,14 @@
       g8SuppressCompleteBox = true;
       const boxEl = document.querySelector('.s8-complete-box');
       if (boxEl) boxEl.hidden = true;
+      const isGoldG8 = !state.g8.awakenedOnce && G8_CARDS.every(c => state.g8.firstTryOk[c.id] === true);
       const leadHtml = autoPlacedGateName
         ? `<p class="g5-modal-lead">Son cümle doğru kapı olan <strong>${escapeHtml(autoPlacedGateName)}</strong> bölümüne yerleştirildi.</p>`
         : '';
       openModal(
         'Mağaradan Çıkıldı · Edebî Dil ve Günlük Dil',
         renderModalParchmentBox(`
+          ${isGoldG8 ? '<div class="gold-seal-chip is-modal-seal" role="status">★ Altın Mühür Kazanıldı · Hatasız Tamamlama</div>' : ''}
           ${leadHtml}
           <p class="g5-modal-lead" style="font-weight:700;">Sürü sessizce geçti; iki kardeş şafağa çıktı!</p>
         `, 'is-short-result'),
@@ -1687,9 +1763,11 @@
       if (!card || state.g8.placed[cardId]) return;
 
       const prevAttempts = state.g8.attempts[cardId] || 0;
+      if (g8AwakenResetTimer) return;
       if (card.category === gate) {
         const flight = captureG8CardFlight(cardId, gate, dropPt);
         state.g8.placed[cardId] = gate;
+        state.g8.wrongStreak = 0;
         if (state.g8.firstTryOk[cardId] === undefined) state.g8.firstTryOk[cardId] = (prevAttempts === 0);
         state.g8.selectedCardId = null;
         const rem = G8_CARDS.filter(c => !state.g8.placed[c.id]).length;
@@ -1712,6 +1790,13 @@
         const nextAttempts = prevAttempts + 1;
         state.g8.attempts[cardId] = nextAttempts;
         state.g8.firstTryOk[cardId] = false;
+        state.g8.wrongStreak = (state.g8.wrongStreak || 0) + 1;
+        if (state.g8.wrongStreak >= 3) {
+          state.g8.selectedCardId = null;
+          persistState();
+          triggerG8TepegozAwakenReset();
+          return;
+        }
         if (nextAttempts === 1) {
           state.g8.selectedCardId = null;
           persistState();
@@ -2041,9 +2126,6 @@
               <div class="s10-nb-note-box">
                 <p class="s10-nb-note-text">“${escapeHtml(noteText)}”</p>
               </div>
-              <div class="s10-nb-kopuz">
-                ${renderKopuzBadgeHtml(1)}
-              </div>
             </div>
 
             <h3 class="s10-plaque-title is-left">Tekrarı Önerilen Kavramlar</h3>
@@ -2106,9 +2188,32 @@
       }
     }
 
+    /* Altın Mühürler (ilk denemede hatasız tamamlama) ve Yolcu Ünvanı hesabı */
+    function computeGoldSeals() {
+      const r = computeLevel1Summary();
+      const byView = {
+        4: isViewCompleted(4) && r.wheelFirst === getWheelData().length,
+        5: isViewCompleted(5) && r.g5First === getG5Data().cards.length,
+        6: isViewCompleted(6) && r.g6First === (G6_VERSES.length + 1),
+        8: isViewCompleted(8) && !state.g8.awakenedOnce && r.g8First === G8_CARDS.length
+      };
+      const count = [4, 5, 6, 8].filter(id => byView[id]).length;
+      let rankTitle = 'Genç Yolcu';
+      let rankCls = 'is-rank-novice';
+      if (count === 4) {
+        rankTitle = 'Usta Ozan';
+        rankCls = 'is-rank-master';
+      } else if (count >= 2) {
+        rankTitle = 'Bilge Yolcu';
+        rankCls = 'is-rank-sage';
+      }
+      return { byView, count, total: 4, rankTitle, rankCls };
+    }
+
     /* ---------- GÖRÜNÜM 11: TEBRİKLER & EBA TAMAMLAMA KONTROLÜ (tebrikler.png ENTEGRE PANO) ---------- */
     function renderView11(stage) {
       const allDone = isAllCompleted();
+      const goldSeals = computeGoldSeals();
       const tasks = VIEWS.filter(v => v.trackable);
       const pendingTasks = tasks.filter(t => !isViewCompleted(t.id));
       const pendingCount = pendingTasks.length;
@@ -2191,17 +2296,18 @@
               <ul class="s11-completion-grid" aria-label="Oyun görevleri durumu">
                 ${tasks.map((t, idx) => {
         const done = isViewCompleted(t.id);
+        const isGold = Boolean(goldSeals.byView[t.id]);
         return `
                     <li>
-                      <button type="button" class="s11-task-pill ${done ? 'is-done' : 'is-pending'}"
+                      <button type="button" class="s11-task-pill ${done ? 'is-done' : 'is-pending'} ${isGold ? 'is-gold-seal' : ''}"
                         style="animation-delay:${idx * 55}ms;"
                         onclick="goToView(${t.id})"
-                        aria-label="${escapeHtml(t.label)}: ${done ? 'Tamamlandı' : 'Tamamlanmadı, gitmek için seçiniz'}">
+                        aria-label="${escapeHtml(t.label)}: ${isGold ? 'Altın Mühür ile tamamlandı' : (done ? 'Tamamlandı' : 'Tamamlanmadı, gitmek için seçiniz')}">
                         <span class="s11-task-left">
-                          <span class="s11-task-seal" aria-hidden="true">${done ? '✓' : (idx + 1)}</span>
+                          <span class="s11-task-seal" aria-hidden="true">${isGold ? '★' : (done ? '✓' : (idx + 1))}</span>
                           <span class="s11-task-name">${escapeHtml(t.label)}</span>
                         </span>
-                        <span class="s11-task-state">${done ? 'Tamamlandı' : 'Bekliyor'}</span>
+                        <span class="s11-task-state">${isGold ? '★ Altın Mühür' : (done ? 'Tamamlandı' : 'Bekliyor')}</span>
                       </button>
                     </li>
                   `;
@@ -2211,7 +2317,14 @@
 
             <div class="s11-message-zone">
               ${allDone ? `
-                <div class="s11-kopuz-wrap">${renderKopuzBadgeHtml(1)}</div>
+                <div class="s11-kopuz-wrap">
+                  <div class="s11-rank-badge ${goldSeals.rankCls}" role="status" aria-label="Kazanılan ünvan: ${escapeHtml(goldSeals.rankTitle)} — ${goldSeals.count} / ${goldSeals.total} Altın Mühür">
+                    <span class="s11-rank-medallion" aria-hidden="true">★</span>
+                    <span class="s11-rank-title">${escapeHtml(goldSeals.rankTitle)}</span>
+                    <span class="s11-rank-sep" aria-hidden="true">◆</span>
+                    <span class="s11-rank-count">${goldSeals.count}/${goldSeals.total} Altın Mühür</span>
+                  </div>
+                </div>
                 <h2 class="s11-subtitle">Tebrikler</h2>
                 <p class="s11-desc">
                   Sözün İnceliği temasındaki görevlerle Tepegöz engelini aştınız, Zümrüdüanka yavrusunun yarasını sardınız ve Dede Korkut’un kopuzuna ilk teli kazandırdınız.

@@ -4075,6 +4075,98 @@
       color: #FFC696;
     }
 
+    /* Sahne 8: Tepegöz madalyonu içi 3 noktalı Sessizlik Göstergesi */
+    .s8-silence-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+    }
+
+    .s8-silence-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      transition: background 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+    }
+
+    .s8-silence-dot.is-safe {
+      background: #42E2A8;
+      box-shadow: 0 0 6px rgba(66, 226, 168, 0.72);
+    }
+
+    .s8-silence-dot.is-alert {
+      background: #FF5B3A;
+      box-shadow: 0 0 7px rgba(255, 91, 58, 0.9);
+      transform: scale(0.88);
+    }
+
+    /* Sahne 8: Üst üste 3 yanlışta Tepegöz'ün gözünü aralaması uyarı katmanı */
+    .s8-awaken-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 26;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 42%, rgba(120, 20, 12, 0.56) 0%, rgba(16, 8, 6, 0.80) 100%);
+      animation: s8AwakenFadeIn 260ms ease-out both;
+    }
+
+    @keyframes s8AwakenFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .s8-awaken-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      max-width: 480px;
+      padding: 16px 22px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(64, 16, 10, 0.96) 0%, rgba(34, 10, 8, 0.98) 100%);
+      border: 2px solid #F29C4B;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 28px rgba(235, 88, 36, 0.45);
+      animation: wrongCardShake 380ms ease-out both;
+    }
+
+    .s8-awaken-portrait {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid #FF9A4C;
+      box-shadow: 0 0 18px rgba(255, 114, 48, 0.72);
+      flex-shrink: 0;
+    }
+
+    .s8-awaken-copy {
+      text-align: left;
+      font-family: 'Times New Roman', Times, serif;
+    }
+
+    .s8-awaken-title {
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: #FFE4B5;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .s8-awaken-sub {
+      font-size: 0.94rem;
+      color: #F6D8B8;
+      line-height: 1.38;
+    }
+
+    html[data-motion="reduced"] .s8-awaken-overlay,
+    html[data-motion="reduced"] .s8-awaken-card {
+      animation: none !important;
+    }
+
     .s8-sleep-badge.is-stirring .s8-sleep-state {
       color: #FFE4BE;
       font-size: 0.98rem;
@@ -5209,6 +5301,173 @@
       color: #0A6646;
     }
 
+    /* Altın Mühür: İlk denemede hatasız tamamlanan görevler */
+    .gold-seal-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFF3C4 0%, #E7BE5E 100%);
+      border: 1.2px solid #9A6B16;
+      color: #3D2502;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      box-shadow: 0 2px 8px rgba(176, 124, 24, 0.32), inset 0 1px 0 rgba(255, 252, 236, 0.85);
+    }
+
+    .gold-seal-chip.is-modal-seal {
+      margin-bottom: 8px;
+      padding: 4px 13px;
+      font-size: 0.84rem;
+    }
+
+    .gold-seal-chip.is-s4-seal {
+      margin: 2px 0 4px;
+      font-size: 0.76rem;
+    }
+
+    .gold-seal-chip.is-inline-seal {
+      margin-left: 6px;
+      padding: 2px 9px;
+      font-size: 0.76rem;
+      vertical-align: middle;
+    }
+
+    .s11-task-pill.is-gold-seal {
+      background: linear-gradient(135deg, rgba(255, 251, 214, 0.98) 0%, rgba(254, 232, 134, 0.92) 55%, rgba(246, 210, 92, 0.92) 100%);
+      border-color: #C78E0F;
+      border-left: 4px solid #D99B0E;
+      box-shadow:
+        0 3px 12px rgba(212, 148, 14, 0.28),
+        0 0 12px rgba(255, 218, 74, 0.24),
+        inset 0 1px 0 rgba(255, 255, 236, 0.96);
+    }
+
+    .s11-task-pill.is-gold-seal .s11-task-seal {
+      background: radial-gradient(circle at 35% 30%, #FFF7B2 0%, #FFD642 45%, #D4900A 100%);
+      color: #3B2000;
+      border-color: #FFF8C8;
+      box-shadow: 0 0 12px rgba(255, 206, 48, 0.78), inset 0 1px 1px rgba(255, 255, 240, 0.9);
+    }
+
+    .s11-task-pill.is-gold-seal .s11-task-state {
+      background: linear-gradient(180deg, rgba(255, 236, 132, 0.72) 0%, rgba(236, 178, 36, 0.42) 100%);
+      border-color: #B87E08;
+      color: #4D2C00;
+      font-weight: 700;
+    }
+
+    @keyframes s11GoldSheen {
+      0%, 62% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
+      72% { opacity: 0.85; }
+      100% { transform: translateX(340%) skewX(-24deg); opacity: 0; }
+    }
+
+    @keyframes s11GoldGlowPulse {
+      0%, 100% {
+        box-shadow:
+          0 5px 18px rgba(196, 132, 10, 0.42),
+          0 0 18px rgba(255, 214, 62, 0.48),
+          inset 0 1.5px 0 rgba(255, 255, 236, 0.96),
+          inset 0 -2px 4px rgba(140, 88, 4, 0.28);
+      }
+      50% {
+        box-shadow:
+          0 7px 22px rgba(212, 146, 12, 0.56),
+          0 0 28px rgba(255, 224, 88, 0.76),
+          inset 0 1.5px 0 rgba(255, 255, 240, 1),
+          inset 0 -2px 4px rgba(140, 88, 4, 0.26);
+      }
+    }
+
+    .s11-rank-badge {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 44px;
+      padding: 0 18px 0 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFFBE0 0%, #FFE472 34%, #F7C22E 70%, #D9960C 100%);
+      border: 2px solid #8E5E06;
+      color: #2B1700;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      animation: s11GoldGlowPulse 3.2s ease-in-out infinite;
+    }
+
+    .s11-rank-badge::after {
+      content: '';
+      position: absolute;
+      top: -10%;
+      bottom: -10%;
+      left: 0;
+      width: 34%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 240, 0.78) 50%, transparent 100%);
+      pointer-events: none;
+      animation: s11GoldSheen 3.8s ease-in-out infinite;
+    }
+
+    .s11-rank-badge.is-rank-master {
+      background: linear-gradient(135deg, #FFFCE6 0%, #FFEA78 30%, #F9C624 68%, #D68E08 100%);
+      border-color: #7D4E04;
+    }
+
+    .s11-rank-badge.is-rank-novice {
+      background: linear-gradient(135deg, #FFF8D4 0%, #F9DC78 48%, #E0AA28 100%);
+      border-color: #96680C;
+    }
+
+    .s11-rank-medallion {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 34% 28%, #FFFDF0 0%, #FFE15A 42%, #C98206 100%);
+      border: 1.8px solid #FFF7C4;
+      color: #422200;
+      font-size: 1.02rem;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(112, 68, 0, 0.42), 0 0 10px rgba(255, 224, 82, 0.72);
+      flex-shrink: 0;
+    }
+
+    .s11-rank-title {
+      font-size: 1.06rem;
+      letter-spacing: 0.03em;
+      color: #2A1600;
+    }
+
+    .s11-rank-sep {
+      font-size: 0.62rem;
+      color: #8C5B06;
+      opacity: 0.85;
+    }
+
+    .s11-rank-count {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(88, 52, 0, 0.14);
+      border: 1px solid rgba(132, 82, 4, 0.34);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #3B2200;
+    }
+
+    html[data-motion="reduced"] .s11-rank-badge,
+    html[data-motion="reduced"] .s11-rank-badge::after {
+      animation: none !important;
+    }
+
     @keyframes s11TaskCardIn {
       from {
         opacity: 0;
@@ -5242,6 +5501,11 @@
     }
 
     .s11-kopuz-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       margin-bottom: 2px;
       transform: scale(0.92);
       transform-origin: center top;

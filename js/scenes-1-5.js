@@ -1218,6 +1218,7 @@
                   <span class="s4-done-spark is-5"></span>
                 </div>
                 <span class="s4-center-badge is-done-badge">Çember Mühürlendi · ${total} / ${total}</span>
+                ${items.every(d => state.g4.statuses[d.id] === 'first') ? '<span class="gold-seal-chip is-s4-seal" role="status">★ Altın Mühür Kazanıldı</span>' : ''}
                 <p class="s4-done-headline">Sözün Gücü Uyandı!</p>
                 <p class="s4-center-done-note">Ocakta ilk kıvılcım tutuştu;<br><span class="s4-done-accent">Tepegöz’ün sırrına bir adım kaldı!</span></p>
               `;
@@ -1968,6 +1969,7 @@
       const boxEl = document.querySelector('.s5-complete-box');
       if (boxEl) boxEl.hidden = true;
       const data = getG5Data();
+      const isGoldG5 = data.cards.every(c => state.g5.firstTryOk[c.id] === true);
       const leadHtml = autoPlacedBoxName
         ? `<p class="g5-modal-lead">Son kart doğru kutu olan <strong>${escapeHtml(autoPlacedBoxName)}</strong> sandığına yerleştirildi.</p>`
         : '';
@@ -1979,6 +1981,7 @@
           <div class="g5-modal-text-frame is-short-result">
             <img class="g5-modal-text-frame-bg" src="${imgSrc('images/yazialanikare.png')}" data-orig-src="images/yazialanikare.png" alt="" aria-hidden="true" role="presentation">
             <div class="g5-modal-text-inner">
+              ${isGoldG5 ? '<div class="gold-seal-chip is-modal-seal" role="status">★ Altın Mühür Kazanıldı · Hatasız Tamamlama</div>' : ''}
               ${leadHtml}
               <p class="g5-modal-lead" style="font-weight:700;">${escapeHtml(shortSummary)}</p>
             </div>
