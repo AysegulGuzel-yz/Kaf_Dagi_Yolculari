@@ -3148,8 +3148,8 @@
       justify-content: center;
       width: min(222px, 26.5%);
       max-width: min(222px, 26.5%);
-      min-height: 88px;
-      padding: 9px 16px 24px 16px;
+      min-height: 92px;
+      padding: 15px 21px 25px 21px;
       border-radius: 0;
       background: transparent;
       border: none;
@@ -3218,8 +3218,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 2px;
-      padding-bottom: 2px;
+      margin-bottom: 3px;
+      padding: 0 3px 3px 3px;
       border-bottom: 1px solid rgba(30, 63, 47, 0.28);
     }
 
@@ -3315,7 +3315,7 @@
         width: 100%;
         max-width: 100%;
         min-height: 118px;
-        padding: 13px 22px 34px 22px;
+        padding: 16px 24px 34px 24px;
         margin-left: 0 !important;
         margin-right: 0 !important;
       }
