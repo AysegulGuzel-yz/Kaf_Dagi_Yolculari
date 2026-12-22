@@ -927,12 +927,33 @@
       }, 1600);
     }
 
+    let s3DedeMemoryTimer = null;
+
+    function triggerView3DedeMemoryFlash() {
+      const memEl = document.getElementById('s3-dede-memory-flash');
+      if (!memEl) return;
+      if (s3DedeMemoryTimer) { clearTimeout(s3DedeMemoryTimer); s3DedeMemoryTimer = null; }
+      memEl.classList.remove('is-flashing');
+      void memEl.offsetWidth;
+      memEl.classList.add('is-flashing');
+      s3DedeMemoryTimer = setTimeout(() => {
+        memEl.classList.remove('is-flashing');
+        s3DedeMemoryTimer = null;
+      }, 2750);
+    }
+
     function renderView3(stage) {
       const isBengu = state.character === 'bengu';
       const dialogue = [
         { role: 'dede', text: 'Bu mağara Tepegöz’ündür. Bir zamanlar Oğuz’u kırıp geçiren Tepegöz’ü Basat yiğit alt etmişti. Şimdi onun soyundan bir başkası yolu tutmuş. Ama Basat’ın yolu kılıç yoluydu; sizinki söz yolu.' },
         isBengu
-          ? { role: 'bengu', text: 'Ozan, “Sözü tartmadan kılıca davranma” derdi. Önce sözü tartalım.' }
+          ? {
+            role: 'bengu',
+            text: 'Ozan, “Sözü tartmadan kılıca davranma” derdi. Önce sözü tartalım.',
+            preEffect: 'dedeMemoryFlash',
+            preDelayMs: 1940,
+            onPreEffect: triggerView3DedeMemoryFlash
+          }
           : { role: 'ayaz', text: 'Mağaranın ağzındaki oklar kırılmış. Biri bizden önce denemiş.' },
         { role: 'dede', text: 'Tepegöz uyuyor ama uykusu hafif. Ocaktaki ateş harlanırsa sıcağında derin bir uykuya dalar. O ateşi odun değil, söz harlar. Önce Söz Çemberi’ni tamamlayın.' }
       ];
@@ -951,6 +972,12 @@
           <figure class="scene-hero" role="presentation" style="border-bottom:none;">
             <img id="scene3-frame-1" class="intro-frame intro-frame-1" src="${imgSrc('images/sahne03_magara_onu.jpg')}" data-orig-src="images/sahne03_magara_onu.jpg" alt="" aria-hidden="true" role="presentation">
             <img id="scene3-frame-2" class="intro-frame intro-frame-2" src="${imgSrc('images/tepegozuyku.png')}" data-orig-src="images/tepegozuyku.png" alt="" aria-hidden="true" role="presentation">
+            <div id="s3-dede-memory-flash" class="s3-dede-memory-flash" aria-hidden="true" role="presentation">
+              <div class="s3-memory-vignette"></div>
+              <div class="s3-memory-orb">
+                <img src="${imgSrc('images/dedekorkut_hatira.jpg')}" data-orig-src="images/dedekorkut_hatira.jpg" alt="" aria-hidden="true" role="presentation">
+              </div>
+            </div>
             <div id="s3-chapter-banner" class="s3-chapter-banner" aria-hidden="true" role="presentation">
               <div class="s3-chapter-embers" aria-hidden="true">
                 <span class="s3-ch-ember is-1"></span>
@@ -1468,14 +1495,14 @@
             try { persistState(); } catch (e) { }
           }
           renderView4(document.getElementById('main-stage'));
-          setDockFeedback(`Doğru Cevap: ${item.concept}`, item.def, 'neutral');
+          setDockFeedback('Doğru Cevap', item.concept, 'neutral');
           try {
             announce(
               returnedToPassed
                 ? `Doğru cevap ${item.concept}. Pas geçilen ${nextAfterMiss.letter} harfine dönüldü.`
                 : (nextAfterMiss && !state.g4.easyMode
                   ? `Doğru cevap ${item.concept}. Sıradaki ${nextAfterMiss.letter} harfi için metin kutusu açıldı.`
-                  : `Doğru cevap ${item.concept}. ${item.def}`),
+                  : `Doğru cevap ${item.concept}.`),
               true
             );
           } catch (e) { }
@@ -1560,14 +1587,14 @@
       const allDone = remainingCards.length === 0;
 
       stage.innerHTML = `
-        <h1 id="scene-heading" class="sr-only" tabindex="-1">Cümle kartlarını “Açık ileti” ve “Örtük ileti” kutularına yerleştiriniz.</h1>
+        <h1 id="scene-heading" class="sr-only" tabindex="-1">Cümle kartlarını “Açık ileti” ve “Örtük ileti” kutularına yerleştirin.</h1>
         ${renderForgeMeterHtml()}
 
         <section class="scene-showcase s5-board-showcase" aria-label="Zayıf Yer — Açık ve Örtük İleti etkinliği">
           <div class="s5-board-canvas">
             <img class="s5-board-img" src="${imgSrc('images/sahne05_etkinlik.jpg')}" data-orig-src="images/sahne05_etkinlik.jpg" alt="" aria-hidden="true" role="presentation">
 
-            <div class="s5-top-banner" aria-hidden="true">Cümle kartlarını doğru kutulara yerleştiriniz.</div>
+            <div class="s5-top-banner" aria-hidden="true">Cümle kartlarını doğru kutulara yerleştirin.</div>
 
             <article class="s5-story-scroll" aria-label="Hikâye metni">
               <div class="s5-story-head-row">
@@ -1582,12 +1609,11 @@
               </div>
             </article>
 
-            <div class="s5-center-cards-zone" role="group" aria-label="Sınıflandırılacak cümle kartları (${remainingCards.length} kalan)">
+            <div class="s5-center-cards-zone ${allDone ? 'is-done' : ''}" role="group" aria-label="Sınıflandırılacak cümle kartları (${remainingCards.length} kalan)">
               ${allDone ? (g5SuppressCompleteBox ? '' : `
                 <div class="s5-complete-box">
                   <div class="s5-complete-title">Tüm cümle kartları doğru kutulara yerleştirildi.</div>
                   <div class="s5-complete-actions">
-                    ${renderPlaqueModalBtn('Açıklamayı Gör', 'openG5CompleteModal()', 'is-modal-secondary')}
                     ${renderPlaqueModalBtn('Ateşi Harla görevine geç', 'goToView(6)', 'is-modal-primary', 'btn-g5-next')}
                   </div>
                 </div>
@@ -1610,6 +1636,9 @@
                     `;
       }).join('')}
                 </div>
+                <button type="button" id="btn-s5-hint" class="s5-hint-btn" onclick="openG5HintModal()" aria-label="İpucu — Açık ve örtük ileti ipucunu aç">
+                  <img class="s5-hint-btn-img" src="${imgSrc('images/ipucu.png')}" data-orig-src="images/ipucu.png" alt="" aria-hidden="true" role="presentation">
+                </button>
               `}
             </div>
 
@@ -1830,6 +1859,21 @@
       }
     }
 
+    function openG5HintModal() {
+      userActivatedAudio = true;
+      silenceG5Narration();
+      openModal(
+        'İpucu',
+        renderModalParchmentBox(`
+          <p class="s5-hint-modal-p">Hikâyede doğrudan yazan bilgiler açık ileti, yazmayıp sizin çıkardığınız bilgiler örtük iletidir.</p>
+          <p class="s5-hint-modal-p">Her kart için “Bu bilgi hikâyede yazıyor mu, yoksa ben mi çıkarıyorum?” diye sorun ve kartı uygun kutuya sürükleyin.</p>
+        `, 'is-short-result is-hint-text'),
+        () => focusSafe('#btn-s5-hint', '.duo-tile:not(.is-used)'),
+        null,
+        'is-modal-compact'
+      );
+    }
+
     function goFromG5ModalToView6() {
       g5SuppressCompleteBox = false;
       if (typeof modalCloseCallback !== 'undefined') modalCloseCallback = null;
@@ -1853,15 +1897,11 @@
       openModal(
         'Zayıf Yer Bulundu · Açık ve Örtük İleti',
         `
-          <div class="g5-modal-text-frame is-details-only">
+          <div class="g5-modal-text-frame is-short-result">
             <img class="g5-modal-text-frame-bg" src="${imgSrc('images/yazialanikare.png')}" data-orig-src="images/yazialanikare.png" alt="" aria-hidden="true" role="presentation">
             <div class="g5-modal-text-inner">
               ${leadHtml}
               <p class="g5-modal-lead" style="font-weight:700;">${escapeHtml(shortSummary)}</p>
-              <details class="explain-details">
-                <summary class="explain-details-summary">Açıklamayı Gör</summary>
-                <p class="explain-details-body">${escapeHtml(data.explanation)}</p>
-              </details>
             </div>
           </div>
         `,
@@ -1884,7 +1924,7 @@
             <span class="plaque-btn-label">Ateşi Harla görevine geç</span>
           </button>
         `,
-        'is-g5-complete'
+        'is-g5-complete is-modal-compact'
       );
     }
 
@@ -1955,12 +1995,10 @@
               'Açık ve Örtük İleti',
               renderModalParchmentBox(`
                 <p class="g5-modal-lead">Kart doğru kutu olan <strong>${trueName}</strong> bölümüne yerleştirildi.</p>
-                <details class="explain-details">
-                  <summary class="explain-details-summary">Açıklamayı Gör</summary>
-                  <p class="explain-details-body">${escapeHtml(data.explanation)}</p>
-                </details>
-              `, 'is-details-only'),
-              () => focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next')
+              `, 'is-short-result'),
+              () => focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next'),
+              null,
+              'is-modal-compact'
             );
           }
           announce(`“${card.text}” ögesi ${trueName} kutusuna yerleştirildi. ${rem > 0 ? `Kalan ${rem} kart var.` : 'Tüm kartlar tamamlandı.'}`, true);

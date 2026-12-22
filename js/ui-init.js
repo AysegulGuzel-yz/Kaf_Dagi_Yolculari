@@ -473,6 +473,11 @@
       bd.classList.add('is-open');
       bd.setAttribute('aria-hidden', 'false');
       bd.inert = false;
+      const g6Bd = document.getElementById('g6-stage-modal-backdrop');
+      if (g6Bd && g6Bd.classList.contains('is-open')) {
+        g6Bd.inert = true;
+        g6Bd.setAttribute('aria-hidden', 'true');
+      }
       setBackgroundInert(true);
       setTimeout(() => {
         const primary = document.getElementById('modal-close-ok')
@@ -489,7 +494,15 @@
       bd.inert = true;
       const dialogEl = document.getElementById('modal-dialog');
       if (dialogEl) dialogEl.className = 'modal-dialog';
-      setBackgroundInert(false);
+      const g6Bd = document.getElementById('g6-stage-modal-backdrop');
+      const g6StillOpen = Boolean(g6Bd && g6Bd.classList.contains('is-open'));
+      if (g6StillOpen) {
+        g6Bd.inert = false;
+        g6Bd.setAttribute('aria-hidden', 'false');
+        setBackgroundInert(true);
+      } else {
+        setBackgroundInert(false);
+      }
       const cb = modalCloseCallback;
       modalCloseCallback = null;
       if (cb) {

@@ -28,7 +28,7 @@
             </div>
             ${state.g6.mcqDone ? `
               <div class="g6-complete-overlay">
-                <span class="g6-complete-text">Ocak ateşi tam harlandı, Tepegöz derin uykuya daldı!</span>
+                <span class="g6-complete-text">Ocak harlandı, Tepegöz derin uykuya daldı!</span>
                 ${renderPlaqueModalBtn('Derin Uyku sahnesine geç', 'goToView(7)', 'is-modal-primary', 'btn-g6-next')}
               </div>
             ` : ''}
@@ -61,7 +61,7 @@
                 </div>
               </div>
               <div class="g6-stage-actions">
-                ${renderPlaqueModalBtn(state.g6.mcqDone ? '2. Aşamayı İncele' : (allMatched ? '2. Aşamayı Aç' : 'Önce 1. Aşamayı Bitirin'), 'openG6StageModal(2)', 'is-g6-stage-btn', 'btn-g6-open-2', !allMatched)}
+                ${renderPlaqueModalBtn(state.g6.mcqDone ? '2. Aşamayı İncele' : (allMatched ? '2. Aşamayı Aç' : 'Önce 1. Aşamayı Bitir'), 'openG6StageModal(2)', 'is-g6-stage-btn', 'btn-g6-open-2', !allMatched)}
               </div>
             </article>
           </div>
@@ -256,7 +256,7 @@
               <path d="M19.4 8.8 L22.0 8.8 L19.4 11.4 L22.0 11.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <p class="g6-fullblaze-title">Ocak Tam Harlandı!</p>
+          <p class="g6-fullblaze-title">Ocak Harlandı</p>
           <p class="g6-fullblaze-sub">Tepegöz derin uykuya daldı · Çıkış yolu açıldı</p>
           <span class="g6-fullblaze-sparks" aria-hidden="true">
             <span class="forge-burst-spark" style="--sx:-110px; --sy:-68px; --sdel:0ms;"></span>
@@ -400,12 +400,8 @@
 
         bodyEl.innerHTML = `
           ${allMatched ? `
-            <div class="g6-stage1-scroll-box is-details-scroll" role="note">
-              <p class="g6-scroll-lead"><strong>İmgeler Çözüldü!</strong> Artık 2. Aşamaya geçebilirsiniz.</p>
-              <details class="explain-details is-compact">
-                <summary class="explain-details-summary">Açıklamayı Gör</summary>
-                <p class="explain-details-body">${escapeHtml(G6_MATCH_EXPLAIN)}</p>
-              </details>
+            <div class="g6-stage1-scroll-box is-short-banner" role="note">
+              <p class="g6-scroll-lead"><strong>İmgeler Çözüldü!</strong> Artık 2. Aşamaya geçebilirsin.</p>
             </div>
           ` : `
             <div class="word-bank hearth-meaning-bank" role="group" aria-label="Anlam kartları (${G6_VERSES.length - matchedCount} dize kaldı)">
@@ -436,12 +432,6 @@
           <div class="g6-modal-verses-grid" role="group" aria-label="San’at şiirinden dizeler">
             ${G6_VERSES.map((v, idx) => renderVerseCard(v, idx)).join('')}
           </div>
-
-          ${g6ModalNotice ? `
-            <div class="inline-hint-box ${g6ModalNotice.type === 'reveal' ? 'is-reveal' : g6ModalNotice.type === 'success' ? 'is-success' : ''}">
-              <strong>${escapeHtml(g6ModalNotice.title)}:</strong> ${escapeHtml(g6ModalNotice.text)}
-            </div>
-          ` : ''}
         `;
 
         footEl.innerHTML = `
@@ -482,24 +472,44 @@
             </div>
           ` : ''}
           ${state.g6.mcqDone ? `
-            <div class="g6-stage1-scroll-box is-details-scroll" role="note">
-              <p class="g6-scroll-lead"><strong>Sembol Yorumu Tamamlandı!</strong> Ocak tam harlandı.</p>
-              <details class="explain-details is-compact">
-                <summary class="explain-details-summary">Açıklamayı Gör</summary>
-                <p class="explain-details-body">${escapeHtml(G6_MCQ.explain)}</p>
-              </details>
+            <div class="g6-stage1-scroll-box is-short-banner" role="note">
+              <p class="g6-scroll-lead"><strong>Sembol Yorumu Tamamlandı!</strong> Ocak harlandı.</p>
             </div>
           ` : ''}
         `;
 
         footEl.innerHTML = `
-          <div class="g6-s2-foot-left">${renderPlaqueModalBtn('1. Aşamayı Gör', 'openG6StageModal(1)', 'is-modal-sm')}</div>
-          <div class="g6-s2-foot-center">${renderPlaqueModalBtn('Sahneye Dön', 'closeG6StageModal(true)', 'is-modal-sm')}</div>
-          <div class="g6-s2-foot-right">${state.g6.mcqDone
+          ${renderPlaqueModalBtn('Şiiri Gör', 'openG6PoemModal()', 'is-modal-sm', 'btn-g6-modal-poem')}
+          ${renderPlaqueModalBtn('1. Aşamayı Gör', 'openG6StageModal(1)', 'is-modal-sm')}
+          ${renderPlaqueModalBtn('Sahneye Dön', 'closeG6StageModal(true)', 'is-modal-sm')}
+          ${state.g6.mcqDone
             ? renderPlaqueModalBtn('Derin Uyku sahnesine geç', 'closeG6StageModal(false); goToView(7);', 'is-modal-primary', 'btn-g6-modal-next-scene')
-            : ''}</div>
+            : ''}
         `;
       }
+    }
+
+    function openG6PoemModal() {
+      userActivatedAudio = true;
+      const bodyHtml = renderModalParchmentBox(`
+        <div class="g6-poem-sheet">
+          <h3 class="g6-poem-title">SAN'AT</h3>
+          <div class="g6-poem-columns">
+            <div class="g6-poem-col">
+              <p class="g6-poem-stanza">Yalnız senin gezdiğin bahçede açmaz çiçek,<br>Bizim diyarımız da binbir bahârı saklar!<br>Kolumuzdan tutarak sen istersen bizi çek,<br>İncinir düz caddede dağda gezen ayaklar.</p>
+              <p class="g6-poem-stanza">Sen kubbesinde ince bir mozayik arar da<br>Gezersin kırk asırlık bir mabedin içini,<br>Bizi sarar bir sülüs yazı görsek duvarda,<br>Bize heyecan verir bir parça yeşil çini...</p>
+              <p class="g6-poem-stanza">Sen raksına dalarken için titrer derinden<br>Çiçekli bir sahnede bir beyaz kelebeğin,<br>Bizim de kalbimizi kımıldatır yerinden<br>Toprağa diz vuruşu dağ gibi bir zeybeğin.</p>
+            </div>
+            <div class="g6-poem-col">
+              <p class="g6-poem-stanza">Fırtınayı andıran orkestra sesleri<br>Bir ürperiş getirir senin sinirlerine,<br>Istırap çekenlerin acıklı nefesleri<br>Bizde geçer en hazin bir mûsikî yerine!</p>
+              <p class="g6-poem-stanza">Sen anlayan bir gözle süzersin uzun uzun<br>Yabancı bir şehirde bir kadın heykelini,<br>Biz duyarız en büyük zevkini ruhumuzun<br>Görünce bir köylünün kıvrılmayan belini...</p>
+              <p class="g6-poem-stanza">Başka san'at bilmeyiz, karşımızda dururken<br>Yazılmamış bir destan gibi Anadolu'muz.<br>Arkadaş, biz bu yolda türküler tuttururken<br>Sana uğurlar olsun... Ayrılıyor yolumuz!</p>
+            </div>
+          </div>
+          <p class="g6-poem-author">Faruk Nafiz Çamlıbel, Han Duvarları</p>
+        </div>
+      `, 'is-poem-frame');
+      openModal('San’at · Şiir Metni', bodyHtml, null, renderPlaqueModalBtn('Kapat', 'closeModal()', 'is-modal-ok', 'modal-close-ok'), 'is-poem-modal');
     }
 
     function speakG6Verse(idx) {
@@ -587,10 +597,10 @@
         state.g6.firstTryOk[verseId] = false;
         if (nextAttempts === 1) {
           state.g6.selectedTile = null;
-          g6ModalNotice = { type: 'hint', title: 'İpucu', text: G6_MATCH_HINT };
+          g6ModalNotice = null;
           persistState();
           renderView6(document.getElementById('main-stage'));
-          announce(`Yanlış eşleştirme. İpucu: ${G6_MATCH_HINT}`, true);
+          announce('Yanlış eşleştirme. Tekrar deneyiniz.', true);
           const nextCard = document.querySelector('#g6-stage-modal-body .g6-tile-card:not(.is-used)');
           if (nextCard && typeof nextCard.focus === 'function') {
             try { nextCard.focus({ preventScroll: true }); } catch (e) { nextCard.focus(); }
@@ -599,11 +609,7 @@
           state.g6.matched[verseId] = verse.answer;
           state.g6.selectedTile = null;
           const rem = G6_VERSES.length - Object.keys(state.g6.matched).length;
-          g6ModalNotice = {
-            type: 'reveal',
-            title: 'Doğru Eşleştirme Gösterildi',
-            text: `${verse.verse} → ${verse.answer}`
-          };
+          g6ModalNotice = null;
           unlockNextIfReady();
           renderView6(document.getElementById('main-stage'));
           announce(`${verse.verse} dizesi doğru anlamıyla eşleştirildi. ${rem > 0 ? `Kalan ${rem} dize var.` : 'Tüm dizeler eşleşti, 2. aşamaya geçebilirsiniz.'}`, true);
@@ -1393,7 +1399,6 @@
                 <div class="s8-complete-box">
                   <div class="s8-complete-title">Sürü sessizce geçti; dışarıda şafak söküyor!</div>
                   <div class="s8-complete-actions">
-                    ${renderPlaqueModalBtn('Açıklamayı Gör', 'openG8CompleteModal()', 'is-modal-secondary')}
                     ${renderPlaqueModalBtn('Yolculuk Defteri’ne geç', 'goToView(9)', 'is-modal-primary', 'btn-g8-next')}
                   </div>
                 </div>
@@ -1593,11 +1598,7 @@
         renderModalParchmentBox(`
           ${leadHtml}
           <p class="g5-modal-lead" style="font-weight:700;">Sürü sessizce geçti; iki kardeş şafağa çıktı!</p>
-          <details class="explain-details">
-            <summary class="explain-details-summary">Açıklamayı Gör</summary>
-            <p class="explain-details-body">${escapeHtml(G8_EXPLAIN)}</p>
-          </details>
-        `, 'is-details-only'),
+        `, 'is-short-result'),
         () => {
           g8SuppressCompleteBox = false;
           if (state.currentView === 8) renderView8(document.getElementById('main-stage'));
@@ -1607,7 +1608,7 @@
           ${renderPlaqueModalBtn('Sahneyi İncele', 'closeModal()', 'is-modal-secondary')}
           ${renderPlaqueModalBtn('Yolculuk Defteri’ne geç', 'goFromG8ModalToView9()', 'is-modal-primary', 'modal-g8-next-btn')}
         `,
-        'is-g5-complete'
+        'is-g5-complete is-modal-compact'
       );
     }
 
@@ -1711,12 +1712,10 @@
                 'Edebî Dil ve Günlük Dil',
                 renderModalParchmentBox(`
                   <p class="g5-modal-lead">Cümle doğru kapı olan <strong>${trueName}</strong> bölümüne yerleştirildi.</p>
-                  <details class="explain-details">
-                    <summary class="explain-details-summary">Açıklamayı Gör</summary>
-                    <p class="explain-details-body">${escapeHtml(G8_EXPLAIN)}</p>
-                  </details>
-                `, 'is-details-only'),
-                () => { if (lastInputModality === 'keyboard') focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next'); }
+                `, 'is-short-result'),
+                () => { if (lastInputModality === 'keyboard') focusSafe('.duo-tile:not(.is-used):not([disabled])', '#btn-next'); },
+                null,
+                'is-modal-compact'
               );
             }, 1050);
           }
@@ -1749,7 +1748,7 @@
       const canFinish = typeof isViewCurrentlyCompleted === 'function' ? isViewCurrentlyCompleted(9) : isViewCompleted(9);
 
       stage.innerHTML = `
-        <h1 id="scene-heading" class="sr-only" tabindex="-1">Tepegöz’ün mağarasını tek bir imge kullanarak bir ya da iki cümleyle anlatınız.</h1>
+        <h1 id="scene-heading" class="sr-only" tabindex="-1">Tepegöz’ün mağarasını tek bir imge kullanarak bir ya da iki cümleyle anlatın.</h1>
 
         <section class="scene-showcase" aria-label="Yolculuk Defteri yazma sahnesi">
           <figure class="scene-hero s9-book-hero" role="presentation" style="border-bottom:none;">
@@ -1773,17 +1772,13 @@
                   <stop offset="100%" stop-color="#0B9E68" stop-opacity="0" />
                 </radialGradient>
               </defs>
-              <!-- Geniş zümrüt yeşili parıltı halesi -->
+              <!-- Geniş zümrüt yeşili parıltı halesi (yalnızca 1. kopuz teli) -->
               <g filter="url(#s9-em-bloom)">
-                <path d="M 1112 312 C 1096 436, 1022 574, 963 734" fill="none" class="s9-kopuz-cord-glow" />
                 <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="s9-kopuz-string-glow" />
               </g>
               <!-- 1. telin hafif titreşim halesi (üst eşik -> alt eşik) -->
               <path d="M 1121 348 Q 1083 557, 1055 768" fill="none" class="kopuz-tel-vibe is-a" />
               <path d="M 1121 348 Q 1093 559, 1055 768" fill="none" class="kopuz-tel-vibe is-b" />
-              <!-- Görseldeki yeşil bağ üzerinde akışkan parıltı -->
-              <path d="M 1112 312 C 1096 436, 1022 574, 963 734" fill="none" class="s9-kopuz-cord-core" />
-              <path d="M 1112 312 C 1096 436, 1022 574, 963 734" fill="none" class="kopuz-tel-pulse" />
               <!-- Gergin 1. tel katmanları (gölge + koyu kenar + zümrüt tel + metalik sarım + parlak yansıma) -->
               <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="kopuz-tel-shadow" transform="translate(2.4, 1.5)" />
               <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="kopuz-tel-edge" />
@@ -1791,29 +1786,25 @@
               <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="kopuz-tel-winding" />
               <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="kopuz-tel-highlight" transform="translate(-0.6, -0.3)" />
               <path d="M 1126 302 L 1121 348 L 1055 768 L 1044 822" fill="none" class="s9-kopuz-string-shimmer" />
-              <!-- Düğüm ve eşik parıltıları -->
-              <circle cx="1112" cy="312" r="28" fill="url(#s9-em-knot)" class="s9-kopuz-knot-halo" />
-              <circle cx="1121" cy="348" r="18" fill="url(#s9-em-knot)" class="s9-kopuz-knot-halo" style="animation-delay:0.6s;" />
+              <!-- Üst ve alt eşik parıltıları -->
+              <circle cx="1121" cy="348" r="18" fill="url(#s9-em-knot)" class="s9-kopuz-knot-halo" style="animation-delay:0.4s;" />
               <circle cx="1055" cy="768" r="20" fill="url(#s9-em-knot)" class="s9-kopuz-knot-halo" style="animation-delay:1.1s;" />
-              <!-- Belirgin 4 köşeli zümrüt yıldız parıltıları -->
-              ${renderEmeraldSparkleStar(1112, 312, 14, 0.0)}
-              ${renderEmeraldSparkleStar(1082, 434, 10, 0.55)}
-              ${renderEmeraldSparkleStar(1024, 566, 12, 1.1)}
-              ${renderEmeraldSparkleStar(974, 704, 11, 1.65)}
+              <!-- 1. tel üzerindeki 4 köşeli zümrüt yıldız parıltıları -->
+              ${renderEmeraldSparkleStar(1121, 348, 12, 0.0)}
               ${renderEmeraldSparkleStar(1088, 558, 9.5, 0.9)}
               ${renderEmeraldSparkleStar(1055, 768, 12.5, 1.4)}
             </svg>
 
             <div class="s9-left-header">
-              <p class="s9-page-prompt">Tepegöz’ün mağarasını tek bir imgeyle anlatınız.</p>
+              <p class="s9-page-prompt">Tepegöz’ün mağarasını tek bir imgeyle anlatın.</p>
             </div>
 
             <div class="s9-right-editor">
               <div class="s9-editor-top-bar">
                 <span id="g9-word-count" class="s9-word-pill">Sözcük sayısı: ${wc} (en az 3 sözcük)</span>
               </div>
-              <label for="g9-textarea" class="sr-only">Tepegöz’ün mağarasını tek bir imgeyle anlatınız.</label>
-              <textarea id="g9-textarea" class="s9-textarea" placeholder="Mağaranın karanlığını, taşlarını ya da sesini özgün bir imgeyle anlatınız..." oninput="handleG9Input(this.value)">${escapeHtml(state.g9.text)}</textarea>
+              <label for="g9-textarea" class="sr-only">Tepegöz’ün mağarasını tek bir imgeyle anlatın.</label>
+              <textarea id="g9-textarea" class="s9-textarea" placeholder="Mağaranın karanlığını, taşlarını ya da sesini özgün bir imgeyle anlatın..." oninput="handleG9Input(this.value)">${escapeHtml(state.g9.text)}</textarea>
             </div>
 
             <div class="s9-right-actions" role="group" aria-label="Defter kontrolleri">
@@ -1886,20 +1877,24 @@
     }
 
     function openG9Sample() {
-      const html = renderModalParchmentBox(`
-        <p class="g5-modal-lead">Aşağıdaki örnek cevabı inceleyip kendi imgenizle karşılaştırabilirsiniz:</p>
-        <blockquote style="margin:10px 0; padding:12px 16px; background:rgba(255,253,248,0.72); border-left:4px solid #3b593d; font-family:'Times New Roman', Times, serif; font-size:1.1rem; font-style:italic; color:#000000;">
-          “${escapeHtml(G9_SAMPLE)}”
-        </blockquote>
-        <p style="font-size:0.92rem; color:#000000;">
-          Bu cümlede mağara, “dağın açılmış karanlık bir ağzı” ve “içine gece çeken bir nefes” imgeleriyle okurun gözünde canlandırılmıştır.
-        </p>
-      `);
+      const html = `
+        <div class="g9-sample-modal-wrap">
+          <p class="g9-sample-intro">Aşağıdaki örnek cevabı inceleyip kendi imgenizle karşılaştırın:</p>
+          <div class="g5-modal-text-frame is-short-result g9-sample-parchment">
+            <img class="g5-modal-text-frame-bg" src="${imgSrc('images/yazialanikare.png')}" data-orig-src="images/yazialanikare.png" alt="" aria-hidden="true" role="presentation">
+            <blockquote class="g5-modal-text-inner g9-sample-quote">“${escapeHtml(G9_SAMPLE)}”</blockquote>
+          </div>
+          <p class="g9-sample-note">
+            Bu cümlede mağara, “dağın açılmış karanlık bir ağzı” ve “içine gece çeken bir nefes” imgeleriyle okurun gözünde canlandırılmıştır.
+          </p>
+        </div>
+      `;
       openModal('Örnek Cevap', html, () => {
         state.g9.sampleOpened = true;
         unlockNextIfReady();
         renderView9(document.getElementById('main-stage'));
-      });
+        focusSafe('#g9-textarea');
+      }, null, 'is-modal-compact');
     }
 
     /* ---------- GÖRÜNÜM 10: YOLCULUK DEFTERİ · LEVEL 1 SAYFASI ---------- */
@@ -2059,12 +2054,6 @@
                 <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
                 <span class="plaque-btn-label">Devam et</span>
               </button>
-              <button type="button" class="plaque-action-btn s10-action-btn is-multiline" onclick="replayLevel1WithSet2()">
-                <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
-                <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
-                <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
-                <span class="plaque-btn-label">Tekrar Oyna<span class="s10-btn-sub">(2. Soru Seti)</span></span>
-              </button>
             </div>
 
             ${renderSceneReplayBtnHtml(10)}
@@ -2074,7 +2063,7 @@
 
       hideGameToast();
       if (!state.a11y.voiceEnabled) {
-        announce('Defter sayfanız hazır. Dilerseniz 2. soru setiyle tekrar oynayabilir ya da Devam et düğmesiyle tamamlayabilirsiniz.', false);
+        announce('Defter sayfanız hazır. Devam et düğmesiyle Oyun Özeti sahnesine geçebilirsiniz.', false);
       }
       if (lastAutoSpokenView !== 10) {
         lastAutoSpokenView = 10;
@@ -2218,7 +2207,7 @@
                   Sözün İnceliği temasındaki görevlerle Tepegöz engelini aştınız, Zümrüdüanka yavrusunun yarasını sardınız ve Dede Korkut’un kopuzuna ilk teli kazandırdınız.
                 </p>
               ` : `
-                <h2 class="s11-subtitle">Yolculuk Henüz Tamamlanmadı</h2>
+                <h2 class="s11-subtitle">Yolculuk henüz tamamlanmadı.</h2>
                 <p class="s11-desc">
                   Yukarıda “Bekliyor” yazan ${pendingCount === 1 ? 'sahneye' : 'sahnelere'} tıklayarak<br>maceraya kaldığınız yerden devam edebilirsiniz.
                 </p>

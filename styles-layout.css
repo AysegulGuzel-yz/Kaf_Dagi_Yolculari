@@ -629,8 +629,210 @@
       padding: 24px 34px;
     }
 
+    /* Açıklamasız kısa sonuç & otomatik yerleşim pencereleri için orantılı kompakt ölçek */
+    .modal-dialog.is-modal-compact {
+      max-width: 500px;
+      border-radius: 13px;
+    }
+
+    .modal-dialog.is-modal-compact .modal-header {
+      padding: 12px 18px;
+    }
+
+    .modal-dialog.is-modal-compact .modal-title {
+      font-size: 1.15rem;
+    }
+
+    .modal-dialog.is-modal-compact .modal-body {
+      padding: 13px 18px;
+    }
+
+    .modal-dialog.is-modal-compact .modal-footer {
+      padding: 10px 18px 13px;
+      gap: 10px;
+    }
+
+    .g5-modal-text-frame.is-short-result {
+      max-width: 460px;
+      width: 100%;
+      min-height: 82px;
+      padding: 18px 26px;
+      justify-content: center;
+    }
+
+    .g5-modal-text-frame.is-short-result .g5-modal-text-inner {
+      text-align: center;
+      font-size: 0.96rem;
+      line-height: 1.45;
+    }
+
+    .g5-modal-text-frame.is-short-result .g5-modal-lead:last-child {
+      margin-bottom: 0;
+    }
+
+    .g5-modal-text-frame.is-hint-text .g5-modal-text-inner {
+      text-align: left;
+      font-family: 'Times New Roman', Times, serif;
+      font-weight: 400;
+      color: #000000;
+    }
+
+    .s5-hint-modal-p {
+      margin: 0 0 8px;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.48;
+      color: #000000;
+    }
+
+    .s5-hint-modal-p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Sahne 6 · 2. Aşama: Şiiri Gör (SAN'AT) penceresi */
+    .modal-dialog.is-poem-modal {
+      max-width: 880px;
+      border-radius: 14px;
+    }
+
+    .modal-dialog.is-poem-modal .modal-header {
+      padding: 12px 20px;
+    }
+
+    .modal-dialog.is-poem-modal .modal-body {
+      padding: 14px 20px;
+    }
+
+    .modal-dialog.is-poem-modal .modal-footer {
+      padding: 10px 20px 13px;
+      justify-content: center;
+    }
+
+    .g5-modal-text-frame.is-poem-frame {
+      max-width: 100%;
+      width: 100%;
+      min-height: 0;
+      padding: 20px 30px 18px;
+      display: block;
+    }
+
+    .g6-poem-sheet {
+      width: 100%;
+      font-family: 'Times New Roman', Times, serif;
+      color: #000000;
+    }
+
+    .g6-poem-title {
+      margin: 0 0 12px;
+      text-align: center;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #000000;
+    }
+
+    .g6-poem-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .g6-poem-col {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .g6-poem-col + .g6-poem-col {
+      padding-left: 24px;
+      border-left: 1px solid rgba(118, 86, 38, 0.32);
+    }
+
+    .g6-poem-stanza {
+      margin: 0 !important;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 0.94rem;
+      font-weight: 400;
+      line-height: 1.46;
+      color: #000000;
+    }
+
+    .g6-poem-author {
+      margin: 13px 0 0 !important;
+      text-align: right;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 0.94rem;
+      font-style: italic;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    html[data-contrast="high"] .g6-poem-sheet,
+    html[data-contrast="high"] .g6-poem-title,
+    html[data-contrast="high"] .g6-poem-stanza,
+    html[data-contrast="high"] .g6-poem-author {
+      color: #FFFFFF !important;
+    }
+
+    html[data-contrast="high"] .g6-poem-col + .g6-poem-col {
+      border-left-color: #FFE875 !important;
+    }
+
     .g6-stage1-scroll-box.is-details-scroll {
       padding: 13px 26px 14px;
+    }
+
+    .g6-stage1-scroll-box.is-short-banner {
+      padding: 9px 22px;
+      min-height: 0;
+      text-align: center;
+    }
+
+    .g6-stage1-scroll-box.is-short-banner .g6-scroll-lead {
+      margin: 0 !important;
+    }
+
+    /* Sahne 9: Örnek Cevap penceresi (yazialanikare.png parşömen metin kutusu) */
+    .g9-sample-modal-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: 'Times New Roman', Times, serif;
+      color: #000000;
+    }
+
+    .g9-sample-intro {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #000000;
+    }
+
+    .g9-sample-parchment {
+      min-height: 92px;
+      padding: 20px 28px;
+    }
+
+    .g9-sample-quote {
+      margin: 0;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.06rem;
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.46;
+      color: #000000;
+      text-align: left;
+    }
+
+    .g9-sample-note {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.44;
+      color: #000000;
     }
 
     .g6-scroll-lead {

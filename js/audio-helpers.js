@@ -1782,6 +1782,80 @@
       speakAs('dede', text, onEnd);
     }
 
+    /* Sahne 3 (Bengü): Dede Korkut'un öğüdünü hatırlama anı için kısa (~0.90s) yankılı kopuz & hatıra esintisi efekti */
+    function playDedeMemoryFlashEffect() {
+      if (!state.a11y.voiceEnabled) return;
+      try {
+        const ctx = getSharedAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.015;
+        if (typeof duckIntroKopuzBgm === 'function') duckIntroKopuzBgm(true);
+
+        // 1) Yumuşak sinematik hatıra geçişi (yükselen filtreli esinti parıltısı)
+        const noiseLen = Math.floor(ctx.sampleRate * 0.78);
+        const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < noiseLen; i++) {
+          ch[i] = (Math.random() * 2 - 1) * 0.65;
+        }
+        const noiseSrc = ctx.createBufferSource();
+        noiseSrc.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.setValueAtTime(3.4, now);
+        bp.frequency.setValueAtTime(320, now);
+        bp.frequency.exponentialRampToValueAtTime(1480, now + 0.44);
+        bp.frequency.exponentialRampToValueAtTime(680, now + 0.76);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.0008, now);
+        nGain.gain.exponentialRampToValueAtTime(0.042, now + 0.36);
+        nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.76);
+        noiseSrc.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(ctx.destination);
+        noiseSrc.start(now);
+        noiseSrc.stop(now + 0.78);
+
+        // 2) Uzaktan yankılanan Dede Korkut kopuzu (sıcak D3-A3 dem + hatıra tınısı + yumuşak eko)
+        const pluckNote = (freq, startOffset, dur, peakGain, oscType = 'triangle', filterFreq = 1650) => {
+          const t0 = now + startOffset;
+          const osc = ctx.createOscillator();
+          const flt = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          osc.type = oscType;
+          osc.frequency.setValueAtTime(freq, t0);
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(filterFreq, t0);
+          flt.frequency.exponentialRampToValueAtTime(520, t0 + dur);
+          g.gain.setValueAtTime(0.0008, t0);
+          g.gain.linearRampToValueAtTime(peakGain, t0 + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+          osc.connect(flt);
+          flt.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.03);
+        };
+
+        // Sıcak kopuz dem teli (Dede Korkut tınısı — 1.65 sn dingin yankı)
+        pluckNote(146.83, 0.05, 1.48, 0.060, 'triangle', 980);
+        pluckNote(220.00, 0.10, 1.38, 0.042, 'triangle', 1150);
+
+        // Yükselen hatıra parıltısı (D4 -> A4 -> D5) + hafif yankı tekrarı
+        const motif = [
+          { f: 293.66, t: 0.16, g: 0.052 },
+          { f: 440.00, t: 0.36, g: 0.056 },
+          { f: 587.33, t: 0.58, g: 0.062 }
+        ];
+        motif.forEach(n => {
+          pluckNote(n.f, n.t, 0.78, n.g, 'sine', 2400);
+          pluckNote(n.f * 2, n.t + 0.01, 0.42, n.g * 0.24, 'sine', 3000);
+          // Hatıra yankısı (+210ms)
+          pluckNote(n.f, n.t + 0.21, 0.72, n.g * 0.36, 'sine', 1600);
+        });
+      } catch (e) { }
+    }
+
     function playCharacterSequence(list, onAllDone, onLineStart) {
       stopSpeech();
       lastSingleSpeech = null;
@@ -1806,9 +1880,8 @@
           activeSpeechTimer = setTimeout(next, role === 'dede' ? 420 : 320);
         };
 
-        const runLine = (silentMode) => {
+        const startLineAudio = (silentMode) => {
           if (mySeq !== speechSequenceId || advanced) return;
-          if (activeSpeechTimer) { clearTimeout(activeSpeechTimer); activeSpeechTimer = null; }
           const hasCharClip = (typeof getCharacterAudioPath === 'function' && Boolean(getCharacterAudioPath(role, item.text)));
           if (hasCharClip) {
             if (!silentMode && state.a11y.voiceEnabled && curIdx === 0 && role === 'dede') playDedeKopuzGraceNote();
@@ -1819,6 +1892,24 @@
             if (curIdx === 0 && role === 'dede') playDedeKopuzGraceNote();
             speakAs(role, item.text, goNext, mySeq);
           }
+        };
+
+        const runLine = (silentMode) => {
+          if (mySeq !== speechSequenceId || advanced) return;
+          if (activeSpeechTimer) { clearTimeout(activeSpeechTimer); activeSpeechTimer = null; }
+          if (!silentMode && state.a11y.voiceEnabled && item.preEffect === 'dedeMemoryFlash') {
+            if (typeof playDedeMemoryFlashEffect === 'function') playDedeMemoryFlashEffect();
+            if (typeof item.onPreEffect === 'function') {
+              try { item.onPreEffect(); } catch (e) { }
+            }
+            const waitMs = typeof item.preDelayMs === 'number' ? item.preDelayMs : 940;
+            activeSpeechTimer = setTimeout(() => {
+              activeSpeechTimer = null;
+              startLineAudio(false);
+            }, waitMs);
+            return;
+          }
+          startLineAudio(silentMode);
         };
 
         activeDialogueRunner = {
@@ -3083,6 +3174,7 @@
       isViewCompleted(viewId);
 
       const fresh = createInitialState();
+      let resetAnnounceMsg = 'Sahne ve etkileşimler başa alındı.';
       if (viewId === 1) {
         state.viewedIntro = false;
       } else if (viewId === 2) {
@@ -3101,7 +3193,24 @@
         state.g5 = fresh.g5;
         if (typeof resetG5StoryState === 'function') resetG5StoryState();
       } else if (viewId === 6) {
-        state.g6 = fresh.g6;
+        if (state.g6 && state.g6.mcqDone) {
+          /* 2. aşama tamamlandıysa yalnızca 2. aşamayı başa al; 1. aşama korunsun */
+          state.g6.mcqDone = false;
+          state.g6.mcqAttempts = 0;
+          state.g6.mcqFirstTryOk = null;
+          state.g6.mcqWrongKeys = [];
+          resetAnnounceMsg = '2. Aşama başa alındı.';
+        } else {
+          /* 1. aşama tamamlandıysa veya devam ediyorsa yalnızca 1. aşamayı başa al */
+          state.g6.matched = {};
+          state.g6.attempts = {};
+          state.g6.firstTryOk = {};
+          state.g6.selectedTile = null;
+          state.g6.mcqAttempts = 0;
+          state.g6.mcqFirstTryOk = null;
+          state.g6.mcqWrongKeys = [];
+          resetAnnounceMsg = '1. Aşama başa alındı.';
+        }
         if (typeof activeG6ModalStage !== 'undefined') activeG6ModalStage = null;
         if (typeof g6ModalNotice !== 'undefined') g6ModalNotice = null;
       } else if (viewId === 8) {
@@ -3120,7 +3229,7 @@
 
       persistState();
       renderCurrentView();
-      announce('Sahne ve etkileşimler başa alındı.');
+      announce(resetAnnounceMsg);
     }
 
     function renderKopuzBadgeHtml(stringsCount) {
