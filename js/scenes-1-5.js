@@ -1047,7 +1047,7 @@
             onPreEffect: triggerView3DedeMemoryFlash
           }
           : { role: 'ayaz', text: 'Mağaranın ağzındaki oklar kırılmış. Biri bizden önce denemiş.' },
-        { role: 'dede', text: 'Tepegöz uyuyor ama uykusu hafif. Ocaktaki ateş harlanırsa sıcağında derin bir uykuya dalar. O ateşi odun değil, söz harlar. Önce Söz Çemberi’ni tamamlayın.' }
+        { role: 'dede', text: 'Tepegöz uyuyor ama uykusu hafif. Basat onun sırrını biliyordu; siz de bileceksiniz. Önce söz ateşini yakın: Söz Çemberi’ni tamamlayın.' }
       ];
       currentSceneDialogue = dialogue;
 
