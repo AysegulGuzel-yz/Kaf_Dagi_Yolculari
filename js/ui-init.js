@@ -746,23 +746,57 @@
       return document.documentElement.getAttribute('data-cinema-fs') === '1';
     }
 
+    let cinemaFsTipTimer = null;
+
+    function showCinemaFsTip(message) {
+      const host = document.getElementById('game-stage') || document.body;
+      if (!host) return;
+      let el = document.getElementById('cinema-fs-tip');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'cinema-fs-tip';
+        el.className = 'cinema-fs-tip';
+        el.setAttribute('aria-hidden', 'true');
+        host.appendChild(el);
+      }
+      el.textContent = message;
+      el.hidden = false;
+      el.classList.remove('is-visible');
+      void el.offsetWidth;
+      requestAnimationFrame(() => { if (el) el.classList.add('is-visible'); });
+      if (typeof announce === 'function') announce(message, false);
+      if (cinemaFsTipTimer) { clearTimeout(cinemaFsTipTimer); cinemaFsTipTimer = null; }
+      cinemaFsTipTimer = setTimeout(() => {
+        el.classList.remove('is-visible');
+        setTimeout(() => { if (!el.classList.contains('is-visible')) el.hidden = true; }, 280);
+        cinemaFsTipTimer = null;
+      }, 4800);
+    }
+
+    function hideCinemaFsTip() {
+      if (cinemaFsTipTimer) { clearTimeout(cinemaFsTipTimer); cinemaFsTipTimer = null; }
+      const el = document.getElementById('cinema-fs-tip');
+      if (el) {
+        el.classList.remove('is-visible');
+        el.hidden = true;
+      }
+    }
+
     function setCinemaFs(active, showHint = false) {
       if (active) {
         document.documentElement.setAttribute('data-cinema-fs', '1');
         try { window.scrollTo(0, 1); } catch (e) { }
-        if (showHint && !cinemaFsTipShown && typeof showGameToast === 'function') {
+        if (showHint && !cinemaFsTipShown) {
           cinemaFsTipShown = true;
-          showGameToast(
-            'info',
-            'Geniş Ekran (Sinema) Modu',
+          showCinemaFsTip(
             isIPhoneOrIPod
-              ? 'Sahne genişletildi. iPhone’da Safari adres çubuğunu da gizlemek için adres çubuğundaki simgeden “Araç Çubuğunu Gizle”yi seçebilirsiniz.'
-              : 'Geniş ekran odak modu açıldı. Çıkmak için aynı düğmeye tekrar dokunabilirsiniz.',
-            5200
+              ? 'Geniş Ekran açıldı. iPhone Safari’de üst adres çubuğunu da gizlemek için adres çubuğu simgesinden “Araç Çubuğunu Gizle”yi seçebilirsiniz.'
+              : 'Geniş ekran odak modu açıldı. Çıkmak için aynı düğmeye tekrar dokunun.'
           );
         }
       } else {
         document.documentElement.removeAttribute('data-cinema-fs');
+        hideCinemaFsTip();
         try { window.scrollTo(0, 0); } catch (e) { }
       }
       syncFullscreenBtn();

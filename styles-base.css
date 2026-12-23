@@ -176,9 +176,40 @@
     html:-webkit-full-screen #game-viewport,
     html[data-cinema-fs="1"] #game-viewport {
       background: #080C0E !important;
+      position: fixed;
+      inset: 0;
       width: 100vw;
       height: 100vh;
       height: 100dvh;
+      z-index: 900;
+    }
+
+    .cinema-fs-tip {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 960;
+      max-width: 78%;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(16, 36, 28, 0.94);
+      border: 1.5px solid #D9B468;
+      color: #FFF7DF;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .cinema-fs-tip.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     html:fullscreen #game-stage,

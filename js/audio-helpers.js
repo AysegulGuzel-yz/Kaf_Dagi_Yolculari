@@ -1524,9 +1524,9 @@
         return;
       }
 
-      // HTTP/HTTPS üzerinde iOS için fetch -> decodeAudioData yedeği
+      // HTTP/HTTPS üzerinde iOS için fetch -> decodeAudioData yedeği (güncel ses dosyalarının eski önbellekten gelmesini önler)
       if (typeof fetch === 'function' && typeof location !== 'undefined' && /^https?:/i.test(location.protocol || '')) {
-        fetch(clipPath)
+        fetch(clipPath, { cache: 'no-cache' })
           .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
           .then(ab => decodeAudioBufferSafe(ctx, ab))
           .then((audioBuf) => {
@@ -3241,8 +3241,20 @@
         suppressNextForgeSound = true;
       }
 
+      // Mobil/dokunmatik cihazlarda sahne sıfırlanınca açık sanal klavyeyi kapat ve yeniden zorla açma
+      try {
+        if (document.activeElement && /^(input|textarea)$/i.test(document.activeElement.tagName || '')) {
+          document.activeElement.blur();
+        }
+      } catch (e) { }
+
       persistState();
-      renderCurrentView();
+      isNavigatingView = true;
+      try {
+        renderCurrentView();
+      } finally {
+        isNavigatingView = false;
+      }
       announce(resetAnnounceMsg);
     }
 

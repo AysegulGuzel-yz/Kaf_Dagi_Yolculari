@@ -1273,7 +1273,11 @@
         lastWheelFromIdx = -1;
         g4PassedReturnAnim = false;
         startG4FireAndBreathAmbience();
-        if (!isNavigatingView) {
+        const isTouchPrimary = Boolean(
+          (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+          /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '')
+        );
+        if (!isNavigatingView && (!isTouchPrimary || lastInputModality === 'keyboard')) {
           try { existingInput.focus({ preventScroll: true }); } catch (e) { try { existingInput.focus(); } catch (e2) { } }
         }
         return;
@@ -1380,7 +1384,11 @@
             'neutral'
           );
         }
-        if (!isNavigatingView) {
+        const isTouchPrimary = Boolean(
+          (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+          /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '')
+        );
+        if (!isNavigatingView && (!isTouchPrimary || lastInputModality === 'keyboard')) {
           const targetSel = state.g4.easyMode ? '.easy-option-btn:not(.is-locked)' : '#wheel-answer-input';
           const targetEl = document.querySelector(targetSel);
           if (targetEl && typeof targetEl.focus === 'function') {
