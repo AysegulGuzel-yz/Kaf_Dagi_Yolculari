@@ -773,7 +773,7 @@
 
     function setVideoUnderlyingA11yLocked(viewId, isLocked) {
       const selectorsByView = {
-        1: ['#btn-start-journey', '#main-stage[data-view="1"] .scene-replay-btn'],
+        1: ['#btn-start-journey', '#intro-bubble-stage', '#main-stage[data-view="1"] .scene-replay-btn'],
         2: ['#char-btn-bengu', '#char-btn-ayaz', '#main-stage[data-view="2"] .scene-replay-btn'],
         7: ['#main-stage[data-view="7"] .scene-hero-overlay', '#main-stage[data-view="7"] .scene-replay-btn']
       };
@@ -788,7 +788,11 @@
               try { document.activeElement.blur(); } catch (e) { }
             }
           } else {
-            el.removeAttribute('aria-hidden');
+            if (el.id === 'intro-bubble-stage') {
+              el.setAttribute('aria-hidden', state.a11y.voiceEnabled ? 'true' : 'false');
+            } else {
+              el.removeAttribute('aria-hidden');
+            }
             if (el.tagName === 'BUTTON') el.removeAttribute('tabindex');
           }
         });
@@ -928,6 +932,10 @@
       /iP(hone|od|ad)/i.test(navigator.userAgent || '') ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     );
+    const IS_SAFARI_WEBKIT = (typeof navigator !== 'undefined') && (
+      IS_IOS_WEBKIT ||
+      (/Safari/i.test(navigator.userAgent || '') && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/i.test(navigator.userAgent || ''))
+    );
     const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
     let dedeSharedAudio = null;
@@ -1026,6 +1034,10 @@
           src.connect(ctx.destination);
           if (typeof src.start === 'function') src.start(0);
           else if (typeof src.noteOn === 'function') src.noteOn(0);
+        }
+        if (typeof kopuzBgmCtx !== 'undefined' && kopuzBgmCtx && kopuzBgmCtx.state !== 'running' && kopuzBgmCtx.state !== 'closed') {
+          const kp = kopuzBgmCtx.resume();
+          if (kp && typeof kp.catch === 'function') kp.catch(() => { });
         }
       } catch (e) { }
 
@@ -1665,10 +1677,10 @@
         }
       };
 
-      // iPhone/iOS veya tek dosya gömülü ses paketinde Web Audio API (decodeAudioData) öncelikli kullanılır;
-      // böylece iOS yerel blob:/data: <audio> engeli ve setTimeout sonrası autoplay kilidi tamamen aşılır.
+      // iPhone/iPad/macOS Safari veya tek dosya gömülü ses paketinde Web Audio API (decodeAudioData) öncelikli kullanılır;
+      // böylece Safari'nin yerel blob:/data: <audio> ve setTimeout sonrası autoplay engeli tamamen aşılır.
       const hasEmbedded = Boolean(typeof EMBEDDED_AUDIO !== 'undefined' && EMBEDDED_AUDIO[clipPath]);
-      const preferWebAudio = IS_IOS_WEBKIT || (hasEmbedded && typeof location !== 'undefined' && location.protocol === 'file:');
+      const preferWebAudio = IS_SAFARI_WEBKIT || (hasEmbedded && typeof location !== 'undefined' && location.protocol === 'file:');
       if (preferWebAudio && (hasEmbedded || (typeof location !== 'undefined' && /^https?:/i.test(location.protocol || '')))) {
         playDedeAudioViaWebAudio(clipPath, text, onEnd, seq, gen, playViaHtmlAudio);
         return;
@@ -3329,10 +3341,19 @@
     let currentStageScale = 1;
     let isOrientationLocked = false;
     let responsiveRafId = null;
+    let lastIdleVpW = 0;
+    let lastIdleVpH = 0;
 
     function isPhonePortrait() {
       const vw = window.innerWidth || document.documentElement.clientWidth || 0;
       const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      const activeTag = document.activeElement && document.activeElement.tagName
+        ? document.activeElement.tagName.toLowerCase()
+        : '';
+      // Android telefonlarda yatay konumda sanal klavye açılınca yükseklik küçülse bile dikey kilide düşme
+      if ((activeTag === 'input' || activeTag === 'textarea') && lastIdleVpW > lastIdleVpH && Math.abs(vw - lastIdleVpW) < 48) {
+        return false;
+      }
       const isPortrait = window.matchMedia
         ? (window.matchMedia('(orientation: portrait)').matches || vh > vw)
         : (vh > vw);
@@ -3412,20 +3433,32 @@
       const activeTag = document.activeElement && document.activeElement.tagName
         ? document.activeElement.tagName.toLowerCase()
         : '';
-      const keyboardLikelyOpen = (activeTag === 'input' || activeTag === 'textarea') &&
-        Boolean(vv && window.innerHeight > 0 && vv.height < window.innerHeight * 0.78);
+      const isTypingFocus = (activeTag === 'input' || activeTag === 'textarea');
       const cinemaFs = document.documentElement.getAttribute('data-cinema-fs') === '1';
 
       const candW = [rect.width, window.innerWidth, document.documentElement.clientWidth];
       const candH = [rect.height, window.innerHeight, document.documentElement.clientHeight];
       if (vv && vv.width > 0 && vv.height > 0 && (!vv.scale || vv.scale <= 1.05)) {
         candW.push(vv.width);
-        if (!keyboardLikelyOpen) candH.push(vv.height);
       }
       const validW = candW.filter(v => typeof v === 'number' && v > 0);
       const validH = candH.filter(v => typeof v === 'number' && v > 0);
       const vpW = validW.length ? (cinemaFs ? Math.max(...validW) : Math.min(...validW)) : BASE_STAGE_W;
-      const vpH = validH.length ? (cinemaFs ? Math.max(...validH) : Math.min(...validH)) : BASE_STAGE_H;
+      let rawH = validH.length ? (cinemaFs ? Math.max(...validH) : Math.min(...validH)) : BASE_STAGE_H;
+
+      // iOS (visualViewport küçülür) ve Android (window.innerHeight küçülür) sanal klavye algılaması
+      const iosKbOpen = isTypingFocus && Boolean(vv && window.innerHeight > 0 && vv.height < window.innerHeight * 0.78);
+      const androidKbOpen = isTypingFocus && lastIdleVpH > 0 && Math.abs(vpW - lastIdleVpW) < 48 && rawH < lastIdleVpH * 0.78;
+      const keyboardLikelyOpen = iosKbOpen || androidKbOpen;
+
+      if (!keyboardLikelyOpen && vv && vv.height > 0 && (!vv.scale || vv.scale <= 1.05)) {
+        rawH = cinemaFs ? Math.max(rawH, vv.height) : Math.min(rawH, vv.height);
+      }
+      if (!isTypingFocus) {
+        lastIdleVpW = vpW;
+        lastIdleVpH = rawH;
+      }
+      const vpH = (androidKbOpen && lastIdleVpH > rawH) ? lastIdleVpH : rawH;
 
       stageEl.style.width = `${BASE_STAGE_W}px`;
       stageEl.style.height = `${BASE_STAGE_H}px`;

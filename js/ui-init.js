@@ -513,8 +513,7 @@
         el = document.createElement('div');
         el.id = 'gold-seal-toast';
         el.className = 'gold-seal-toast';
-        el.setAttribute('role', 'status');
-        el.setAttribute('aria-live', 'polite');
+        el.setAttribute('aria-hidden', 'true');
         el.innerHTML = `
           <span class="gold-seal-emblem" aria-hidden="true">${renderGoldSealEmblemSvg(19)}</span>
           <span class="gold-seal-toast-label">Altın Mühür</span>
@@ -893,6 +892,7 @@
       }
 
       if (e.key === 'Escape') {
+        if (typeof window.cancelActivePointerDrag === 'function' && window.cancelActivePointerDrag()) return;
         if (modalOpen) { closeModal(); return; }
         if (drawerOpen) { closeDrawer(true); return; }
         if (state.g6.selectedTile) {
@@ -1245,6 +1245,7 @@
         const ghost = ctx.sourceEl.cloneNode(true);
         ghost.classList.remove('is-selected', 'is-dragging', 'is-touch-dragging');
         ghost.classList.add('touch-drag-ghost');
+        if (ctx.pointerType === 'mouse') ghost.classList.add('is-mouse-drag');
         ghost.removeAttribute('id');
         ghost.setAttribute('aria-hidden', 'true');
         ghost.setAttribute('draggable', 'false');
@@ -1301,7 +1302,18 @@
         }
       };
 
-      // Sürükleme bitiminde tarayıcının üretebileceği yapay click olayını engelle (kısa dokunma/tıkla-seç etkilenmez)
+      window.cancelActivePointerDrag = () => {
+        if (!dragCtx) return false;
+        const wasDragging = Boolean(dragCtx.dragging);
+        cleanupTouchDrag(true);
+        return wasDragging;
+      };
+
+      // Sürükleme bitiminde tarayıcının üretebileceği yapay click olayını engelle;
+      // yeni bir gerçek dokunma/tıklama başladığında bastırmayı hemen kaldır (hızlı oyuncunun tıklamasını yutma)
+      document.addEventListener('pointerdown', () => {
+        suppressClickUntil = 0;
+      }, true);
       document.addEventListener('click', (e) => {
         if (Date.now() < suppressClickUntil) {
           e.preventDefault();
@@ -1310,8 +1322,17 @@
       }, true);
 
       if (window.PointerEvent) {
+        // Pointer Events destekli tüm cihazlarda (iPhone, iPad, MacBook Safari/Chrome, Windows, Android)
+        // yerli HTML5 drag çakışmasını kapatıp ölçek-uyumlu tek bir sürükle-bırak motoru kullan
+        document.addEventListener('dragstart', (e) => {
+          if (resolveDraggableCard(e.target)) {
+            e.preventDefault();
+          }
+        }, true);
+
         document.addEventListener('pointerdown', (e) => {
-          if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (e.pointerType !== 'touch' && e.pointerType !== 'pen' && e.pointerType !== 'mouse') return;
           if (!e.isPrimary) return;
           const info = resolveDraggableCard(e.target);
           if (!info) return;
@@ -1321,6 +1342,7 @@
 
           dragCtx = {
             ...info,
+            pointerType: e.pointerType,
             prevDraggable: prevDraggable !== null ? prevDraggable : 'true',
             pointerId: e.pointerId,
             startX: e.clientX,
@@ -1338,9 +1360,10 @@
           if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
           const dx = e.clientX - dragCtx.startX;
           const dy = e.clientY - dragCtx.startY;
+          const threshold = dragCtx.pointerType === 'mouse' ? 6 : 8;
 
           if (!dragCtx.dragging) {
-            if (Math.hypot(dx, dy) < 8) return;
+            if (Math.hypot(dx, dy) < threshold) return;
             beginDragVisual(dragCtx, e.clientX, e.clientY);
           }
 
@@ -1357,14 +1380,14 @@
           if (hit && hit.el) hit.el.classList.add('is-dragover');
         }, { passive: false });
 
-        document.addEventListener('pointerup', (e) => {
+        window.addEventListener('pointerup', (e) => {
           if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
           const ctx = dragCtx;
           if (ctx.dragging && e.cancelable) e.preventDefault();
           finishDrop(ctx, e.clientX, e.clientY);
         }, { passive: false });
 
-        document.addEventListener('pointercancel', (e) => {
+        window.addEventListener('pointercancel', (e) => {
           if (!dragCtx || e.pointerId !== dragCtx.pointerId) return;
           cleanupTouchDrag(true);
         }, { passive: true });

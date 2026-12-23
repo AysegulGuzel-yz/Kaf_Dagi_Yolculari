@@ -1140,7 +1140,7 @@
           ov = document.createElement('div');
           ov.id = 's8-awaken-overlay';
           ov.className = 's8-awaken-overlay';
-          ov.setAttribute('role', 'alert');
+          ov.setAttribute('aria-hidden', 'true');
           canvas.appendChild(ov);
         }
         ov.innerHTML = `
@@ -2322,7 +2322,7 @@
             <div class="s11-message-zone">
               ${allDone ? `
                 <div class="s11-kopuz-wrap">
-                  <div class="s11-rank-badge ${goldSeals.rankCls}" role="status" aria-label="Kazanılan ünvan: ${escapeHtml(goldSeals.rankTitle)} — ${goldSeals.count} / ${goldSeals.total} Altın Mühür">
+                  <div class="s11-rank-badge ${goldSeals.rankCls}" role="note" aria-label="Kazanılan ünvan: ${escapeHtml(goldSeals.rankTitle)} — ${goldSeals.count} / ${goldSeals.total} Altın Mühür">
                     <span class="s11-rank-medallion" aria-hidden="true">${renderGoldSealEmblemSvg(19)}</span>
                     <span class="s11-rank-title">${escapeHtml(goldSeals.rankTitle)}</span>
                     <span class="s11-rank-sep" aria-hidden="true">◆</span>

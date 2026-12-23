@@ -717,6 +717,7 @@
       width: 100%;
       max-width: 860px;
       background: linear-gradient(162deg, rgba(255, 253, 249, 0.90) 0%, rgba(249, 243, 232, 0.92) 100%);
+      -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
       border: 1.5px solid rgba(190, 144, 68, 0.44);
       border-radius: 18px;
@@ -2172,6 +2173,7 @@
       border-radius: 999px;
       border: 1.2px solid rgba(240, 212, 146, 0.58);
       background: rgba(12, 24, 22, 0.68);
+      -webkit-backdrop-filter: blur(5px);
       backdrop-filter: blur(5px);
       color: #F6E4B8;
       font-family: var(--font-sans);
@@ -2508,6 +2510,7 @@
       border-radius: 999px;
       border: 1.2px solid rgba(235, 198, 122, 0.65);
       background: rgba(14, 28, 24, 0.78);
+      -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
       color: #F6E4B8;
       font-family: var(--font-sans);
@@ -4143,10 +4146,24 @@
     .g6-tile-card:not(.is-used),
     .s8-card-item:not(.is-used) {
       touch-action: none;
+      -webkit-user-drag: none;
+      cursor: grab;
+    }
+
+    .s5-card-item img,
+    .g6-tile-card img,
+    .s8-card-item img {
+      -webkit-user-drag: none;
+      pointer-events: none;
     }
 
     body.is-touch-dragging-active {
       overscroll-behavior: none;
+      cursor: grabbing !important;
+    }
+
+    body.is-touch-dragging-active * {
+      cursor: grabbing !important;
     }
 
     .s5-card-item.is-touch-dragging,
@@ -4180,6 +4197,10 @@
       transform: translate(-50%, -58%) scale(var(--drag-scale, 1.05));
       transform-origin: center center;
       will-change: left, top;
+    }
+
+    .touch-drag-ghost.is-mouse-drag {
+      transform: translate(-50%, -50%) scale(var(--drag-scale, 1.04));
     }
 
     .touch-drag-ghost img {
