@@ -373,7 +373,7 @@
           <button type="button" class="drawer-nav-btn drawer-scene-card ${accessible ? '' : 'is-locked'}"
             aria-label="${escapeHtml(label)}${!accessible ? ' — Kilitli, önce önceki bölümü tamamlayınız' : `${current ? ' (Geçerli sayfa)' : ''}${done ? ' — Tamamlandı' : ''}`}"
             ${current ? 'aria-current="page"' : ''}
-            ${accessible ? `onclick="closeDrawer(false); goToView(${id}, true);"` : `onclick="announce('Önce önceki bölümü tamamlayınız.', true);" title="Önce önceki bölümü tamamlayınız"`}>
+            ${accessible ? `onclick="closeDrawer(false); goToView(${id}, true);"` : `onclick="triggerWrongShakeFeedback(this); announce('Önce önceki bölümü tamamlayınız.', true);" title="Önce önceki bölümü tamamlayınız"`}>
             <span class="drawer-status-dot ${badgeCls}" aria-hidden="true">${badgeTxt}</span>
             <span class="drawer-relic-medallion" aria-hidden="true" role="presentation">
               ${relic.svg}
@@ -714,6 +714,7 @@
     });
     document.getElementById('btn-next').addEventListener('click', () => {
       if (state.currentView < 11 && (state.teacherUnlockAll || isViewCompleted(state.currentView))) {
+        unlockNextIfReady();
         goToView(state.currentView + 1);
       }
     });

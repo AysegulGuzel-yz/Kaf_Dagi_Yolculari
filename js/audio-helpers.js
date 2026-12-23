@@ -3308,7 +3308,9 @@
     }
 
     function isViewAccessible(id) {
-      return id >= 1 && id <= 11;
+      if (id < 1 || id > 11) return false;
+      if (state.teacherUnlockAll) return true;
+      return id <= Math.max(state.currentView || 1, state.maxUnlockedView || 1);
     }
 
     function unlockNextIfReady() {
@@ -3316,9 +3318,6 @@
         if (state.maxUnlockedView < state.currentView + 1) {
           state.maxUnlockedView = state.currentView + 1;
         }
-      }
-      if (isViewCompleted(9) && state.maxUnlockedView < 11) {
-        state.maxUnlockedView = 11;
       }
       if (isAllCompleted() && !state.ebaCompletedSent) {
         state.ebaCompletedSent = true;

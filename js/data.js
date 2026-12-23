@@ -693,6 +693,19 @@
             g9: { ...fresh.g9, ...(parsed.g9 || {}) },
             a11y: state.a11y
           };
+          if (typeof isViewCompleted === 'function') {
+            let seqUnlocked = 1;
+            for (let v = 1; v <= 9; v++) {
+              if (isViewCompleted(v)) seqUnlocked = v + 1;
+              else break;
+            }
+            if (seqUnlocked === 10 && state.currentView >= 11 && isViewCompleted(9)) {
+              seqUnlocked = 11;
+            }
+            state.maxUnlockedView = Math.max(seqUnlocked, state.currentView || 1);
+          } else {
+            state.maxUnlockedView = Math.max(1, Math.min(11, state.maxUnlockedView || state.currentView || 1));
+          }
           return true;
         }
       } catch (e) { }

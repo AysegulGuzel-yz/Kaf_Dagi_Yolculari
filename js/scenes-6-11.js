@@ -939,11 +939,6 @@
       ];
       currentSceneDialogue = dialogue;
 
-      if (!state.viewedCinematic) {
-        state.viewedCinematic = true;
-        unlockNextIfReady();
-      }
-
       stage.innerHTML = `
         <h1 id="scene-heading" class="sr-only" tabindex="-1">Derin Uyku</h1>
 
@@ -975,7 +970,7 @@
             <div class="scene-hero-scrim" aria-hidden="true" style="z-index:5;"></div>
             ${renderSceneReplayBtnHtml(7)}
             <div class="scene-hero-overlay" style="z-index:6; justify-content:flex-end;">
-              ${renderPlaqueModalBtn('Devam et', 'goToView(8)', 'is-modal-secondary')}
+              ${renderPlaqueModalBtn('Devam et', 'completeView7()', 'is-modal-secondary')}
             </div>
           </figure>
         </section>
@@ -985,6 +980,12 @@
       const shouldAutoSpeak = lastAutoSpokenView !== 7;
       lastAutoSpokenView = 7;
       startScene7Cinematic(dialogue, shouldAutoSpeak);
+    }
+
+    function completeView7() {
+      state.viewedCinematic = true;
+      unlockNextIfReady();
+      goToView(8);
     }
 
     let g8OpeningGate = null;
@@ -1996,6 +1997,7 @@
         focusSafe('#g9-textarea');
         return;
       }
+      unlockNextIfReady();
       goToView(10);
     }
 
@@ -2168,7 +2170,7 @@
             </div>
 
             <div class="s10-actions-zone no-print">
-              <button type="button" class="plaque-action-btn s10-action-btn" onclick="goToView(11)">
+              <button type="button" class="plaque-action-btn s10-action-btn" onclick="completeView10()">
                 <img class="plaque-bg is-gri" src="${imgSrc('images/btn_gri.png')}" data-orig-src="images/btn_gri.png" alt="" aria-hidden="true" role="presentation">
                 <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
                 <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">
@@ -2190,6 +2192,11 @@
         if (typeof playPageTurnSound === 'function') playPageTurnSound();
         speakAs('dede', 'Tepegöz’ün kapısından söz geçirdi. Yolun ötesinde canını bir şişede saklayan bir dev var. Ama önce dinlenin.');
       }
+    }
+
+    function completeView10() {
+      unlockNextIfReady();
+      goToView(11);
     }
 
     /* Altın Mühürler (ilk denemede hatasız tamamlama) ve Yolcu Ünvanı hesabı */
