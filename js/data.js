@@ -80,7 +80,7 @@
       'kazandığınız her söz kopuzuma bir tel olacak': 'audio/dede_s1_6.mp3',
       'bu sıradan bir kuş değil zümrüdüanka nın yavrusudur kaf dağı ndan gelmiş yuvasına dadanan ejderhadan kaçarken yaralanmış olmalı onu besleyin yarasını sarın büyürse sizi yuvasına kaf a götürür': 'audio/dede_s2_1.mp3',
       'bu mağara tepegöz ündür bir zamanlar oğuz u kırıp geçiren tepegöz ü basat yiğit alt etmişti şimdi onun soyundan bir başkası yolu tutmuş ama basat ın yolu kılıç yoluydu sizinki söz yolu': 'audio/dede_s3_1.mp3',
-      'tepegöz uyuyor ama uykusu hafif basat onun sırrını biliyordu siz de bileceksiniz önce söz ateşini yakın söz çemberi ni tamamlayın': 'audio/dedekorkuts3_2.mp3',
+      'tepegöz uyuyor ama uykusu hafif basat onun sırrını biliyordu siz de bileceksiniz önce söz ateşini yakın söz çemberi ni tamamlayın': 'audio/dede_s3_2.mp3',
       'basat ın tepegöz le ilk karşılaşmasını dinleyin bazı şeyler açıkça söylenir bazıları sezdirilir tepegöz ün sırrı söylenmeyende saklıdır': 'audio/dede_s5_giris.mp3',
       'basat tepegöz ün karşısına çıktı': 'audio/dede_s5_1.mp3',
       'bir ok attı ok tepegöz ün göğsüne değip ikiye kırıldı': 'audio/dede_s5_2.mp3',

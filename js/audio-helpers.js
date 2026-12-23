@@ -1868,9 +1868,44 @@
       } catch (e) { }
     }
 
+    function preloadDialogueClipsForWebAudio(list) {
+      if (!IS_SAFARI_WEBKIT || !Array.isArray(list) || !list.length) return;
+      const ctx = getVoiceAudioCtx();
+      if (!ctx) return;
+      list.forEach(item => {
+        if (!item || !item.text) return;
+        const role = item.role || 'dede';
+        const clipPath = (typeof getCharacterAudioPath === 'function')
+          ? getCharacterAudioPath(role, item.text)
+          : (role === 'dede' && typeof getDedeAudioPath === 'function' ? getDedeAudioPath(item.text) : null);
+        if (!clipPath) return;
+        if (typeof WEB_AUDIO_BUFFER_CACHE !== 'undefined' && WEB_AUDIO_BUFFER_CACHE[clipPath]) return;
+        const dataUri = (typeof EMBEDDED_AUDIO !== 'undefined') ? EMBEDDED_AUDIO[clipPath] : null;
+        if (dataUri && typeof dataUriToArrayBuffer === 'function') {
+          const ab = dataUriToArrayBuffer(dataUri);
+          if (ab) {
+            decodeAudioBufferSafe(ctx, ab).then((buf) => {
+              if (typeof WEB_AUDIO_BUFFER_CACHE !== 'undefined') WEB_AUDIO_BUFFER_CACHE[clipPath] = buf;
+            }).catch(() => { });
+          }
+          return;
+        }
+        if (typeof fetch === 'function' && typeof location !== 'undefined' && /^https?:/i.test(location.protocol || '')) {
+          fetch(clipPath, { cache: 'no-cache' })
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+            .then(ab => decodeAudioBufferSafe(ctx, ab))
+            .then((buf) => {
+              if (typeof WEB_AUDIO_BUFFER_CACHE !== 'undefined') WEB_AUDIO_BUFFER_CACHE[clipPath] = buf;
+            })
+            .catch(() => { });
+        }
+      });
+    }
+
     function playCharacterSequence(list, onAllDone, onLineStart) {
       stopSpeech();
       lastSingleSpeech = null;
+      preloadDialogueClipsForWebAudio(list);
       const mySeq = ++speechSequenceId;
       let idx = 0;
       function next() {
