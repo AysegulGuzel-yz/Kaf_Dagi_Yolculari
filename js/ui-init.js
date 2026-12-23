@@ -1520,6 +1520,14 @@
       }
     } catch (e) { }
     ebaBridge.init();
+    /* Sayfa / EBA oturumu kapanırken son durumu kaydedip SCORM LMSFinish / Terminate çağrısını güvenle tamamla */
+    const finishScormSessionSafely = () => {
+      try { if (!pendingSavedJourney) persistState(); } catch (e) { }
+      try { ebaBridge.finish(); } catch (e) { }
+    };
+    window.addEventListener('pagehide', finishScormSessionSafely);
+    window.addEventListener('beforeunload', finishScormSessionSafely);
+    window.addEventListener('unload', finishScormSessionSafely);
     /* EBA kullanıcı hesabında ilk kez açılıyorsa yalnızca "Başla" görünür; bir kez açıp kapattıysa sonraki açılışta "Kaldığın Yerden Devam Et" de çıkar */
     pendingSavedJourney = (typeof peekSavedJourneyProgress === 'function') ? peekSavedJourneyProgress() : null;
     state = createInitialState();

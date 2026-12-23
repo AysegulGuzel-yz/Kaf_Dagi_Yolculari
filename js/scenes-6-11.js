@@ -488,7 +488,7 @@
       userActivatedAudio = true;
       const bodyHtml = renderModalParchmentBox(`
         <div class="g6-poem-sheet">
-          <h3 class="g6-poem-title">SAN'AT</h3>
+          <h3 class="g6-poem-title">SAN’AT</h3>
           <div class="g6-poem-columns">
             <div class="g6-poem-col">
               <p class="g6-poem-stanza">Yalnız senin gezdiğin bahçede açmaz çiçek,<br>Bizim diyarımız da binbir bahârı saklar!<br>Kolumuzdan tutarak sen istersen bizi çek,<br>İncinir düz caddede dağda gezen ayaklar.</p>
@@ -498,7 +498,7 @@
             <div class="g6-poem-col">
               <p class="g6-poem-stanza">Fırtınayı andıran orkestra sesleri<br>Bir ürperiş getirir senin sinirlerine,<br>Istırap çekenlerin acıklı nefesleri<br>Bizde geçer en hazin bir mûsikî yerine!</p>
               <p class="g6-poem-stanza">Sen anlayan bir gözle süzersin uzun uzun<br>Yabancı bir şehirde bir kadın heykelini,<br>Biz duyarız en büyük zevkini ruhumuzun<br>Görünce bir köylünün kıvrılmayan belini...</p>
-              <p class="g6-poem-stanza">Başka san'at bilmeyiz, karşımızda dururken<br>Yazılmamış bir destan gibi Anadolu'muz.<br>Arkadaş, biz bu yolda türküler tuttururken<br>Sana uğurlar olsun... Ayrılıyor yolumuz!</p>
+              <p class="g6-poem-stanza">Başka san’at bilmeyiz, karşımızda dururken<br>Yazılmamış bir destan gibi Anadolu’muz.<br>Arkadaş, biz bu yolda türküler tuttururken<br>Sana uğurlar olsun... Ayrılıyor yolumuz!</p>
             </div>
           </div>
           <p class="g6-poem-author">Faruk Nafiz Çamlıbel, Han Duvarları</p>

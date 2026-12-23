@@ -254,7 +254,7 @@
       },
       {
         id: 'w1_s', letter: 'S', concept: 'sembol',
-        def: 'Duyularla ifade edilemeyen bir şeyi belirten somut nesne veya işaret.',
+        def: 'Soyut bir kavramı, duyguyu ya da anlayışı temsil eden somut nesne veya işarettir.',
         hint: 'Güvercinin barışı karşılaması gibi.',
         answers: ['sembol', 'simge'],
         options: ['sembol', 'imge', 'çağrışım']
@@ -475,27 +475,67 @@
     let userActivatedAudio = false;
     let lastInputModality = 'pointer';
 
-    /* SCORM 1.2 / 2004 + Kullanıcıya Özgü localStorage Köprüsü (EBA hesap izolasyonu) */
+    /* SCORM 1.2 / 2004 + Kullanıcıya Özgü localStorage Köprüsü (EBA hesap izolasyonu ve oturum yaşam döngüsü) */
     const ebaBridge = {
       api: null,
       version: null,
       studentId: '',
-      init() {
-        try {
-          let win = window;
-          for (let i = 0; i < 6 && win; i++) {
-            if (win.API_1484_11) { this.api = win.API_1484_11; this.version = '2004'; break; }
-            if (win.API) { this.api = win.API; this.version = '1.2'; break; }
-            if (win.parent === win) break;
+      startedAt: 0,
+      finished: false,
+      _findApiInChain(startWin) {
+        let win = startWin;
+        for (let i = 0; i < 8 && win; i++) {
+          try {
+            if (win.API_1484_11) return { api: win.API_1484_11, version: '2004' };
+            if (win.API) return { api: win.API, version: '1.2' };
+            if (!win.parent || win.parent === win) break;
             win = win.parent;
+          } catch (e) {
+            break;
+          }
+        }
+        return null;
+      },
+      _formatSessionTime(ms) {
+        const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (this.version === '2004') {
+          return `PT${h}H${m}M${s}S`;
+        }
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(Math.min(9999, h))}:${pad(m)}:${pad(s)}`;
+      },
+      init() {
+        this.startedAt = Date.now();
+        this.finished = false;
+        try {
+          let found = this._findApiInChain(window);
+          if (!found && window.opener) {
+            found = this._findApiInChain(window.opener);
+          }
+          if (found) {
+            this.api = found.api;
+            this.version = found.version;
           }
           if (this.api) {
             if (this.version === '2004') {
               this.api.Initialize('');
               this.studentId = String(this.api.GetValue('cmi.learner_id') || '').trim();
+              const curStatus = String(this.api.GetValue('cmi.completion_status') || '').trim();
+              if (!curStatus || curStatus === 'unknown' || curStatus === 'not attempted') {
+                this.api.SetValue('cmi.completion_status', 'incomplete');
+                this.api.Commit('');
+              }
             } else {
               this.api.LMSInitialize('');
               this.studentId = String(this.api.LMSGetValue('cmi.core.student_id') || '').trim();
+              const curStatus = String(this.api.LMSGetValue('cmi.core.lesson_status') || '').trim();
+              if (!curStatus || curStatus === 'not attempted') {
+                this.api.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+                this.api.LMSCommit('');
+              }
             }
           }
         } catch (e) { }
@@ -512,7 +552,7 @@
           try { localStorage.setItem(localKey, dataStr); } catch (e) { }
         }
         try {
-          if (this.api && dataStr.length < 3900) {
+          if (this.api && !this.finished && dataStr.length < 3900) {
             if (this.version === '2004') {
               this.api.SetValue('cmi.suspend_data', dataStr);
               this.api.Commit('');
@@ -529,7 +569,7 @@
           try { localStorage.removeItem(localKey); } catch (e) { }
         }
         try {
-          if (this.api) {
+          if (this.api && !this.finished) {
             if (this.version === '2004') {
               this.api.SetValue('cmi.suspend_data', '');
               this.api.Commit('');
@@ -558,18 +598,44 @@
       },
       markCompleted() {
         try {
-          if (this.api) {
+          if (this.api && !this.finished) {
             if (this.version === '2004') {
+              this.api.SetValue('cmi.score.min', '0');
+              this.api.SetValue('cmi.score.max', '100');
+              this.api.SetValue('cmi.score.raw', '100');
+              this.api.SetValue('cmi.score.scaled', '1');
               this.api.SetValue('cmi.completion_status', 'completed');
               this.api.SetValue('cmi.success_status', 'passed');
               this.api.Commit('');
             } else {
+              this.api.LMSSetValue('cmi.core.score.min', '0');
+              this.api.LMSSetValue('cmi.core.score.max', '100');
+              this.api.LMSSetValue('cmi.core.score.raw', '100');
               this.api.LMSSetValue('cmi.core.lesson_status', 'completed');
               this.api.LMSCommit('');
             }
           }
           if (window.parent && window.parent !== window) {
             window.parent.postMessage({ type: 'EBA_CONTENT_COMPLETED', code: 'YEGITEK26TDE0901__', level: 1 }, '*');
+          }
+        } catch (e) { }
+      },
+      finish() {
+        if (!this.api || this.finished) return;
+        this.finished = true;
+        try {
+          const elapsed = this.startedAt ? (Date.now() - this.startedAt) : 0;
+          const timeStr = this._formatSessionTime(elapsed);
+          if (this.version === '2004') {
+            this.api.SetValue('cmi.session_time', timeStr);
+            this.api.SetValue('cmi.exit', 'suspend');
+            this.api.Commit('');
+            this.api.Terminate('');
+          } else {
+            this.api.LMSSetValue('cmi.core.session_time', timeStr);
+            this.api.LMSSetValue('cmi.core.exit', 'suspend');
+            this.api.LMSCommit('');
+            this.api.LMSFinish('');
           }
         } catch (e) { }
       }
