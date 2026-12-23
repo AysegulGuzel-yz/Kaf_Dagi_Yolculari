@@ -1031,7 +1031,7 @@
       s3DedeMemoryTimer = setTimeout(() => {
         memEl.classList.remove('is-flashing');
         s3DedeMemoryTimer = null;
-      }, 2750);
+      }, 2250);
     }
 
     function renderView3(stage) {
@@ -1043,7 +1043,7 @@
             role: 'bengu',
             text: 'Ozan, “Sözü tartmadan kılıca davranma” derdi. Önce sözü tartalım.',
             preEffect: 'dedeMemoryFlash',
-            preDelayMs: 1940,
+            preDelayMs: 1440,
             onPreEffect: triggerView3DedeMemoryFlash
           }
           : { role: 'ayaz', text: 'Mağaranın ağzındaki oklar kırılmış. Biri bizden önce denemiş.' },

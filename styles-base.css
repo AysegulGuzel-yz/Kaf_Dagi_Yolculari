@@ -2469,7 +2469,7 @@
     }
 
     .s3-dede-memory-flash.is-flashing {
-      animation: s3DedeMemoryPulse 2.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: s3DedeMemoryPulse 2.15s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     @keyframes s3DedeMemoryPulse {
