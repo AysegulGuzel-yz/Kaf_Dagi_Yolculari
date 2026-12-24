@@ -510,6 +510,7 @@
       init() {
         this.startedAt = Date.now();
         this.finished = false;
+        this.completedInLms = false;
         try {
           let found = this._findApiInChain(window);
           if (!found && window.opener) {
@@ -523,16 +524,20 @@
             if (this.version === '2004') {
               this.api.Initialize('');
               this.studentId = String(this.api.GetValue('cmi.learner_id') || '').trim();
-              const curStatus = String(this.api.GetValue('cmi.completion_status') || '').trim();
-              if (!curStatus || curStatus === 'unknown' || curStatus === 'not attempted') {
+              const curStatus = String(this.api.GetValue('cmi.completion_status') || '').trim().toLowerCase();
+              if (curStatus === 'completed' || curStatus === 'passed') {
+                this.completedInLms = true;
+              } else if (!curStatus || curStatus === 'unknown' || curStatus === 'not attempted') {
                 this.api.SetValue('cmi.completion_status', 'incomplete');
                 this.api.Commit('');
               }
             } else {
               this.api.LMSInitialize('');
               this.studentId = String(this.api.LMSGetValue('cmi.core.student_id') || '').trim();
-              const curStatus = String(this.api.LMSGetValue('cmi.core.lesson_status') || '').trim();
-              if (!curStatus || curStatus === 'not attempted') {
+              const curStatus = String(this.api.LMSGetValue('cmi.core.lesson_status') || '').trim().toLowerCase();
+              if (curStatus === 'completed' || curStatus === 'passed') {
+                this.completedInLms = true;
+              } else if (!curStatus || curStatus === 'not attempted') {
                 this.api.LMSSetValue('cmi.core.lesson_status', 'incomplete');
                 this.api.LMSCommit('');
               }
@@ -597,6 +602,7 @@
         try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
       },
       markCompleted() {
+        this.completedInLms = true;
         try {
           if (this.api && !this.finished) {
             if (this.version === '2004') {
@@ -660,9 +666,13 @@
         if (!hasPreviousSession) return null;
         const viewId = (parsed.currentView >= 1 && parsed.currentView <= 11) ? parsed.currentView : 1;
         const meta = VIEWS.find(v => v.id === viewId);
+        const isCompleted = Boolean(ebaBridge.completedInLms)
+          || Boolean(parsed.hasCompletedOnce)
+          || Boolean(parsed.ebaCompletedSent);
         return {
           viewId,
-          viewLabel: meta ? meta.label : 'Yolculuk'
+          viewLabel: meta ? meta.label : 'Yolculuk',
+          isCompleted
         };
       } catch (e) {
         return null;

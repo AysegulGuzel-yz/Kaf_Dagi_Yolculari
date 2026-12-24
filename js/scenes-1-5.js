@@ -296,11 +296,16 @@
             if (btnNew) {
               btnNew.onclick = (ev) => {
                 if (ev) ev.stopPropagation();
+                const wasAlreadyCompleted = Boolean((pendingSavedJourney && pendingSavedJourney.isCompleted) || state.hasCompletedOnce || state.ebaCompletedSent || (typeof ebaBridge !== 'undefined' && ebaBridge.completedInLms));
                 pendingSavedJourney = null;
                 if (typeof ebaBridge !== 'undefined' && typeof ebaBridge.clear === 'function') ebaBridge.clear();
                 const savedA11y = { ...state.a11y };
                 state = createInitialState();
                 state.hasOpenedOnce = true;
+                if (wasAlreadyCompleted) {
+                  state.hasCompletedOnce = true;
+                  state.ebaCompletedSent = true;
+                }
                 state.a11y = savedA11y;
                 state.currentView = 1;
                 persistState();
@@ -452,6 +457,12 @@
                   <svg width="14" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true" focusable="false"><polygon points="9 1 13 5 9 9 5 5 9 1" stroke="currentColor" stroke-width="1.3" fill="rgba(247,225,168,0.35)"/></svg>
                 </div>
                 <p class="intro-cover-hook">Sözler dünyadan siliniyor.<br>Tepegöz’ün mağarasını sözün inceliğiyle aşabilir misin?</p>
+                ${(pendingSavedJourney.isCompleted || (typeof ebaBridge !== 'undefined' && ebaBridge.completedInLms)) ? `
+                <div class="intro-cover-completed-badge" role="status" aria-label="Bu bölüm daha önce tamamlandı">
+                  <span class="intro-cover-completed-check" aria-hidden="true">✓</span>
+                  <span>Tamamlandı</span>
+                </div>
+                ` : ''}
                 <div class="intro-cover-actions">
                   <button type="button" id="btn-cover-resume" class="intro-cover-start-btn is-resume-btn" aria-label="Kaldığın yerden devam et">
                     <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
@@ -481,6 +492,12 @@
                   <svg width="14" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true" focusable="false"><polygon points="9 1 13 5 9 9 5 5 9 1" stroke="currentColor" stroke-width="1.3" fill="rgba(247,225,168,0.35)"/></svg>
                 </div>
                 <p class="intro-cover-hook">Sözler dünyadan siliniyor.<br>Tepegöz’ün mağarasını sözün inceliğiyle aşabilir misin?</p>
+                ${(typeof ebaBridge !== 'undefined' && ebaBridge.completedInLms) ? `
+                <div class="intro-cover-completed-badge" aria-hidden="true">
+                  <span class="intro-cover-completed-check">✓</span>
+                  <span>Tamamlandı</span>
+                </div>
+                ` : ''}
                 <span class="intro-cover-start-btn">
                   <img class="plaque-bg is-sari" src="${imgSrc('images/btn_sari.png')}" data-orig-src="images/btn_sari.png" alt="" aria-hidden="true" role="presentation">
                   <img class="plaque-bg is-yesil" src="${imgSrc('images/btn_yesil.png')}" data-orig-src="images/btn_yesil.png" alt="" aria-hidden="true" role="presentation">

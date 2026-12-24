@@ -4316,6 +4316,37 @@
       cursor: default;
     }
 
+    .intro-cover-completed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 15px;
+      margin: 2px 0 -2px;
+      border-radius: 999px;
+      background: rgba(14, 44, 32, 0.88);
+      border: 1.5px solid rgba(217, 180, 104, 0.85);
+      color: #F7E8C3;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+    }
+
+    .intro-cover-completed-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #238F65;
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
     .intro-cover-actions {
       display: flex;
       flex-wrap: wrap;
