@@ -375,12 +375,12 @@
     function createInitialState() {
       return {
         currentView: 1,
-        maxUnlockedView: 11,
+        maxUnlockedView: 1,
         hasOpenedOnce: false,
         character: 'bengu', // 'bengu' | 'ayaz'
         characterChosen: false,
         hasCompletedOnce: false,
-        teacherUnlockAll: true,
+        teacherUnlockAll: false,
         ebaCompletedSent: false,
         completedViews: {},
         viewedIntro: false,
@@ -703,8 +703,20 @@
             g9: { ...fresh.g9, ...(parsed.g9 || {}) },
             a11y: state.a11y
           };
-          state.maxUnlockedView = 11;
-          state.teacherUnlockAll = true;
+          state.teacherUnlockAll = false;
+          if (typeof isViewCompleted === 'function') {
+            let seqUnlocked = 1;
+            for (let v = 1; v <= 9; v++) {
+              if (isViewCompleted(v)) seqUnlocked = v + 1;
+              else break;
+            }
+            if (seqUnlocked === 10 && state.currentView >= 11 && isViewCompleted(9)) {
+              seqUnlocked = 11;
+            }
+            state.maxUnlockedView = Math.max(seqUnlocked, state.currentView || 1);
+          } else {
+            state.maxUnlockedView = Math.max(1, Math.min(11, state.currentView || 1));
+          }
           return true;
         }
       } catch (e) { }
