@@ -155,70 +155,175 @@
         const ctx = (typeof getSharedAudioContext === 'function') ? getSharedAudioContext() : null;
         if (!ctx) return;
         forgeAudioCtx = ctx;
-        const now = ctx.currentTime + 0.04;
+        const now = ctx.currentTime + 0.03;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-14, now);
+        comp.knee.setValueAtTime(18, now);
+        comp.ratio.setValueAtTime(4, now);
+        comp.attack.setValueAtTime(0.008, now);
+        comp.release.setValueAtTime(0.18, now);
+        comp.connect(ctx.destination);
 
         const master = ctx.createGain();
-        master.gain.setValueAtTime(0.88, now);
-        master.connect(ctx.destination);
+        master.gain.setValueAtTime(0.95, now);
+        master.connect(comp);
 
-        // Güçlü tam harlanma ateş dalgası
+        // 1. KATMAN: Güçlü ateş tutuşma darbesi (ocakta kor birden harlandığında çıkan derin bas)
+        const thumpOsc = ctx.createOscillator();
+        thumpOsc.type = 'sine';
+        thumpOsc.frequency.setValueAtTime(142, now);
+        thumpOsc.frequency.exponentialRampToValueAtTime(58, now + 0.36);
+        const thumpG = ctx.createGain();
+        thumpG.gain.setValueAtTime(0.0001, now);
+        thumpG.gain.linearRampToValueAtTime(0.42, now + 0.035);
+        thumpG.gain.exponentialRampToValueAtTime(0.0002, now + 0.48);
+        thumpOsc.connect(thumpG);
+        thumpG.connect(master);
+        thumpOsc.start(now);
+        thumpOsc.stop(now + 0.52);
+
+        // 2. KATMAN: Çift katmanlı gür ocak harlaması ("HARRRR / VUUUŞŞ!")
         const pBuf = (typeof createPinkNoiseBuffer === 'function')
-          ? createPinkNoiseBuffer(ctx, 1.55)
+          ? createPinkNoiseBuffer(ctx, 2.35)
           : (() => {
-              const l = Math.floor(ctx.sampleRate * 1.55);
+              const l = Math.floor(ctx.sampleRate * 2.35);
               const b = ctx.createBuffer(1, l, ctx.sampleRate);
               const d = b.getChannelData(0);
-              for (let i = 0; i < l; i++) d[i] = (Math.random() * 2 - 1) * 0.45;
+              for (let i = 0; i < l; i++) d[i] = (Math.random() * 2 - 1) * 0.55;
               return b;
             })();
-        const roar = ctx.createBufferSource();
-        roar.buffer = pBuf;
+
+        // Alt gövde: kalın ve sıcak alev kükremesi
+        const deepRoar = ctx.createBufferSource();
+        deepRoar.buffer = pBuf;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.Q.setValueAtTime(1.4, now);
+        lp.frequency.setValueAtTime(170, now);
+        lp.frequency.exponentialRampToValueAtTime(760, now + 0.34);
+        lp.frequency.exponentialRampToValueAtTime(520, now + 0.95);
+        lp.frequency.exponentialRampToValueAtTime(190, now + 2.20);
+        const deepG = ctx.createGain();
+        deepG.gain.setValueAtTime(0.0001, now);
+        deepG.gain.linearRampToValueAtTime(0.62, now + 0.16);
+        deepG.gain.setValueAtTime(0.56, now + 0.52);
+        deepG.gain.exponentialRampToValueAtTime(0.0002, now + 2.25);
+        deepRoar.connect(lp);
+        lp.connect(deepG);
+        deepG.connect(master);
+        deepRoar.start(now);
+        deepRoar.stop(now + 2.30);
+
+        // Üst harlama: alevin havayı yalayan canlı "harrr" sesi (ikinci yükselişle)
+        const airRoar = ctx.createBufferSource();
+        airRoar.buffer = pBuf;
         const bp = ctx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.Q.setValueAtTime(1.1, now);
-        bp.frequency.setValueAtTime(220, now);
-        bp.frequency.exponentialRampToValueAtTime(1180, now + 0.42);
-        bp.frequency.exponentialRampToValueAtTime(280, now + 1.48);
-        const rG = ctx.createGain();
-        rG.gain.setValueAtTime(0.0001, now);
-        rG.gain.linearRampToValueAtTime(0.38, now + 0.2);
-        rG.gain.exponentialRampToValueAtTime(0.0002, now + 1.5);
-        roar.connect(bp);
-        bp.connect(rG);
-        rG.connect(master);
-        roar.start(now);
-        roar.stop(now + 1.54);
+        bp.Q.setValueAtTime(0.85, now);
+        bp.frequency.setValueAtTime(290, now);
+        bp.frequency.exponentialRampToValueAtTime(1750, now + 0.38);
+        bp.frequency.exponentialRampToValueAtTime(1120, now + 0.88);
+        bp.frequency.exponentialRampToValueAtTime(340, now + 2.15);
+        const airG = ctx.createGain();
+        airG.gain.setValueAtTime(0.0001, now);
+        airG.gain.linearRampToValueAtTime(0.46, now + 0.22);
+        airG.gain.linearRampToValueAtTime(0.36, now + 0.72);
+        airG.gain.exponentialRampToValueAtTime(0.0002, now + 2.20);
+        airRoar.connect(bp);
+        bp.connect(airG);
+        airG.connect(master);
+        airRoar.start(now);
+        airRoar.stop(now + 2.24);
 
-        // Zafer kopuz akoru (Re4 -> La4 -> Re5)
-        [293.66, 440.0, 587.33].forEach((freq, i) => {
-          const t = now + 0.08 + i * 0.11;
-          const osc = ctx.createOscillator();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, t);
-          const sh = ctx.createOscillator();
-          sh.type = 'sine';
-          sh.frequency.setValueAtTime(freq * 2, t);
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.14, t + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0002, t + 1.15);
-          const sg = ctx.createGain();
-          sg.gain.setValueAtTime(0.0001, t);
-          sg.gain.linearRampToValueAtTime(0.045, t + 0.02);
-          sg.gain.exponentialRampToValueAtTime(0.0002, t + 0.78);
-          osc.connect(g); sh.connect(sg);
-          g.connect(master); sg.connect(master);
-          osc.start(t); sh.start(t);
-          osc.stop(t + 1.2); sh.stop(t + 0.82);
+        // 3. KATMAN: Canlı kor çıtırtıları (harlanan odun ve kıvılcımlar)
+        const crackleOffsets = [0.14, 0.27, 0.41, 0.58, 0.76, 0.98, 1.24, 1.52];
+        crackleOffsets.forEach((off, idx) => {
+          const ct = now + off;
+          const clen = Math.floor(ctx.sampleRate * 0.038);
+          const cbuf = ctx.createBuffer(1, clen, ctx.sampleRate);
+          const cd = cbuf.getChannelData(0);
+          for (let i = 0; i < clen; i++) {
+            cd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (clen * 0.22));
+          }
+          const csrc = ctx.createBufferSource();
+          csrc.buffer = cbuf;
+          const chp = ctx.createBiquadFilter();
+          chp.type = 'bandpass';
+          chp.frequency.setValueAtTime(1900 + (idx % 3) * 850, ct);
+          chp.Q.setValueAtTime(2.2, ct);
+          const cg = ctx.createGain();
+          cg.gain.setValueAtTime(0.22 - idx * 0.015, ct);
+          cg.gain.exponentialRampToValueAtTime(0.0002, ct + 0.036);
+          csrc.connect(chp);
+          chp.connect(cg);
+          cg.connect(master);
+          csrc.start(ct);
         });
 
-        setTimeout(() => { try { master.disconnect(); } catch (e) {} }, 1750);
+        // 4. KATMAN: Mutluluk, gurur ve azim fanfarı (Parlak Re Majör yükselen kopuz ezgisi + görkemli zafer akoru)
+        // Yükselen azim melodisi: Re4 -> Fa#4 -> La4 -> Re5 -> Fa#5
+        const riseNotes = [
+          { f: 293.66, t: 0.14, d: 0.55, v: 0.16 },
+          { f: 369.99, t: 0.25, d: 0.58, v: 0.17 },
+          { f: 440.00, t: 0.36, d: 0.68, v: 0.19 },
+          { f: 587.33, t: 0.48, d: 1.45, v: 0.22 },
+          { f: 739.99, t: 0.62, d: 1.55, v: 0.18 }
+        ];
+        riseNotes.forEach(({ f, t, d, v }) => {
+          const st = now + t;
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, st);
+          const sh = ctx.createOscillator();
+          sh.type = 'sine';
+          sh.frequency.setValueAtTime(f * 2, st);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.linearRampToValueAtTime(v, st + 0.022);
+          g.gain.exponentialRampToValueAtTime(0.0002, st + d);
+          const sg = ctx.createGain();
+          sg.gain.setValueAtTime(0.0001, st);
+          sg.gain.linearRampToValueAtTime(v * 0.38, st + 0.02);
+          sg.gain.exponentialRampToValueAtTime(0.0002, st + d * 0.72);
+          osc.connect(g); sh.connect(sg);
+          g.connect(master); sg.connect(master);
+          osc.start(st); sh.start(st);
+          osc.stop(st + d + 0.05); sh.stop(st + d * 0.75 + 0.05);
+        });
+
+        // Doruk noktasında sıcak, dolgun Re Majör zafer akoru + altın pırıltı (Re3 + La3 + Re4 + Fa#4 + La4 + La5)
+        const chordStart = now + 0.58;
+        [146.83, 220.0, 293.66, 369.99, 440.0, 880.0].forEach((cf, i) => {
+          const osc = ctx.createOscillator();
+          osc.type = i < 2 ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(cf, chordStart);
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(i < 2 ? 780 : 2400, chordStart);
+          const cg = ctx.createGain();
+          const amp = i === 5 ? 0.055 : (i < 2 ? 0.065 : 0.085);
+          cg.gain.setValueAtTime(0.0001, chordStart);
+          cg.gain.linearRampToValueAtTime(amp, chordStart + 0.14);
+          cg.gain.setValueAtTime(amp * 0.85, chordStart + 0.78);
+          cg.gain.exponentialRampToValueAtTime(0.0002, chordStart + 1.85);
+          osc.connect(flt);
+          flt.connect(cg);
+          cg.connect(master);
+          osc.start(chordStart);
+          osc.stop(chordStart + 1.92);
+        });
+
+        setTimeout(() => {
+          try { master.disconnect(); comp.disconnect(); } catch (e) {}
+        }, 2800);
       } catch (e) {}
     }
 
     function triggerG6FullBlazeCelebration() {
       hideG6FullBlazeCelebration();
       playG6FullBlazeFanfare();
+      if (typeof triggerG6AmberGlowPulse === 'function') triggerG6AmberGlowPulse(5);
 
       const slotMeter = document.querySelector('#g6-modal-forge-slot .forge-meter');
       if (slotMeter && !state.a11y.reducedMotion) {
@@ -231,43 +336,49 @@
       const seal = document.getElementById('g6-fullblaze-seal');
       if (!seal) return;
       seal.innerHTML = `
+        <div class="g6-fullblaze-aura" aria-hidden="true"></div>
         <div class="g6-fullblaze-card" aria-hidden="true">
           <span class="g6-fullblaze-ring" aria-hidden="true"></span>
+          <span class="g6-fullblaze-ring is-ring-2" aria-hidden="true"></span>
           <div class="g6-fullblaze-icons" aria-hidden="true">
-            <svg class="g6-fullblaze-flame" viewBox="0 0 44 48" fill="none" aria-hidden="true" focusable="false">
-              <path d="M22 2 C27 11 35 16 36 27 C37 36 31 45 22 45 C13 45 7 36 8 27 C9 17 16 11 22 2 Z" fill="url(#sealFlameO)"/>
-              <path d="M22 13 C26 20 30 25 29.5 33 C29 40 26 44 22 44 C18 44 15 40 14.5 33 C14 25 18 20 22 13 Z" fill="url(#sealFlameI)"/>
-              <path d="M22 24 C24.5 28.5 26 32 25.5 37 C25 41 23.5 43 22 43 C20.5 43 19 41 18.5 37 C18 32 19.5 28.5 22 24 Z" fill="#FFFDF0"/>
+            <svg class="g6-fullblaze-rays" viewBox="0 0 120 72" fill="none" aria-hidden="true" focusable="false">
+              <path d="M10 44 L36 39 M18 22 L40 31 M22 58 L42 46 M110 44 L84 39 M102 22 L80 31 M98 58 L78 46" stroke="#FFD978" stroke-width="2.4" stroke-linecap="round" opacity="0.82"/>
+            </svg>
+            <svg class="g6-fullblaze-flame" viewBox="0 0 48 54" fill="none" aria-hidden="true" focusable="false">
+              <path d="M24 2 C30 12 40 18 41 31 C42 42 35 51 24 51 C13 51 6 42 7 31 C8 19 17 12 24 2 Z" fill="url(#sealFlameO)"/>
+              <path d="M24 13 C29 21 34 27 33.5 36 C33 44 29 49 24 49 C19 49 15 44 14.5 36 C14 27 19 21 24 13 Z" fill="url(#sealFlameI)"/>
+              <path d="M24 25 C27 30 29 34 28.5 40 C28 45 26 48 24 48 C22 48 20 45 19.5 40 C19 34 21 30 24 25 Z" fill="#FFFDF2"/>
               <defs>
-                <linearGradient id="sealFlameO" x1="22" y1="2" x2="22" y2="45" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FFE885"/>
-                  <stop offset="48%" stop-color="#FB7918"/>
-                  <stop offset="100%" stop-color="#B81D0C"/>
+                <linearGradient id="sealFlameO" x1="24" y1="2" x2="24" y2="51" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF099"/>
+                  <stop offset="44%" stop-color="#FF8418"/>
+                  <stop offset="100%" stop-color="#BD1E0A"/>
                 </linearGradient>
-                <linearGradient id="sealFlameI" x1="22" y1="13" x2="22" y2="44" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FFFDE8"/>
-                  <stop offset="100%" stop-color="#F59E0B"/>
+                <linearGradient id="sealFlameI" x1="24" y1="13" x2="24" y2="49" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFEE8"/>
+                  <stop offset="100%" stop-color="#F7A71C"/>
                 </linearGradient>
               </defs>
             </svg>
-            <svg class="g6-fullblaze-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-              <path d="M18.5 14.2A7 7 0 0 1 9.8 5.5a7 7 0 1 0 8.7 8.7Z" fill="currentColor"/>
-              <path d="M15.2 4.8 L18.8 4.8 L15.2 8.4 L18.8 8.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M19.4 8.8 L22.0 8.8 L19.4 11.4 L22.0 11.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
           </div>
           <p class="g6-fullblaze-title">Ocak Harlandı</p>
-          <p class="g6-fullblaze-sub">Tepegöz derin uykuya daldı · Çıkış yolu açıldı</p>
+          <p class="g6-fullblaze-sub">Sözün gücüyle başardın · Çıkış yolu açıldı</p>
           <span class="g6-fullblaze-sparks" aria-hidden="true">
-            <span class="forge-burst-spark" style="--sx:-110px; --sy:-68px; --sdel:0ms;"></span>
-            <span class="forge-burst-spark" style="--sx:118px; --sy:-62px; --sdel:40ms;"></span>
-            <span class="forge-burst-spark" style="--sx:-78px; --sy:-92px; --sdel:70ms;"></span>
-            <span class="forge-burst-spark" style="--sx:84px; --sy:-88px; --sdel:25ms;"></span>
-            <span class="forge-burst-spark" style="--sx:-132px; --sy:14px; --sdel:90ms;"></span>
-            <span class="forge-burst-spark" style="--sx:136px; --sy:18px; --sdel:60ms;"></span>
-            <span class="forge-burst-spark" style="--sx:-54px; --sy:78px; --sdel:110ms;"></span>
-            <span class="forge-burst-spark" style="--sx:62px; --sy:74px; --sdel:85ms;"></span>
-            <span class="forge-burst-spark" style="--sx:0px; --sy:-104px; --sdel:15ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-130px; --sy:-78px; --sdel:0ms;"></span>
+            <span class="forge-burst-spark" style="--sx:138px; --sy:-74px; --sdel:30ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-88px; --sy:-110px; --sdel:55ms;"></span>
+            <span class="forge-burst-spark" style="--sx:94px; --sy:-106px; --sdel:20ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-154px; --sy:10px; --sdel:75ms;"></span>
+            <span class="forge-burst-spark" style="--sx:158px; --sy:14px; --sdel:50ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-68px; --sy:88px; --sdel:95ms;"></span>
+            <span class="forge-burst-spark" style="--sx:74px; --sy:84px; --sdel:70ms;"></span>
+            <span class="forge-burst-spark" style="--sx:0px; --sy:-124px; --sdel:10ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-112px; --sy:54px; --sdel:115ms;"></span>
+            <span class="forge-burst-spark" style="--sx:116px; --sy:52px; --sdel:105ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-38px; --sy:-118px; --sdel:45ms;"></span>
+            <span class="forge-burst-spark" style="--sx:42px; --sy:-116px; --sdel:65ms;"></span>
+            <span class="forge-burst-spark" style="--sx:-146px; --sy:-34px; --sdel:85ms;"></span>
+            <span class="forge-burst-spark" style="--sx:150px; --sy:-30px; --sdel:90ms;"></span>
           </span>
         </div>
       `;
@@ -278,7 +389,7 @@
 
       g6FullBlazeSealTimer = setTimeout(() => {
         hideG6FullBlazeCelebration();
-      }, 2900);
+      }, 3200);
     }
 
     function openG6StageModal(stageNum) {
@@ -1079,12 +1190,8 @@
         closed: 'images/tepegoz_uyku.jpg'
       };
       const path = map[eyeState] || 'images/tepegoz_uyku.jpg';
-      const zTag = eyeState === 'closed'
-        ? '<span class="s8-sleep-z-badge" aria-hidden="true">z</span>'
-        : (eyeState === 'open' ? '<span class="s8-sleep-alert-badge" aria-hidden="true">!</span>' : '');
       return `
         <img class="s8-sleep-portrait-img" src="${imgSrc(path)}" data-orig-src="${path}" alt="" aria-hidden="true" role="presentation">
-        ${zTag}
       `;
     }
 

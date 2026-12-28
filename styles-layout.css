@@ -1573,6 +1573,21 @@
       pointer-events: none !important;
     }
 
+    /* Masaüstü Chrome/Edge: CSS zoom ile metinlerin vektörel ve cam gibi net çizilmesi */
+    #game-viewport[data-scale-mode="zoom"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #game-viewport[data-scale-mode="zoom"] #game-stage {
+      position: relative;
+      left: auto !important;
+      top: auto !important;
+      flex-shrink: 0;
+      transform: none !important;
+    }
+
     #game-stage {
       position: absolute;
       left: 0;

@@ -3512,14 +3512,31 @@
       const scale = Math.min(vpW / BASE_STAGE_W, vpH / BASE_STAGE_H);
       currentStageScale = Math.max(0.15, Number(scale.toFixed(4)));
 
-      const scaledW = BASE_STAGE_W * currentStageScale;
-      const scaledH = BASE_STAGE_H * currentStageScale;
-      const offsetX = Math.round((vpW - scaledW) / 2);
-      const offsetY = Math.round((vpH - scaledH) / 2);
+      const uaStr = (navigator && navigator.userAgent) ? navigator.userAgent : '';
+      const isMobileOrTabletUa = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(uaStr);
+      const useCrispCssZoom = !isMobileOrTabletUa
+        && typeof window.chrome !== 'undefined'
+        && typeof CSS !== 'undefined'
+        && typeof CSS.supports === 'function'
+        && CSS.supports('zoom', '1.25');
 
-      stageEl.style.left = `${offsetX}px`;
-      stageEl.style.top = `${offsetY}px`;
-      stageEl.style.transform = `scale(${currentStageScale})`;
+      if (useCrispCssZoom) {
+        viewport.setAttribute('data-scale-mode', 'zoom');
+        stageEl.style.left = '';
+        stageEl.style.top = '';
+        stageEl.style.transform = 'none';
+        stageEl.style.zoom = String(currentStageScale);
+      } else {
+        viewport.removeAttribute('data-scale-mode');
+        stageEl.style.zoom = '';
+        const scaledW = BASE_STAGE_W * currentStageScale;
+        const scaledH = BASE_STAGE_H * currentStageScale;
+        const offsetX = Math.round((vpW - scaledW) / 2);
+        const offsetY = Math.round((vpH - scaledH) / 2);
+        stageEl.style.left = `${offsetX}px`;
+        stageEl.style.top = `${offsetY}px`;
+        stageEl.style.transform = `scale(${currentStageScale})`;
+      }
 
       if (window.scrollX !== 0 || window.scrollY !== 0) {
         try { window.scrollTo(0, 0); } catch (e) { }
@@ -3567,7 +3584,7 @@
       const stageRect = gameStage.getBoundingClientRect();
       if (!rect.width && !rect.height) return;
 
-      const s = currentStageScale || 1;
+      const s = (stageRect.width > 0) ? (stageRect.width / BASE_STAGE_W) : (currentStageScale || 1);
       const gap = 10;
       const prevW = prevBtn.offsetWidth || 112;
       const nextW = nextBtn.offsetWidth || 56;

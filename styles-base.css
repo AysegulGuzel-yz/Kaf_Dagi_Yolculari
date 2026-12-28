@@ -233,7 +233,8 @@
       flex-direction: column;
       max-width: 100%;
       overflow-x: clip;
-      -webkit-font-smoothing: antialiased;
+      -webkit-font-smoothing: auto;
+      text-rendering: optimizeLegibility;
     }
 
     /* Ekran Okuyucu Yardımcıları */
