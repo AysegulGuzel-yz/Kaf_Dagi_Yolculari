@@ -3181,16 +3181,17 @@
       `;
     }
 
-    /* Sahne Görseli Sol Alt Tekrar / Sıfırlama Düğmesi (Yalnızca Tekrar Simgesi) */
+    /* Sahne Görseli Sol Alt Tekrar / Sıfırlama Düğmesi (Görsele Gömülü Antik Mühür Simgesi) */
     function renderSceneReplayBtnHtml(viewId) {
       return `
         <button type="button" class="scene-replay-btn no-print"
           aria-label="Sahneyi ve etkileşimleri başa al"
           title="Sahneyi başa al"
           onclick="event.stopPropagation(); resetCurrentScene(${viewId});">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-            <polyline points="3 3 3 8 8 8"/>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation" focusable="false">
+            <path d="M4.2 12a7.8 7.8 0 1 0 2.4-5.6L4.2 8.6"/>
+            <polyline points="4.2 4.4 4.2 8.6 8.4 8.6"/>
+            <polygon points="12 10.4 13.6 12 12 13.6 10.4 12" fill="currentColor" stroke="none" opacity="0.72"/>
           </svg>
         </button>
       `;

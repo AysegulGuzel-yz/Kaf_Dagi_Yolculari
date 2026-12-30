@@ -241,15 +241,16 @@
       width: 27px;
       height: 27px;
       font-size: 1.15rem;
-      background: #1e3f2f;
-      color: #F7E1A8;
-      border: 1.5px solid #c39858;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5EDE0 100%);
+      color: var(--ink-primary);
+      border: 1.25px solid var(--gold-border);
       border-radius: 7px;
       transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
     }
 
-    .drawer-head .modal-close-btn:hover {
-      background: #c39858;
+    .drawer-head .modal-close-btn:hover,
+    .drawer-head .modal-close-btn:focus-visible {
+      background: #c9a874;
       color: #1e3f2f;
       border-color: #1e3f2f;
     }
@@ -563,7 +564,7 @@
     .modal-close-btn {
       background: linear-gradient(180deg, #FFFFFF 0%, #F5EDE0 100%);
       color: var(--ink-primary);
-      border: 1px solid var(--gold-border);
+      border: 1.25px solid var(--gold-border);
       border-radius: 7px;
       width: 36px;
       height: 36px;
@@ -578,7 +579,7 @@
 
     .modal-close-btn:hover,
     .modal-close-btn:focus-visible {
-      background: #c39858;
+      background: #c9a874;
       border-color: #1e3f2f;
       color: #1e3f2f;
     }
@@ -2140,9 +2141,9 @@
     }
 
     .s4-wheel-node.is-passed {
-      background: rgba(226, 244, 245, 0.85);
-      color: #124C56;
-      border-color: #187E8C;
+      background: rgba(234, 242, 234, 0.90);
+      color: #3b593d;
+      border-color: #3b593d;
       border-style: dashed;
     }
 
@@ -2351,7 +2352,7 @@
       position: relative;
       z-index: 2;
       overflow: hidden;
-      background: linear-gradient(135deg, #164C35 0%, #1F6B4B 52%, #14432F 100%);
+      background: #3b593d;
       color: #FFF4C8;
       border: 1.5px solid #F0C464;
       padding: 3px 11px;
@@ -2382,8 +2383,8 @@
       font-weight: 700;
       line-height: 1.18;
       letter-spacing: 0.015em;
-      color: #144A32;
-      text-shadow: 0 1px 0 rgba(255, 246, 214, 0.9), 0 0 14px rgba(242, 186, 74, 0.42);
+      color: #3b593d;
+      text-shadow: none;
       animation: s4DoneTextRise 580ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
     }
 
@@ -2524,8 +2525,8 @@
 
     .s4-feedback-pill.is-success {
       background: rgba(232, 246, 240, 0.97);
-      border-color: #1e3f2f;
-      color: #103A29;
+      border-color: #3b593d;
+      color: #3b593d;
     }
 
     .s4-feedback-pill.is-reveal {
@@ -2662,8 +2663,9 @@
       transition: background 160ms ease, color 160ms ease, transform 140ms ease;
     }
 
-    .s4-easy-btn:hover {
-      background: #1e3f2f;
+    .s4-easy-btn:hover,
+    .s4-easy-btn:focus-visible {
+      background: radial-gradient(circle at 38% 30%, #26523E 0%, #163326 100%);
       color: #F7E1A8;
       border-color: #F7E1A8;
       transform: translateY(-1px);
@@ -3328,13 +3330,15 @@
       min-height: 0;
       resize: none;
       padding: 9px 11px;
-      border-radius: 8px;
-      background: rgba(255, 250, 236, 0.38);
-      border: 1px solid rgba(154, 112, 46, 0.34);
-      box-shadow: inset 0 1px 3px rgba(108, 78, 34, 0.08);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #EAD1A3 0%, #E4C896 52%, #E8CC9C 100%);
+      border: 1px solid rgba(59, 89, 61, 0.42);
+      box-shadow:
+        inset 0 1px 6px rgba(112, 78, 30, 0.14),
+        inset 0 -1px 4px rgba(255, 244, 214, 0.28);
       font-family: 'Times New Roman', Times, serif;
-      font-size: 0.92rem;
-      line-height: 1.44;
+      font-size: 0.94rem;
+      line-height: 1.48;
       color: #1A1208;
       transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
     }
@@ -3348,11 +3352,15 @@
       border-color: #3b593d;
     }
 
-    .s9-textarea:focus {
-      background: rgba(255, 250, 236, 0.50);
-      border-color: #3b593d;
-      box-shadow: inset 0 1px 3px rgba(108, 78, 34, 0.08), 0 0 0 3px rgba(59, 89, 61, 0.22);
-      outline: none;
+    .s9-textarea:focus,
+    .s9-textarea:focus-visible {
+      background: linear-gradient(180deg, #EED6AB 0%, #E8CD9E 52%, #ECD2A4 100%);
+      border: 1.5px solid #3b593d;
+      outline: none !important;
+      outline-offset: 0 !important;
+      box-shadow:
+        inset 0 1px 5px rgba(112, 78, 30, 0.12),
+        0 0 0 2px rgba(59, 89, 61, 0.16) !important;
     }
 
     .s9-right-actions {
